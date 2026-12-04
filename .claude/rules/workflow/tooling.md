@@ -21,7 +21,8 @@ paths:
 - **Requirement:** it goes into `scripts/check.sh`, never into a doc; the script skips and notes
   one whose tool is not installed. `make check-local`, `make check` (the Linux sandbox), CI,
   `/check` and the implementer's hook all run it.
-- **Purpose:** local, CI and agent never drift apart.
+- **Purpose:** local, CI and agent never drift apart
+  ([decision](../../../docs/knowledge/decisions.md#one-list-of-validators)).
 
 ### check-seen-red
 - **Subject:** a change to a validator or a hook.

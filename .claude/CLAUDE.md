@@ -6,9 +6,9 @@ code; each tool's config lives in its own top-level folder, linked into place by
 
 ## Map
 
-Which folder configures what, how a keypress travels through the layers, and how to try the
-stack: [docs/guide.md](../docs/guide.md). Each tool folder's binding constraints: its own
-`CLAUDE.md` (`rex/`, `nvim/`, `zsh/`, `claude/`).
+How config reaches the machine, what proves a change, and the toolkit's layout:
+[architecture.md](../docs/knowledge/architecture.md); how to use the stack:
+[docs/guide.md](../docs/guide.md). Each tool folder's binding constraints: its own `CLAUDE.md`.
 
 ## Working here
 
@@ -30,4 +30,7 @@ stack: [docs/guide.md](../docs/guide.md). Each tool folder's binding constraints
   `.claude/rules/workflow/pull-requests.md`: every PR is a reference guide.
 - **The glossary is `docs/knowledge/glossary.md`.** Never create `GLOSSARY.md`, `CONTEXT.md` or
   `docs/adr/`, even when a skill asks for them.
+- **The decisions are `docs/knowledge/decisions.md`.** Asked to change a layer, a tool, how config
+  is installed, the check or a recorded decision, read that decision first and state what breaks
+  and what it costs before changing anything; the change rewrites it.
 - Code, docs and rules are written in English. The repo is public: nothing secret is committed.

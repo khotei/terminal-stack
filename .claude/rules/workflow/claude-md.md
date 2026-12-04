@@ -67,4 +67,5 @@ fails: a listing of keys or values, an idiom the config already shows. When in d
 - **Requirement:** a `CLAUDE.md` 40 lines, a rule 80, checked by `scripts/check.sh`.
   A rule over its limit splits into files of its folder, each with its parent's `paths:`.
 - **Purpose:** a file is paid for in every session it matches, and a rule that outgrows its limit
-  keeps every requirement only by splitting.
+  keeps every requirement only by splitting
+  ([decision](../../../docs/knowledge/decisions.md#instructions-within-size-limits)).

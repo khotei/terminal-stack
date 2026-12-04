@@ -24,7 +24,8 @@ macOS + Vorssaint (global keys) ──▶ Rex (cmd keys) ──▶ nvim · zsh �
   daily.
 - **Applicability:** Rex's own defaults take `ctrl+tab` and `ctrl+shift+tab` (next and previous
   tab, `docs/knowledge/rex-vs-zellij.md`); every other `ctrl` key reaches the program.
-- **Purpose:** no lock mode to remember: the program gets its `ctrl` keys as they are.
+- **Purpose:** no lock mode to remember: the program gets its `ctrl` keys as they are
+  ([decision](../../../docs/knowledge/decisions.md#rex-binds-cmd-keys)).
 
 ### no-key-a-layer-above-takes
 - **Subject:** a new binding in any layer.

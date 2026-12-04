@@ -43,4 +43,5 @@ paths:
 - **Requirement:** it reaches git by `make settings-save` into the tool's folder, and back by
   `make settings-restore`; the diff is read before it is committed.
 - **Purpose:** a link cannot carry them back: cfprefsd rewrites Rex's plist over a symlink, and
-  Vorssaint reads its file but never writes it (`scripts/app-settings.sh`).
+  Vorssaint reads its file but never writes it
+  ([decision](../../../docs/knowledge/decisions.md#config-linked-gui-settings-copied)).

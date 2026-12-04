@@ -17,7 +17,7 @@ one `/lab` skill, three agents. One branch, one PR.
 | L2 | `/lab` (micro or macro, `lab.md`), `stops.md` and `/review-brief` replace the five `/ticket-*` skills and `verifier` · visible: `ls .claude/skills` lists `check lab review-brief` | minimal | build | done |
 | L3 | Three agents (`implementer`, `researcher`, `reviewer`); the implementer's gate also on `SubagentHandback` · visible: a red `scripts/check.sh` blocks a handback | minimal | build | done |
 | L4 | Rules as trait blocks in `.claude/rules/<domain>/`; a root `CLAUDE.md` of at most 40 lines and one per tool folder; `scripts/check.sh` holds both limits · visible: `bash scripts/check.sh` green, red on a 41-line `CLAUDE.md` | minimal | build | done |
-| L5 | `docs/knowledge/`: `architecture.md`, `decisions.md`, `glossary.md` · visible: every rule's `decision` link resolves | minimal | build | todo |
+| L5 | `docs/knowledge/`: `architecture.md`, `decisions.md`, `glossary.md` · visible: every rule's `decision` link resolves | minimal | build | done |
 | L6 | `settings.json` permissions in allow / ask / deny; `main` only through a squash-merged PR · visible: `git push --force` asks | minimal | build | todo |
 
 ## L1 — The Notion-era toolkit is gone
@@ -94,6 +94,21 @@ tool folder taking `tech-stack.md`'s facts, and `scripts/check.sh` holding both 
   `rex/CLAUDE.md`, an 87-line rule and a reworded limits line.
 - [N:ai] The map points at `docs/guide.md` until L5 writes `docs/knowledge/architecture.md`.
 
+## L5 — Architecture, decisions, glossary
+
+### Shape
+
+`docs/knowledge/architecture.md`: how config reaches the machine (a folder link, a file link, a
+copy, a run once), what proves a change, the toolkit's layout; how to use the stack stays in
+`docs/guide.md`. `decisions.md`: seven entries in #97's seven fields. `glossary.md`: the stack's,
+the proof's and the lab's words. Rules, `CLAUDE.md` files and `sdd.md` link their decision.
+
+### Notes
+
+- [N:ai] Every relative Markdown link outside the old ticket resolves, anchors included: a script
+  over `git ls-files '*.md'` found 0 broken.
+- [N:ai] The root `CLAUDE.md` gains #97's line on reading a decision before changing it (36 lines).
+
 ## Knowledge
 
 ## Later
@@ -105,3 +120,5 @@ tool folder taking `tech-stack.md`'s facts, and `scripts/check.sh` holding both 
   `nvim/lua/plugins/`): the Neovim load prints `✓` — `scripts/check.sh` Neovim section — open
 - No check parses `claude/settings.json` or `claude/keybindings.json`, though `claude/README.md:22`
   says `/check` and CI run `jq` on them — `scripts/check.sh` — open
+- `claude/README.md:18` says `keybindings.json` links to `~/.claude/`; `install.sh:146-150` links no
+  such file — `install.sh` — open

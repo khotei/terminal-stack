@@ -2,7 +2,7 @@
 
 Rex is the terminal and the multiplexer in one closed-source Mac app; a server keeps the sessions.
 How to use it: [README.md](README.md); why it replaced Ghostty and Zellij:
-[docs/knowledge/rex.md](../docs/knowledge/rex.md).
+[decisions.md](../docs/knowledge/decisions.md#rex-as-terminal-and-multiplexer).
 
 - **`init.lua` holds keys and actions only**, through `rex.bind`, `rex.action` and `rex.call`
   (superlogical.com/rex/docs). Validate with `rex config check rex/init.lua`; `rex keymap` lists

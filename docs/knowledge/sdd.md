@@ -3,7 +3,7 @@
 Every change of substance, from a one-key fix to a new tool in the stack, runs through one skill,
 `/lab`, with you in the loop on the intent and the weak decisions. A typo, a version bump or a doc
 fix needs none. The binding text lives in [the skill](../../.claude/skills/lab/SKILL.md); this
-page explains why it is cut so. The toolkit is a copy of `app-template`'s, adapted to a repo whose
+page explains why it is cut so ([decision](decisions.md#one-flow-sized-at-intake)). The toolkit is a copy of `app-template`'s, adapted to a repo whose
 "code" is config.
 
 ```mermaid
