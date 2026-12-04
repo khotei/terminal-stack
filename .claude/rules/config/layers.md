@@ -30,7 +30,8 @@ macOS + Vorssaint (global keys) ──▶ Rex (cmd keys) ──▶ nvim · zsh �
 ### no-key-a-layer-above-takes
 - **Subject:** a new binding in any layer.
 - **Requirement:** it takes no key a layer above already takes: macOS's (`ctrl+space` switches
-  the input source), Vorssaint's (`vorssaint/settings.plist`), Rex's (`rex keymap`).
+  the input source), Vorssaint's (`vorssaint/settings.plist`), Rex's (`rex keymap` for
+  `init.lua`, Rex's docs for its defaults).
 - **Purpose:** a key a layer above takes never arrives, and nothing reports it.
 
 ### one-keymap-per-tool

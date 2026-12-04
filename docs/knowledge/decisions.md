@@ -15,8 +15,8 @@ reversed** and **Revisit when**. How the repo is cut: [architecture.md](architec
 
 Rex is the terminal and the multiplexer in one app; Ghostty and Zellij are retired.
 
-- **Why:** Rex binds only `cmd` keys, so every `ctrl` key reaches nvim and Claude Code with no
-  lock mode; its Activity shows which agent waits; Claude resumes its conversation after a reboot.
+- **Why:** Rex binds `cmd` keys, and of `ctrl` only `ctrl+tab` and `ctrl+shift+tab`, so the other
+  `ctrl` keys reach nvim and Claude Code with no lock mode; its Activity shows which agent waits; Claude resumes its conversation after a reboot.
 - **Sources:** [rex.md](rex.md), with the feature table against Zellij 0.46.1;
   [rex-vs-zellij.md](rex-vs-zellij.md), key by key.
 - **Rejected:** keeping Ghostty and Zellij (config fully in git, open source, stacked panes and
@@ -30,8 +30,8 @@ Rex is the terminal and the multiplexer in one app; Ghostty and Zellij are retir
 
 ### Rex binds cmd keys
 
-A Rex binding stays on `cmd`; the programs in its panes own every `ctrl` key but Rex's own
-`ctrl+tab` and `ctrl+shift+tab`.
+Rex's bindings stay on `cmd`, as
+[layers.md](../../.claude/rules/config/layers.md#rex-binds-cmd-only) requires.
 
 - **Why:** a key reaches a layer only when every layer above leaves it free, and nvim, zsh and
   Claude Code use `ctrl` keys daily.

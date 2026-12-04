@@ -10,7 +10,8 @@ Template: `.github/PULL_REQUEST_TEMPLATE.md`.
 
 ### pr-is-a-reference-guide
 - **Subject:** a PR's body.
-- **Requirement:** the template's sections, every one filled: Summary; what changed, one row per
+- **Requirement:** the template's sections, every one filled: Summary; Intent (the ticket's
+  `lab.md` or a micro change's request, and each step); what changed, one row per
   key, keybind, plugin spec or alias, each citing its upstream doc; how to try it (where the file
   lives, the reload step, the keypress); the keybinding cheatsheet when binds move; the check's
   output; the references.

@@ -125,6 +125,36 @@ skills overlap `/lab` turned off at project level, not only on one machine.
   owner's user settings; `pr-review-toolkit` joins them as in #97. `context7` stays as each machine
   sets it: it looks docs up, which no part of `/lab` does.
 
+## Review all
+
+Four passes over `rex-replace-ghostty-zellij..HEAD` at `24bd612`: Intent, Hunt, Rules, Design.
+
+### Notes
+
+- [N:ai] Fixed, round 1 (hook and check), each probed: `BLOCKED:` after a blank line passed;
+  colour codes stripped from the hook's reason (`NO_COLOR` did nothing); the size check reads
+  paths with spaces; `bash -n` lists every `*.sh` from git, with `cursor/` and `jetbrains/`.
+- [N:ai] Fixed, round 2 (`/lab`): the rounds grep used `\S`, which macOS git's `-E` never matches;
+  `run` committed nothing before `review`, which reads committed rounds; the decision search
+  pointed at `rex.md`, not `decisions.md`.
+- [N:ai] Fixed, round 3 (facts): `decisions.md` claimed Rex takes no `ctrl` key; `layers.md`
+  pointed at `rex keymap` for Rex's defaults; `claude/CLAUDE.md`'s `jq` ran from the wrong
+  folder; `pull-requests.md` left out the template's Intent section.
+- [D:ai] The implementer "never commits" in prose only: `git commit` is allowed in
+  `.claude/settings.json` and no hook denies it — `.claude/agents/implementer.md:37`.
+- [D:ai] Restated facts: the tool `CLAUDE.md` files and the root one repeat lines whose home is a
+  rule (`one-author-per-fact`) — `rex/CLAUDE.md:10-13`, `nvim/CLAUDE.md:9,14-15`,
+  `zsh/CLAUDE.md:13`, `claude/CLAUDE.md:11`, `.claude/CLAUDE.md:15-18,28-29`.
+- [D:ai] `stops.md` questions 2–5 and 7 repeat rules of `.claude/rules/config/` —
+  `.claude/skills/lab/stops.md:9-15`.
+- [N:ai] Rejected: `Refs:` naming #97 in L0.1–L4.1, and two decisions in one paragraph in L1.1 —
+  written before `commits.md` said so, and a seen commit is never amended (rail 5).
+- [N:ai] Rejected: #97's `worktree.baseRef` (already in `claude/settings.json`) and
+  `disableClaudeAiConnectors` (it would cut the owner's Notion and Drive connectors here).
+- [N:ai] Rejected: the hook reading `.tool_input.message` unconfirmed — it is #97's hook's field,
+  in use there; the hook's 7-line header — a script's contract, outside `comments.md`'s paths;
+  `termguicolors` named in `nvim/CLAUDE.md` — a documented option, a stable anchor.
+
 ## Knowledge
 
 ## Later
@@ -138,3 +168,5 @@ skills overlap `/lab` turned off at project level, not only on one machine.
   says `/check` and CI run `jq` on them — `scripts/check.sh` — open
 - `claude/README.md:18` says `keybindings.json` links to `~/.claude/`; `install.sh:146-150` links no
   such file — `install.sh` — open
+- `/review-brief` has no worked example; #97's `example.md` is code-shaped — `.claude/skills/review-brief/`
+  — open

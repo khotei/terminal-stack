@@ -10,5 +10,5 @@ toolkit that builds this repo. How to use Claude Code here: [README.md](README.m
   bind every project on this machine, not only this repo.
 - **No secret is committed:** the MCP servers authenticate by OAuth into the OS keychain
   (`mcp-setup.sh`); a machine's own settings go in `~/.claude/settings.local.json`.
-- The check runs `bash -n` on the shell scripts but parses no JSON yet: run
-  `jq . settings.json keybindings.json` before a commit that touches them.
+- No validator parses the JSON here: before a commit that touches it, run
+  `jq . claude/settings.json claude/keybindings.json` from the repo root.
