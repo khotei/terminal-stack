@@ -71,12 +71,14 @@ else skip "no zsh files yet"; fi
 
 # ── Shell scripts (bash -n syntax check) ──────────────────────────────
 head "Shell scripts (bash -n)"
-sh_scripts=$(ls ./*.sh claude/*.sh scripts/*.sh macos/*.sh git/*.sh .claude/hooks/*.sh 2>/dev/null || true)
-if [ -n "$sh_scripts" ]; then
-  for f in $sh_scripts; do
-    if bash -n "$f" 2>/dev/null; then pass "bash -n $f"; else fault "bash -n $f — syntax error"; fi
-  done
-else skip "no shell scripts"; fi
+sh_count=0
+while IFS= read -r f; do
+  [ -f "$f" ] || continue
+  sh_count=$((sh_count + 1))
+  if bash -n "$f" 2>/dev/null; then pass "bash -n $f"; else fault "bash -n $f — syntax error"; fi
+done < <(git ls-files --cached --others --exclude-standard -- '*.sh' 2>/dev/null ||
+  find . -name '*.sh' -not -path './.git/*' -not -path './.claude/worktrees/*')
+[ "$sh_count" -gt 0 ] || skip "no shell scripts"
 
 # ── Provenance ids (requirement and step ids belong in docs/tickets/) ──
 # -w, not \b: git grep -E on macOS ignores \b, so the check would never fail.
@@ -96,12 +98,12 @@ elif have git && git rev-parse --git-dir >/dev/null 2>&1; then
   md_limit=$(printf '%s\n' "$limits" | sed -n 1p)
   rule_limit=$(printf '%s\n' "$limits" | sed -n 2p)
   over=0
-  for f in $(git ls-files --cached --others --exclude-standard -- '*CLAUDE.md' '.claude/rules/*.md'); do
+  while IFS= read -r f; do
     [ -f "$f" ] || continue
     case "$f" in .claude/rules/*) limit=$rule_limit ;; *) limit=$md_limit ;; esac
     n=$(wc -l <"$f" | tr -d ' ')
     if [ "$n" -gt "$limit" ]; then fault "$f: $n lines, over $limit — cut, never append"; over=1; fi
-  done
+  done < <(git ls-files --cached --others --exclude-standard -- '*CLAUDE.md' '.claude/rules/*.md')
   [ "$over" -eq 1 ] || pass "every CLAUDE.md ≤ $md_limit lines, every rule ≤ $rule_limit"
 else skip "not a git checkout"; fi
 
