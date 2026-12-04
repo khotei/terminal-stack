@@ -157,16 +157,25 @@ Four passes over `rex-replace-ghostty-zellij..HEAD` at `24bd612`: Intent, Hunt, 
 
 ## Knowledge
 
+- The red in a config repo is a validator seen red, a probe, or a keypress the owner presses
+  (`docs/knowledge/sdd.md`).
+- The implementer never commits; a hook enforces it, and every commit waits for the owner's word
+  (`docs/knowledge/decisions.md › One flow, sized at intake`).
+- Lesson: three facts carried over from the old docs were wrong (Rex takes no `ctrl` key, `/check`
+  runs `jq`, `keybindings.json` is installed); each was caught only when a review or a probe ran
+  it. A fact moved into a new rule is checked against the tool, not copied.
+
 ## Later
 
 - `Refs: <Notion URL>` still asked by the commit and PR rules — `.claude/rules/commits.md:19`,
   `.github/PULL_REQUEST_TEMPLATE.md:6`, `.claude/agent-patterns/commit-examples.md:21` — done in
   L4.1
 - `scripts/check.sh` stays green on a Lua syntax error in a plugin spec (`return {` in
-  `nvim/lua/plugins/`): the Neovim load prints `✓` — `scripts/check.sh` Neovim section — open
+  `nvim/lua/plugins/`): the Neovim load prints `✓` — `scripts/check.sh` Neovim section — roadmap
+  `check-lua-specs`
 - No check parses `claude/settings.json`, though `claude/README.md:22`
-  says `/check` and CI run `jq` on them — `scripts/check.sh` — open
+  says `/check` and CI run `jq` on them — `scripts/check.sh` — roadmap `check-json`
 - `claude/README.md:18` says `keybindings.json` links to `~/.claude/`; `install.sh` links no
   such file — done in L0.6: the file only set `Space`'s default, which the owner keeps
-- `/review-brief` has no worked example; #97's `example.md` is code-shaped — `.claude/skills/review-brief/`
-  — open
+- `/review-brief` has no worked example; #97's `example.md` is code-shaped —
+  `.claude/skills/review-brief/` — roadmap `review-brief-example`

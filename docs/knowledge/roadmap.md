@@ -22,7 +22,10 @@ ticket folder.
 | 1 | [`sdd-in-git`](#1-sdd-in-git) | `chore` | — | done in `lab-toolkit`: S1–S3 here, the rest replaced by `/lab` |
 | 2 | [`shared-toolkit`](#2-shared-toolkit) | `chore` | 1 | planned |
 | 3 | [`agent-attention`](#3-agent-attention) | `feat` | — | dropped 2026-12-04: Rex Activity covers it |
-| 4 | `lab-toolkit` | `refactor` | 1 | in progress: [docs/tickets/2026-12-04-2021_lab-toolkit/](../tickets/2026-12-04-2021_lab-toolkit/lab.md) |
+| 4 | `lab-toolkit` | `refactor` | 1 | done: [docs/tickets/2026-12-04-2021_lab-toolkit/](../tickets/2026-12-04-2021_lab-toolkit/lab.md) |
+| 5 | [`check-json`](#5-check-json) | `fix` | — | planned |
+| 6 | [`check-lua-specs`](#6-check-lua-specs) | `fix` | — | planned |
+| 7 | [`review-brief-example`](#7-review-brief-example) | `docs` | 4 | planned |
 
 ### 1. `sdd-in-git`
 
@@ -49,3 +52,26 @@ ticket folder.
 - **Goal.** You see which agent waits for you (a permission prompt, a question, a finished task).
 - **Status.** Dropped on 2026-12-04. Rex replaced Zellij, and its Activity (`cmd+.`) shows each
   Claude Code's state through Rex's `SessionStart` hook; see [rex.md](rex.md).
+
+### 5. `check-json`
+
+- **Goal.** A broken `claude/settings.json` fails `scripts/check.sh`, as a broken `init.lua` does.
+- **Scope.** A validator that parses the JSON config files the repo installs; `claude/README.md`'s
+  "Validate" line then says what the check really runs.
+- **Facts (2026-12-04).** No validator parses JSON: `grep -n jq scripts/check.sh
+  .github/workflows/ci.yml` is empty, though `claude/README.md:22` says `/check` and CI run `jq`.
+
+### 6. `check-lua-specs`
+
+- **Goal.** A Lua syntax error in a plugin spec fails `scripts/check.sh`.
+- **Scope.** The Neovim section, which loads LazyVim headless and reports `✓` when lazy.nvim only
+  notifies a spec's error.
+- **Facts (2026-12-04).** `return {` in `nvim/lua/plugins/zz-probe.lua` left the check at
+  `✓ nvim loads (LazyVim bootstrap ok)`, exit 0.
+
+### 7. `review-brief-example`
+
+- **Goal.** `/review-brief` writes its brief from a worked example, as `app-template`'s does.
+- **Scope.** An `example.md` for a config range (keys, settings, a reading path), or fewer sections.
+- **Facts (2026-12-04).** `app-template`'s `example.md` is drawn on a code range (tables, use cases)
+  and was not ported.
