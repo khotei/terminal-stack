@@ -9,4 +9,4 @@ toolkit that builds this repo. How to use Claude Code here: [README.md](README.m
 - **`rules/*.md` are the owner's global rules**, linked one by one into `~/.claude/rules/`, so they
   bind every project on this machine, not only this repo.
 - No validator parses the JSON here: before a commit that touches it, run
-  `jq . claude/settings.json claude/keybindings.json` from the repo root.
+  `jq . claude/settings.json` from the repo root.

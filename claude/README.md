@@ -15,7 +15,6 @@ and slash command, the fast recipes, the parallel-agent workflow, and this repo'
 
 - **Files:** [`settings.json`](./settings.json) → `~/.claude/settings.json`,
   [`statusline.sh`](./statusline.sh) → `~/.claude/statusline.sh`,
-  [`keybindings.json`](./keybindings.json) → `~/.claude/keybindings.json`,
   [`rules/*.md`](./rules/) → `~/.claude/rules/`, [`cc-worktree.sh`](./cc-worktree.sh) → a `$PATH` dir,
   [`mcp-setup.sh`](./mcp-setup.sh) · [`plugins-setup.sh`](./plugins-setup.sh) → run once (by `install.sh`)
 - **Validate:** `bash -n` (shell syntax) + valid JSON (`jq`) + a mock-input status-line render — run by `/check` + CI
@@ -82,7 +81,7 @@ Ten moves that cover ~90% of real use. (Exhaustive tables in [§3](#3-complete-r
 | Reference a file in your prompt | type `@` then the path |
 | Run a shell command into context, get a reply | type `!` then the command |
 | Edit a long prompt in your `$EDITOR` | `Ctrl+G` |
-| Speak your prompt (hold to talk, release to send) | `Ctrl+F` ([§8](#8-living-in-a-rex-pane)) |
+| Speak your prompt (hold to talk, release to send) | `Space` ([§8](#8-living-in-a-rex-pane)) |
 | Free context without losing the thread | `/compact` |
 | Fresh conversation, empty context | `/clear` |
 | See which agent waits for you (Rex Activity) | `⌘.` |
@@ -330,24 +329,14 @@ agent. Three couplings make that cohabitation work (old Zellij habits:
   restarts it brings Claude back into the same conversation
   ([session restore](https://www.superlogical.com/rex/docs/features/session-restore)).
 
-**Voice — why `Ctrl+F`, and hold-to-talk.** Voice dictation's push-to-talk key
+**Voice — hold `Space` to talk.** Voice dictation's push-to-talk key
 ([`voice:pushToTalk`](https://code.claude.com/docs/en/voice-dictation#rebind-the-dictation-key))
-defaults to **`Space`**, and its default mode is **hold** (push-to-talk: record while held, send on
-release). On a bare key like `Space`, hold detection leans on terminal key-repeat — a brief warmup,
-and the first repeat chars type into the prompt before recording takes over. So this stack rebinds it in
-[`keybindings.json`](./keybindings.json):
-
-```json
-{ "context": "Chat", "bindings": { "space": null, "ctrl+f": "voice:pushToTalk" } }
-```
-
-**`Ctrl+F`** — a modifier combo — starts recording on the *first* keypress, no warmup
-([voice-dictation](https://code.claude.com/docs/en/voice-dictation#hold-to-record)). Binding it already
-**replaces** the default `Space` trigger (`voice:pushToTalk` takes one key at a time), so `"space":
-null` is kept only for clarity — omitting it changes nothing. The stack keeps the upstream **hold** mode
-(`mode: "hold"` in [`settings.json`](./settings.json)): hold `Ctrl+F`, speak, release to insert. Voice
-is on by default; the first `/voice` run asks for microphone permission. Rebinding is live — no restart
-([keybindings](https://code.claude.com/docs/en/keybindings)).
+defaults to **`Space`**, and the stack keeps it, with the upstream **hold** mode (`mode: "hold"` in
+[`settings.json`](./settings.json)): hold `Space`, speak, release to insert. On a bare key, hold
+detection leans on terminal key-repeat, so the first repeated spaces may type into the prompt before
+recording starts. Voice is on by default; the first `/voice` run asks for microphone permission. To
+move it to a modifier combo such as `Ctrl+F`, which records on the first keypress, rebind it with
+`/keybindings` ([keybindings](https://code.claude.com/docs/en/keybindings)).
 
 ---
 
@@ -489,7 +478,7 @@ The first rule shipped is [`communication-style.md`](./rules/communication-style
 ## 12. Verify
 
 - `bash -n claude/*.sh` — shell syntax clean (run by `/check` + CI).
-- `jq . claude/settings.json` · `jq . claude/keybindings.json` — valid JSON.
+- `jq . claude/settings.json` — valid JSON.
 - Status line renders from mock JSON (model · dir · git · ctx% · cost).
 
 ## 13. Install

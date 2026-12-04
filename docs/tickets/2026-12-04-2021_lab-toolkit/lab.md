@@ -164,9 +164,9 @@ Four passes over `rex-replace-ghostty-zellij..HEAD` at `24bd612`: Intent, Hunt, 
   L4.1
 - `scripts/check.sh` stays green on a Lua syntax error in a plugin spec (`return {` in
   `nvim/lua/plugins/`): the Neovim load prints `✓` — `scripts/check.sh` Neovim section — open
-- No check parses `claude/settings.json` or `claude/keybindings.json`, though `claude/README.md:22`
+- No check parses `claude/settings.json`, though `claude/README.md:22`
   says `/check` and CI run `jq` on them — `scripts/check.sh` — open
-- `claude/README.md:18` says `keybindings.json` links to `~/.claude/`; `install.sh:146-150` links no
-  such file — `install.sh` — open
+- `claude/README.md:18` says `keybindings.json` links to `~/.claude/`; `install.sh` links no
+  such file — done in L0.6: the file only set `Space`'s default, which the owner keeps
 - `/review-brief` has no worked example; #97's `example.md` is code-shaped — `.claude/skills/review-brief/`
   — open
