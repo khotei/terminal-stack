@@ -28,10 +28,11 @@ owner's explicit word lifts one, for one step. "The check" below is `bash script
    or a keypress with the result to expect, which the owner presses. An agent never claims a
    keypress it could not make.
 5. **Small, honest commits.** A piece is what the owner reads at one sitting, about 100 changed
-   lines; a step past ~400 splits (whole-file deletions apart). Each unit commits once the check is
-   green and the owner said so (`.claude/rules/workflow/commits.md`). A commit the owner has seen is never
-   amended or squashed: revert it while it is the branch's last, else fix forward. The owner's
-   "don't commit" holds until their next "commit", which covers only what exists then.
+   lines; a step past ~400 splits (whole-file deletions apart). Each unit commits once the check
+   is green and the owner said so (`.claude/rules/workflow/commit-scope.md`). A commit the owner
+   has seen is never amended or squashed: revert it while it is the branch's last, else fix
+   forward. The owner's "don't commit" holds until their next "commit", which covers only what
+   exists then.
 6. **Facts are yours, decisions the owner's.** Answer a question from the config, the installed
    tool (`rex keymap`, `:h`, a plugin's source under `~/.local/share/nvim/lazy/`) and its upstream
    docs, or hand it to a `researcher`; ask the owner only to decide. A claim carries its
@@ -75,11 +76,12 @@ When no lab holds the change, size it once and say which in one line; the owner'
 2. **Rail 1.**
 3. **Read** `lab.md` whole at the session's first move and after a compaction; later, the step's
    section and the diff of each `OWNER` round rail 1 made.
-4. **Markers in config:** `git grep -nE '\[(Q|A|R|DO|D|!)\]' -- ':!docs/tickets' ':!.claude/skills/lab'`;
-   move each into its step's Notes with its `path:line`, and delete the comment.
+4. **Markers in config:**
+   `git grep -nE '\[(Q|A|R|DO|D|!)\]' -- ':!docs/tickets' ':!.claude/skills/lab'`; move each
+   into its step's Notes with its `path:line`, and delete the comment.
 5. **Before a Shape or a design** this move drafts, settles or builds on, read
    [stops.md](stops.md) whole and ask its questions aloud; one that fails becomes a `[Q:ai]`.
-   Search `docs/knowledge/` for a decision the change reverses (`docs/knowledge/rex.md` is one),
+   Search `docs/knowledge/decisions.md` for a decision the change reverses,
    and name it to the owner, with what the reversal costs, before the config is shown.
 6. **The move**, below. After each write to `lab.md`, one chat line says what it wrote.
 
@@ -126,8 +128,10 @@ stays in git, each round named by its id, never by a hash. Markers: the owner's 
   first round's id. First tell the owner in a few lines what the step will produce: each file it
   changes, and how. A report that starts with `BLOCKED:` goes to the owner as a question. After
   any other, the check is green and the tree holds only the reported change, else hand it back.
-  Then `review`, its fixes handed to the same `implementer` as one fix pass; then propose the
-  Output, and present the step, its keypresses for the owner to try, and the findings.
+  Present the report, its keypresses for the owner to try and its proposed message, and commit
+  the round on the owner's word (rail 5): a review reads committed rounds. Then `review`, its
+  fixes handed to the same `implementer` as one fix pass, each committed the same way; then
+  propose the Output.
 - **`review [L<n> | all] [design]`:** as **Review** says.
 - **`close [L<n>]`:** a build step closes once its visible check ran and its review is settled.
   Propose its Output, and for each stop whose fix the owner accepted, its before → after pair for
@@ -183,8 +187,8 @@ One round per step or branch, in fresh contexts; no pass runs again unless the o
   owner's word or edit, `(REVIEW)` a review's finding. A fix's body opens
   `Fixes L<n>.<r>: <what was wrong>`; a revert's subject names each round it reverts.
 - **A step's rounds**, by subject, since the Base `lab.md` names, else `main`:
-  `git log -E --grep='^\S+ [a-z]+\(<slug>\): (L[0-9]+\+)*L2(\+L[0-9]+)*[. ]' <Base>..HEAD`
-  finds `L2.1` and `L1+L2`, not `L21`.
+  `git log -E --grep='^[^ ]+ [a-z]+\(<slug>\): (L[0-9]+\+)*L2(\+L[0-9]+)*[. ]' <Base>..HEAD`
+  finds `L2.1` and `L1+L2`, not `L21`; `\S` would match nothing in macOS git's `-E`.
 
 ## Lessons
 
