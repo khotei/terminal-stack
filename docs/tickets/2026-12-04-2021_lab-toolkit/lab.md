@@ -18,7 +18,7 @@ one `/lab` skill, three agents. One branch, one PR.
 | L3 | Three agents (`implementer`, `researcher`, `reviewer`); the implementer's gate also on `SubagentHandback` · visible: a red `scripts/check.sh` blocks a handback | minimal | build | done |
 | L4 | Rules as trait blocks in `.claude/rules/<domain>/`; a root `CLAUDE.md` of at most 40 lines and one per tool folder; `scripts/check.sh` holds both limits · visible: `bash scripts/check.sh` green, red on a 41-line `CLAUDE.md` | minimal | build | done |
 | L5 | `docs/knowledge/`: `architecture.md`, `decisions.md`, `glossary.md` · visible: every rule's `decision` link resolves | minimal | build | done |
-| L6 | `settings.json` permissions in allow / ask / deny; `main` only through a squash-merged PR · visible: `git push --force` asks | minimal | build | todo |
+| L6 | `settings.json` permissions in allow / ask / deny; `main` only through a squash-merged PR · visible: `git push --force` asks | minimal | build | done |
 
 ## L1 — The Notion-era toolkit is gone
 
@@ -108,6 +108,22 @@ the proof's and the lab's words. Rules, `CLAUDE.md` files and `sdd.md` link thei
 - [N:ai] Every relative Markdown link outside the old ticket resolves, anchors included: a script
   over `git ls-files '*.md'` found 0 broken.
 - [N:ai] The root `CLAUDE.md` gains #97's line on reading a decision before changing it (36 lines).
+
+## L6 — Permissions and plugins
+
+### Shape
+
+`.claude/settings.json` already splits allow, ask and deny, stricter on push than #97: every
+`git push` asks and `--force` is denied. What #97 adds that this repo lacks: the plugins whose
+skills overlap `/lab` turned off at project level, not only on one machine.
+
+### Notes
+
+- [N:ai] The visible check was wrong: `git push --force` is denied here, not asked, which is
+  stricter. No permission line changes.
+- [N:ai] `code-review-anthropics`, `code-simplifier` and `commit-commands` were off only in the
+  owner's user settings; `pr-review-toolkit` joins them as in #97. `context7` stays as each machine
+  sets it: it looks docs up, which no part of `/lab` does.
 
 ## Knowledge
 

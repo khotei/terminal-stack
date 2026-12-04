@@ -87,9 +87,11 @@ the lab's `lab.md`. Older tickets keep their `feature.md`, `architecture.md`, `p
 `/lab` calls skills of the [mattpocock-skills](https://github.com/mattpocock/skills) plugin by
 name, so its updates arrive on their own: `grilling` when an intent is vague, `diagnosing-bugs`
 phases 1 and 2 for a bug's red command, and `writing-for-agents` for the Rules pass on an
-instruction file. Two overrides hold: the glossary is `docs/knowledge/glossary.md`, never
-`GLOSSARY.md` or `docs/adr/`; a `research` notes file is never written into the repo, the
-`researcher` answers in its report.
+instruction file. The plugins whose skills overlap these (`superpowers`, `code-review-anthropics`,
+`code-simplifier`, `commit-commands`, `pr-review-toolkit`) are off in `.claude/settings.json`, so
+the lab does not depend on a machine's own settings. Two overrides hold: the glossary is
+`docs/knowledge/glossary.md`, never `GLOSSARY.md` or `docs/adr/`; a `research` notes file is never
+written into the repo, the `researcher` answers in its report.
 
 ## Troubleshooting
 
