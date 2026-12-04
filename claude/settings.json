@@ -6,6 +6,19 @@
     ],
     "defaultMode": "auto"
   },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'rex __internal session-start --agent claude --feature-session-naming=false 2>/dev/null || true'",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
   "worktree": {
     "baseRef": "head"
   },
@@ -32,7 +45,6 @@
       "effortLevel": "high"
     }
   },
-  "fastMode": true,
   "tui": "default",
   "voice": {
     "enabled": true,
@@ -45,5 +57,5 @@
   "vimInsertModeRemaps": {
     "jk": "<Esc>"
   },
-  "model": "claude-fable-5-1[1m]"
+  "model": "claude-fable-5-2[1m]"
 }

@@ -24,7 +24,7 @@ manual to start working.
 6. [Inside the floats — each embedded tool is its own app](#6-inside-the-floats--each-embedded-tool-is-its-own-app) — explorer · lazygit · diffview · hover · glance · flash
 7. [Advanced craft — LSP, refactor, debug, test](#7-advanced-craft--lsp-refactor-debug-test)
 8. [Anti-patterns](#8-anti-patterns)
-9. [Living inside Zellij (the manual lock + the leader)](#9-living-inside-zellij-the-manual-lock--the-leader)
+9. [Living inside Rex (the keys + the leader)](#9-living-inside-rex-the-keys--the-leader)
 10. [What we changed vs. the stock starter](#10-what-we-changed-vs-the-stock-starter) · [Layout](#11-layout)
 11. [Settings reference](#12-settings-reference-config-rationale) · [Reload & verify](#13-reload--verify) · [Install](#14-install)
 
@@ -183,10 +183,11 @@ one letter below. It finds the *next* object if you're not on one (so `ci(` work
 | `:BufferLineTabRename <name>` | Rename the current tab shown in the top bar |
 | `<C-w>` then a key | The window namespace — split, move, resize (see [§1](#1-the-mental-model)) |
 
-> **Neovim tabs vs. Zellij tabs.** `<leader><tab>*` (and native `gt`/`gT`, `{count}gt`) are Neovim
+> **Neovim tabs vs. Rex tabs.** `<leader><tab>*` (and native `gt`/`gT`, `{count}gt`) are Neovim
 > *tabpages* — viewport arrangements inside the editor, shown in the top bar (bufferline `mode = "tabs"`,
-> [config](./lua/plugins/bufferline.lua)). Your project tabs — editor │ agent — are **Zellij's**
-> (`Ctrl+t`); see the [multiplexer doc](../zellij/README.md). Different layers, different keys — no collision.
+> [config](./lua/plugins/bufferline.lua)). Your project tabs — editor │ agent — are **Rex's**
+> (`⌘T`, `⌘1`…`⌘9`; [Rex actions](https://www.superlogical.com/rex/docs/reference/mac-actions)).
+> Different layers, different keys — no collision.
 
 **Code / LSP** — active wherever a language server is attached (`.ts`/`.tsx` via vtsls or TypeScript 7's `tsc`, [§7](#7-advanced-craft--lsp-refactor-debug-test)):
 
@@ -429,12 +430,10 @@ work with no modifier at all, and **`?` shows the full live key list**; `i` hops
 | `<a-m>` | Maximize the picker |
 | `<Esc>` · `<C-c>` · `q` *(list)* | Close the picker |
 
-> **Zellij eats some picker keys while the pane is unlocked:** `<C-s>` (split), `<C-t>` (tab), `<C-b>`
-> (preview up), `<C-p>` (prev item), `<a-p>` (toggle the preview), `<a-h>` / `<a-i>` (show hidden /
-> git-ignored files), `<a-f>` (follow symlinks). The table sticks to keys that always arrive; for these,
-> lock the pane with `Ctrl+q` and press it again to unlock
-> ([§9](#9-living-inside-zellij-the-manual-lock--the-leader)). `<C-q>` (send to quickfix) never arrives
-> — it *is* the lock key; `<a-t>` (Trouble) is the stand-in.
+> **Every picker key arrives in Rex**, `Ctrl` and `Alt` alike: `<C-s>` (split), `<C-t>` (tab), `<C-b>`
+> (preview up), `<C-p>` (prev item), `<C-q>` (send to quickfix), `<a-p>` (toggle the preview), `<a-h>` /
+> `<a-i>` (show hidden / git-ignored files), `<a-f>` (follow symlinks). The `<a-…>` keys need Rex's
+> Option key to send Alt ([§9](#9-living-inside-rex-the-keys--the-leader)).
 
 **A source may add its own keys** atop these: the buffers picker binds `<C-x>` to *delete the buffer*,
 and git-status binds `<Tab>` to *stage* / `<C-r>` to *restore*. When unsure which apply, `<a-w>` then `?`.
@@ -451,7 +450,7 @@ application*, and learning its keymap once unlocks all of it. Everything here op
 editor — the `<leader>` tree and `gd`/`K` don't apply; you're driving *that tool* now. Two reflexes
 carry across almost all of them: **`?` (or `g?`) opens the tool's own help**, and `q` / `<Esc>` closes
 it. Every key below is the tool's own **default** — cited, never invented
-([config.md](../.claude/rules/config.md)); the source is linked per tool.
+([config.md](../.claude/rules/config/keys.md)); the source is linked per tool.
 
 ### The explorer (`<leader>e`) — a file manager, not just a tree
 
@@ -576,8 +575,7 @@ The keys worth knowing:
 | `<c-q>` · `<Tab>` | Send list to **quickfix** · toggle multi-**select** |
 
 > `<c-o>` / `<c-x>` are the two the stack adds ([`lua/plugins/diffview.lua`](./lua/plugins/diffview.lua));
-> the rest are **Snacks picker defaults**, shared by *every* picker ([§5](#5-the-picker-is-the-command-palette), incl. the
-> keys Zellij eats in an unlocked pane).
+> the rest are **Snacks picker defaults**, shared by *every* picker ([§5](#5-the-picker-is-the-command-palette)).
 > The preview pane renders diffs with Neovim's built-in highlighting; `<c-o>` / `<c-x>` are the route
 > to a full side-by-side.
 
@@ -626,7 +624,7 @@ you edit it with plain Vim; only a few keys are its own:
 (LazyVim renders both through [noice](https://github.com/folke/noice.nvim)). `<C-f>` scrolls a long one
 down without leaving your line. **Press `K` again to step into the popup** — then it's a normal buffer:
 scroll, search, select and copy from it; `<C-w>p` back to the code and it closes, as it does as soon as
-the cursor moves. (`<C-b>`, scroll up, needs a Locked pane — Zellij owns it otherwise.)
+the cursor moves; `<C-b>` scrolls back up.
 
 ### Glance (`gpd` · `gpr` · `gpy` · `gpi`) — peek without leaving *(repo)*
 
@@ -646,8 +644,7 @@ code right in the preview. Its default keys, in the list:
 | `<leader>l` | Focus the code preview (and back from it) |
 | `q` / `<Esc>` | Close the panel — `:Glance resume` reopens it as you left it |
 
-> glance's `<C-q>` (send all locations to quickfix) never arrives inside Zellij — `Ctrl+q` is the lock
-> toggle in **every** mode, Locked included ([§9](#9-living-inside-zellij-the-manual-lock--the-leader)).
+> glance's `<C-q>` also sends all locations to quickfix.
 
 ### Flash — teleport by label (a motion, not a float)
 
@@ -663,7 +660,7 @@ move, in operator-pending (`d`/`y`/`c`) to act on a distant target
 | `S` | normal / visual / op | flash Treesitter — label-select a growing syntax node |
 | `r` | operator | remote — jump away, act, return (`yr…`) |
 | `R` | op / visual | Treesitter search — type chars, then label-pick a syntax node around a match (`dR…`) |
-| `<C-s>` | command-line | toggle flash labels on a regular `/` search — needs the pane **Locked** (`Ctrl+q`), else Zellij takes it as Scroll mode |
+| `<C-s>` | command-line | toggle flash labels on a regular `/` search |
 | `<C-space>` | normal / op / visual | Treesitter incremental select (grow; `<BS>` shrinks) |
 
 Example: `d` then `r` then `s` + a target deletes a far-off word without moving your cursor home.
@@ -705,7 +702,7 @@ The loop: breakpoint `<leader>db` → start `<leader>dc` (a config picker) → s
 | **The current file** | `<leader>dc` → **Launch file** | from `lang.typescript`; runs `${file}` under node |
 | **An npm / pnpm script** | `<leader>dc` → **Debug npm/pnpm script** → type the script | runs it under the debugger *(repo)* |
 | **A VS Code-style config** | drop `.vscode/launch.json` in the project | js-debug configs auto-read into the `<leader>dc` picker, zero setup |
-| **Anything already running** | `node --inspect-brk <entry>` in a Zellij pane → `<leader>dc` → **Attach** | the universal escape hatch |
+| **Anything already running** | `node --inspect-brk <entry>` in a Rex pane → `<leader>dc` → **Attach** | the universal escape hatch |
 
 **How it works — the `--inspect` server ↔ client.** Node ships its own debugger; nothing extra to
 install. `--inspect` (`--inspect-brk` to pause on line 1) raises an **Inspector** — a debug server
@@ -740,31 +737,27 @@ inspector, not CDP) — run `bun test` in a pane, or run the code under node.
 | Rename by find-and-replace | `<leader>cr` (LSP rename, live preview) — every call site |
 | Scatter your own maps across files | put them in [`lua/config/keymaps.lua`](./lua/config/keymaps.lua) (the one owning file) |
 | Reach for `<Esc>` a mile away | `jk` *(this repo)* |
-| Wonder why a Zellij key does nothing in nvim | the pane is **Locked** (you pressed `Ctrl+q`) — [§9](#9-living-inside-zellij-the-manual-lock--the-leader) |
+| Wonder why an `Alt` key does nothing in nvim | Rex's Option key types special characters instead of Alt — [§9](#9-living-inside-rex-the-keys--the-leader) |
 
 ---
 
-## 9. Living inside Zellij (the manual lock + the leader)
+## 9. Living inside Rex (the keys + the leader)
 
-Neovim runs in a **Zellij pane**, so two keyboard layers share your keyboard — and by default the
-multiplexer's modal keys (`<C-p>` pane, `<C-t>` tab, `<C-n>` resize, `<C-s>` scroll, `<C-o>` session)
-win, so those chords reach *Zellij*, not the editor:
+Neovim runs in a **Rex pane**. Rex binds `⌘` keys, so the editor gets its whole keyboard — there is no
+lock to press, unlike the old Zellij setup ([Rex vs Zellij](../docs/knowledge/rex-vs-zellij.md)):
 
-- **`Ctrl+q` hands nvim *every* keystroke.** There's **no autolock** — you hold the lock by choice. Press
-  `Ctrl+q` and Zellij drops to **Locked** mode, passing keys straight through, so `<C-n>`/`<C-p>`,
-  `<C-s>`, `<C-w>`, function keys — all of it reaches the editor untouched. `Ctrl+q` again takes the
-  multiplexer back. `<Space>` (the leader) and the window keys `<C-h/j/k/l>` never collide, so those
-  work whether or not you're locked; the `Ctrl+<mode>` chords are the ones the lock frees.
-- **A few nvim *defaults* live on `Alt` — Zellij eats those too.** LazyVim binds move-line to `<A-j>` /
-  `<A-k>`, but those are exactly Zellij's *focus-pane-down/up* keys, so from an unlocked pane they move
-  the Zellij focus, not the line. Lock the pane (`Ctrl+q`) and they reach the editor. It's the only
-  default collision — the rest of the keymap is leader / `Ctrl` / `g`-based.
-- **The gotcha: a `Ctrl` chord "does nothing" in nvim → you're *not* locked.** Enter nvim and its
-  `Ctrl`-keys are eaten by Zellij until you press `Ctrl+q` — no auto-locking to catch it for you. This is
-  the mirror of the [Zellij reflex](../zellij/README.md#1-the-mental-model).
+- **Every `Ctrl` chord reaches nvim** — `<C-n>`/`<C-p>`, `<C-s>`, `<C-w>`, `<C-q>`, `<C-h/j/k/l>`. The
+  exceptions are `Ctrl+Tab` / `Ctrl+Shift+Tab`, which Rex keeps for next / previous tab
+  ([Rex actions](https://www.superlogical.com/rex/docs/reference/mac-actions)), and the keys macOS takes
+  first (`Ctrl+Space` switches the input source).
+- **`Alt` keys need Rex's Option key to send Alt** (Settings › Terminal › Keyboard). LazyVim's
+  move-line `<A-j>` / `<A-k>` and the picker's `<a-…>` keys depend on it; with the Option key typing
+  special characters, they type `∆` / `˚` instead (US layout).
+- **Panes are Rex's, windows are nvim's.** `⌥⌘`+arrow moves between Rex panes; `<C-h/j/k/l>` between
+  editor splits — different modifiers, no collision.
 - **Add editor maps in one place.** [`lua/config/keymaps.lua`](./lua/config/keymaps.lua) is the sole home
-  for your maps, so a collision with Zellij's modal keys or Ghostty stays auditable
-  ([keyboard-layer contract](../.claude/rules/config.md)). Add them with `vim.keymap.set`.
+  for your maps, so a collision with Rex's `⌘` keys or macOS stays auditable
+  ([keyboard-layer contract](../.claude/rules/config/layers.md)). Add them with `vim.keymap.set`.
 
 ---
 
@@ -775,21 +768,21 @@ The config is the [official LazyVim starter](https://github.com/LazyVim/starter)
 
 | File | Change | Why |
 |---|---|---|
-| [`lua/plugins/colorscheme.lua`](./lua/plugins/colorscheme.lua) | Neovim's built-in `default` scheme instead of tokyonight (tokyonight + catppuccin disabled), with slot numbers for the groups it leaves plain | No palette of the editor's own: with `termguicolors` off ([`options.lua`](./lua/config/options.lua)) everything paints in Ghostty's 16 slots, so the editor repaints with Ghostty. `default` leaves comments, keywords, types, hints and many plugin groups in the text colour in 16 colours — they get slot numbers; fills are a slot *reversed*, since no slot is the background in both palettes. |
+| [`lua/plugins/colorscheme.lua`](./lua/plugins/colorscheme.lua) | Neovim's built-in `default` scheme instead of tokyonight (tokyonight + catppuccin disabled), with slot numbers for the groups it leaves plain | No palette of the editor's own: with `termguicolors` off ([`options.lua`](./lua/config/options.lua)) everything paints in Rex's 16 slots, so the editor repaints with Rex's light/dark theme. `default` leaves comments, keywords, types, hints and many plugin groups in the text colour in 16 colours — they get slot numbers; fills are a slot *reversed*, since no slot is the background in both palettes. |
 | [`lua/plugins/colorscheme.lua`](./lua/plugins/colorscheme.lua) | add [`f-person/auto-dark-mode.nvim`](https://github.com/f-person/auto-dark-mode.nvim), no callbacks | Neovim reads the terminal's background only at startup; this polls the macOS appearance and flips `vim.o.background`, so `default` reloads its light or dark half. |
 | [`lua/plugins/lualine.lua`](./lua/plugins/lualine.lua) · [`bufferline.lua`](./lua/plugins/bufferline.lua) | colours as slot numbers | lualine's `auto` theme and bufferline both derive 24-bit colours, which round to fixed 256-colour cells or vanish without `termguicolors`. |
 | [`lua/config/lazy.lua`](./lua/config/lazy.lua) | `install.colorscheme = { "default" }` | Install under the same scheme the editor runs. |
 | [`lua/config/options.lua`](./lua/config/options.lua) | `termguicolors`/`cursorline` off, `number`/`relativenumber` off, `wrap` on, `scrolloff=8`, `confirm` | Small comfort defaults on top of LazyVim's. |
-| [`lua/plugins/bufferline.lua`](./lua/plugins/bufferline.lua) | `bufferline.nvim` → `mode = "tabs"` | Top bar shows **tabpages**, not buffers — one entry per tab, coloured in Ghostty's slots. Buffers stay hidden (never buffer mode). LazyVim's `always_show_bufferline = false` keeps the bar out until ≥2 tabs, so a new tab (`:tabnew`, `:DiffviewOpen`) appears on its own. Switch: `gt`/`gT` or `<leader><tab>]`/`[`; rename a tab with `:BufferLineTabRename`. Buffer cycling stays on native `<S-h>`/`<S-l>`, `[b`/`]b`. |
+| [`lua/plugins/bufferline.lua`](./lua/plugins/bufferline.lua) | `bufferline.nvim` → `mode = "tabs"` | Top bar shows **tabpages**, not buffers — one entry per tab, coloured in Rex's slots. Buffers stay hidden (never buffer mode). LazyVim's `always_show_bufferline = false` keeps the bar out until ≥2 tabs, so a new tab (`:tabnew`, `:DiffviewOpen`) appears on its own. Switch: `gt`/`gT` or `<leader><tab>]`/`[`; rename a tab with `:BufferLineTabRename`. Buffer cycling stays on native `<S-h>`/`<S-l>`, `[b`/`]b`. |
 | [`lua/config/keymaps.lua`](./lua/config/keymaps.lua) | `jk` → `<Esc>` | One universal comfort bind; this file is where you port IdeaVim maps. |
 | [`lua/config/keymaps.lua`](./lua/config/keymaps.lua) | `<leader>E` → focus / return the neo-tree sidebar | Stock `<leader>e` only *toggles* the tree (closes it from the editor); this **focuses** it from any split in one key — no `<C-h>` hop across splits — and a second press returns to the origin window (`<C-w>p`). Overrides LazyVim's `<leader>E` (cwd explorer, still on `<leader>fE`). |
 | [`lazyvim.json`](./lazyvim.json) | enable `lang.markdown` + `lang.typescript` + `editor.inc-rename` + `editor.outline` + `coding.mini-surround` + `dap.core` + `test.core` extras | In-buffer Markdown render (`<leader>um`), TS LSP (`gd`/`gr`/`K`), live rename (`<leader>cr`), outline (`<leader>cs`), surround (`gs*`), debugger (`<leader>d…`), test runner (`<leader>t…`). See [§7](#7-advanced-craft--lsp-refactor-debug-test). |
-| [`lazyvim.json`](./lazyvim.json) | enable the `editor.snacks_picker` extra | The picker for every `<leader>f…`/`<leader>s…` key and `gd`/`gr` lists ([§5](#5-the-picker-is-the-command-palette)). LazyVim treats a `lazyvim.json` without `install_version` as a pre-v14 install and silently keeps **fzf-lua**; naming the extra pins the snacks picker. Over fzf-lua: its list is a normal-mode buffer (`<a-w>`, then `j`/`k`) — far fewer `Ctrl` chords for Zellij to eat — and `<leader>gm` already uses it, so one picker keymap covers the editor. |
+| [`lazyvim.json`](./lazyvim.json) | enable the `editor.snacks_picker` extra | The picker for every `<leader>f…`/`<leader>s…` key and `gd`/`gr` lists ([§5](#5-the-picker-is-the-command-palette)). LazyVim treats a `lazyvim.json` without `install_version` as a pre-v14 install and silently keeps **fzf-lua**; naming the extra pins the snacks picker. Over fzf-lua: its list is a normal-mode buffer (`<a-w>`, then `j`/`k`) — far fewer `Ctrl` chords to remember — and `<leader>gm` already uses it, so one picker keymap covers the editor. |
 | [`lua/plugins/markdown.lua`](./lua/plugins/markdown.lua) | disable `markdown-preview.nvim` | `lang.markdown` ships two renderers; keep only render-markdown's in-buffer toggle (`<leader>um`). A terminal-first stack wants no browser tab — and skips the plugin's node build step. |
 | [`lua/plugins/dap-node.lua`](./lua/plugins/dap-node.lua) | append an `npm`/`pnpm` "Debug script" dap config | `lang.typescript` covers "Launch file"/"Attach" but not `npm run <script>` under the debugger; appended so its own configs survive. |
 | [`lua/plugins/neotest.lua`](./lua/plugins/neotest.lua) | add Vitest + Jest neotest adapters | `test.core` ships neotest with an *empty* adapter table — no adapter, no tests discovered. |
 | [`lua/plugins/diffview.lua`](./lua/plugins/diffview.lua) | add [`sindrets/diffview.nvim`](https://github.com/sindrets/diffview.nvim) + `<leader>gv`/`gM`/`gm`/`gV`/`gF`, `--imply-local` default | Side-by-side diff + file history for reviewing changes (`gM` = `origin/main...HEAD`; `gm` = a commits picker whose `<c-o>`/`<c-x>` open a chosen commit in diffview); `--imply-local` puts the working file on the right so LSP works in the diff. No LazyVim-native equivalent. |
-| [`lua/plugins/lualine.lua`](./lua/plugins/lualine.lua) | lualine `mode` component → `fmt` | The statusline's mode badge shows a letter, not a word: `N`, `I`, `V`, `C`, `R`, `T`. Two letters only where one would merge modes — `VL`/`VB` (visual line/block), `SL`/`SB`, `VR`, `O` for operator-pending — so a block selection still reads as one. Frees statusline width in a narrow Zellij pane · [lualine `fmt`](https://github.com/nvim-lualine/lualine.nvim#component-options). |
+| [`lua/plugins/lualine.lua`](./lua/plugins/lualine.lua) | lualine `mode` component → `fmt` | The statusline's mode badge shows a letter, not a word: `N`, `I`, `V`, `C`, `R`, `T`. Two letters only where one would merge modes — `VL`/`VB` (visual line/block), `SL`/`SB`, `VR`, `O` for operator-pending — so a block selection still reads as one. Frees statusline width in a narrow Rex pane · [lualine `fmt`](https://github.com/nvim-lualine/lualine.nvim#component-options). |
 | [`lua/plugins/lualine.lua`](./lua/plugins/lualine.lua) | `lualine_c`, `lualine_x`, `lualine_y`, `lualine_z` | The statusline drops what the winbar on top already shows: no file path, no symbol under the cursor, no `40% 67:1` block. WakaTime's coding time for today gets an hourglass icon. Icons take one space after them: Maple Mono NF draws them in one cell, so a second space reads as a gap. If a file has no winbar (no parser or LSP, e.g. a plain `.txt`), its name and position show nowhere, and the statusline no longer colours the name of an unsaved file. |
 | [`lua/plugins/dropbar.lua`](./lua/plugins/dropbar.lua) | add [`Bekaboo/dropbar.nvim`](https://github.com/Bekaboo/dropbar.nvim) | Breadcrumb winbar (the "Context Info" view). Requires **Neovim ≥ 0.11** — a version floor the stack now depends on. |
 | [`lua/plugins/dropbar.lua`](./lua/plugins/dropbar.lua) | `keys` `<leader>;` → `dropbar.api.pick`, `lazy = false` | dropbar's own suggested key, free in LazyVim. `lazy = false` because a `keys` entry would make lazy.nvim defer the plugin, and the winbar would stay empty until the first press. |
@@ -808,7 +801,7 @@ nvim/
 │   ├── keymaps.lua               # editor maps — the one place to port IdeaVim habits
 │   └── autocmds.lua              # autocmds (stub)
 ├── lua/plugins/
-│   ├── colorscheme.lua           # built-in `default` in Ghostty's slots + auto-dark-mode.nvim
+│   ├── colorscheme.lua           # built-in `default` in Rex's slots + auto-dark-mode.nvim
 │   ├── diffview.lua              # side-by-side diff + file history
 │   ├── dropbar.lua               # breadcrumb winbar
 │   ├── glance.lua                # peek definition / references in a panel (gp…)
@@ -832,10 +825,10 @@ The *why* behind the non-obvious choices — the files state the *what*.
 | `options.lua` | `wrap = true` | Soft-wrap long lines by default so nothing runs off-screen; LazyVim ships wrap off. Toggle with `<leader>uw`. |
 | `options.lua` | `scrolloff = 8` | Keep 8 lines of context above/below the cursor — never edit at the screen edge. |
 | `options.lua` | `confirm = true` | `:q` with unsaved changes *asks* instead of erroring — one keystroke to save/discard. |
-| `options.lua` | `termguicolors = false` | Paint in Ghostty's 16 slots, so the editor follows its palette and its live light/dark swap. |
+| `options.lua` | `termguicolors = false` | Paint in Rex's 16 slots, so the editor follows its palette and its live light/dark swap. |
 | `options.lua` | `cursorline = false` | 16 colours have no faint fill; `CursorLine` is a solid bar, kept for list selection (pickers, explorer). |
 | `lazy.lua` | `install.colorscheme = { "default" }` | First launch installs plugins under the scheme the editor runs. |
-| `colorscheme.lua` | `default` + slot-number overrides | The one place editor colours are set — as slot numbers, so re-theming happens in Ghostty. `auto-dark-mode.nvim` flips `vim.o.background` on a macOS appearance change, **even inside Zellij**. |
+| `colorscheme.lua` | `default` + slot-number overrides | The one place editor colours are set — as slot numbers, so re-theming happens in Rex (Settings › Themes). `auto-dark-mode.nvim` flips `vim.o.background` on a macOS appearance change, which Neovim can't read from the terminal after startup. |
 | `stylua.toml` | 2-space, 120-col | Matches the LazyVim starter — `stylua --check nvim/` is the style gate. |
 
 Extras enabled in `lazyvim.json` are the LazyVim [extras manifest](https://www.lazyvim.org/extras); each
@@ -860,7 +853,7 @@ ln -sfn "$PWD/nvim" ~/.config/nvim && nvim   # first launch installs plugins
 ```
 
 Needs **Neovim ≥ 0.11** (dropbar) and, for the TS/test/debug flow, `node`+`lazygit` on `$PATH` — all via
-[Homebrew](../.claude/rules/tooling.md).
+[Homebrew](../.claude/rules/workflow/tooling.md).
 
 ### Go deeper (on demand — not front to back)
 

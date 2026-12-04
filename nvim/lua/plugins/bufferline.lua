@@ -6,7 +6,7 @@ return {
   -- number), or <leader><tab>]/[. Rename a tab: :BufferLineTabRename (sets t:name).
   --
   -- bufferline derives its colours as 24-bit hex, which notermguicolors drops — every tab
-  -- would draw alike. Slot numbers instead, so the bar follows Ghostty's palette
+  -- would draw alike. Slot numbers instead, so the bar follows Rex's palette
   -- (plugins/colorscheme.lua); bufferline keeps ctermfg keys when termguicolors is off.
   {
     "akinsho/bufferline.nvim",

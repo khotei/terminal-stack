@@ -39,7 +39,7 @@ if git -C "$dir" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
 fi
 
 # Accents from the terminal's 16 ANSI slots (no hardcoded palette) so the line
-# tracks Ghostty's live theme, the same way the Starship prompt does.
+# tracks the terminal's (Rex's) live theme, the same way the Starship prompt does.
 b=$'\033[34m'; m=$'\033[35m'; p=$'\033[36m'; g=$'\033[32m'
 dim=$'\033[2m'; r=$'\033[0m'; y=$'\033[33m'; rd=$'\033[31m'
 

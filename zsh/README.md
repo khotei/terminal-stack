@@ -25,7 +25,7 @@ rationale. Nothing to hunt across other files or upstream manuals.
 7. [The prompt (Starship)](#7-the-prompt-starship)
 8. [One theme across the stack](#8-one-theme-across-the-stack) — how light/dark reaches every tool
 9. [Keeping `$HOME` tidy — XDG](#9-keeping-home-tidy--xdg-base-directories)
-10. [Living inside a Zellij pane](#10-living-inside-a-zellij-pane)
+10. [Living inside a Rex pane](#10-living-inside-a-rex-pane)
 11. [Settings reference](#11-settings-reference-config-rationale) · [Reload & verify](#12-reload--verify) · [Install](#13-install)
 
 ---
@@ -105,9 +105,6 @@ Everything defined in this repo's config. The config file is the contract; this 
 | `gl` | `git log --oneline --graph --decorate` | one-line graph |
 | `ga` / `gc` / `gp` | `git add` / `commit` / `push` | the verbs `lg` doesn't cover |
 | `gco` | `git checkout` | |
-| `zj` | `zellij` | multiplexer CLI (attach/list/kill) |
-| `zjd` | `zellij --layout dev` | the editor │ agent workspace, one command |
-| `zja` | `zellij attach` | re-enter a detached session |
 | `v` | `nvim` | only if installed |
 | `lg` | `lazygit` | only if installed |
 | `y` | `yazi` | only if installed |
@@ -186,7 +183,7 @@ adds keybindings. Docs: <https://github.com/junegunn/fzf>.
 current line and the left gutter arrive as dark blocks. [`tools.zsh`](./tools.zsh) sets
 `FZF_DEFAULT_OPTS='--color=16,…'` instead: the base16 scheme, with the current line kept in the
 terminal's own colours (base16 draws it bright-white on bright-black, unreadable in both GitHub HC
-palettes). Ghostty then repaints an open fzf on a light/dark flip ([§8](#8-one-theme-across-the-stack));
+palettes). Rex then repaints an open fzf on a light/dark flip ([§8](#8-one-theme-across-the-stack));
 `man fzf` → *COLOR SCHEME* documents the spec.
 
 **Shell keys:** `Ctrl-T` paste a picked path · `Alt-C` fuzzy-`cd` · (`Ctrl-R` is
@@ -405,7 +402,7 @@ A `cat` clone with syntax highlighting and a built-in pager. Wired **only** as t
 
 `BAT_THEME=ansi` is exported alongside it: bat then highlights in the terminal's 16 ANSI slots rather
 than one of its own 24-bit themes, so man pages follow
-Ghostty's light/dark palette with nothing to switch. Browse the alternatives with `bat --list-themes`.
+Rex's light/dark palette with nothing to switch. Browse the alternatives with `bat --list-themes`.
 
 **Use:** `bat file.rs` highlights + paginates · `-p`/`--plain` drops line numbers & git gutter · `-l
 <lang>` forces a language.
@@ -679,7 +676,7 @@ The GitHub CLI — PRs, reviews, CI, and the raw API without leaving the shell. 
 ## 7. The prompt (Starship)
 
 [`starship.toml`](./starship.toml) styles the prompt with the terminal's **16 ANSI colors** (no
-hardcoded palette), so it **follows Ghostty's live theme repaint** — whatever palette the terminal is on,
+hardcoded palette), so it **follows Rex's live theme repaint** — whatever palette the terminal is on,
 light or dark — with zero switching logic, the same way the rest of the stack tracks the macOS appearance.
 Docs: <https://starship.rs/config>.
 
@@ -693,23 +690,24 @@ Nerd Font (the stack assumes one).
 
 ## 8. One theme across the stack
 
-The whole stack wears **GitHub High Contrast**, light or dark, following the macOS appearance — and
-the palette lives in **one place**, [`ghostty/themes/`](../ghostty/themes/). Every other tool paints in
-Ghostty's 16 slots by number, so when Ghostty swaps the pair it repaints them, open processes included:
+The whole stack wears one theme pair, light or dark, following the macOS appearance — and the palette
+lives in **one place**: Rex's light and dark theme (Settings › Themes), saved to
+[`rex/settings.plist`](../rex/settings.plist) by `make settings-save` (`lightThemeID`,
+`darkThemeID`). Every other tool paints in Rex's 16 slots by number, so when Rex swaps the pair it
+repaints them, open processes included:
 
-| Tool | How it stays on Ghostty's slots |
+| Tool | How it stays on Rex's slots |
 |---|---|
 | Starship, `eza`, the Claude Code status line | ANSI colours only |
 | `bat` | `BAT_THEME=ansi` ([`tools.zsh`](./tools.zsh)) |
 | fzf | `--color=16`, current line in the terminal's own colours ([§5.1](#51-fzf--fuzzy-everything)) |
 | lazygit | no theme: named slots + a row fill it recomputes from the terminal's background (lazygit ≥ 0.66) |
-| [Zellij](../zellij/README.md) | [`themes/terminal.kdl`](../zellij/themes/terminal.kdl) — slot numbers only, a light and a dark half swapped on Ghostty's `CSI 2031` report |
 | [Neovim](../nvim/README.md) | built-in `default` scheme with `notermguicolors`; slot numbers for what it leaves plain |
-| Claude Code | the built-in `auto` theme — not Ghostty's slots, but it follows the terminal's light/dark live |
+| Claude Code | the built-in `auto` theme — not Rex's slots, but it follows the terminal's light/dark live |
 
-**Re-theming the stack** is therefore a change to `ghostty/config` alone — with one condition: Zellij
-writes text on fills, so the palette needs a dark slot 0 and a light slot 15 (what the two local theme
-files fix in GitHub HC). A pair that keeps that convention needs nothing else.
+**Re-theming the stack** is therefore a change of Rex's theme pair alone — pick it in Settings › Themes
+(Import Theme takes a Ghostty or iTerm palette), then `make settings-save` to keep it in the repo. Rex
+draws its own tab bar and sidebar, so no other theme file needs mirroring.
 
 ---
 
@@ -748,19 +746,16 @@ from `$HOME`), `~/.gitconfig` (your identity — [git/](../git/README.md)), `~/.
 
 ---
 
-## 10. Living inside a Zellij pane
+## 10. Living inside a Rex pane
 
-This shell runs inside a [Zellij](../zellij/README.md) pane, and the two layers cooperate through **one
-manual switch: `Ctrl+q`**. By default Zellij is in Normal mode and owns its hotkeys — so a full-screen
-app's own Ctrl-keys (atuin's `Ctrl-R`, fzf's `Ctrl-T`/`Ctrl-J`/`Ctrl-K`) can be intercepted by the
-multiplexer before they reach the tool. Press **`Ctrl+q`** to drop the pane to **Locked** mode: Zellij
-then hands the app *every* keystroke, and those keys land where you mean them. `Ctrl+q` again returns to
-Normal.
+This shell runs inside a [Rex](https://www.superlogical.com/rex/docs) pane. Rex binds `⌘` keys only
+(plus `Ctrl-Tab` / `Ctrl-Shift-Tab` for tabs), so atuin's `Ctrl-R` and fzf's `Ctrl-T`/`Ctrl-J`/`Ctrl-K`
+always reach the tool — there is no lock to press, as there was under Zellij
+([Rex vs Zellij](../docs/knowledge/rex-vs-zellij.md)). Two things to know:
 
-The trade-off is honest — **you lock by hand.** There's no autolock; nothing detects that you launched
-`fzf`/`atuin` and locks for you. If atuin's `Ctrl-R` or fzf's `Ctrl-T` "doesn't work," the pane is in
-Normal mode and Zellij ate the key — press `Ctrl+q` to lock, then use the tool (see the
-[Zellij README §8](../zellij/README.md#8-living-with-claude-code--neovim--manual-lock)).
+- **`Alt-C` needs Rex's Option key to send Alt** (Settings › Terminal › Keyboard); otherwise it types
+  `ç`.
+- **A dead `Ctrl` key is macOS or Vorssaint taking it first** — `Ctrl-Space` is the input-source switch.
 
 ---
 
@@ -803,7 +798,7 @@ mkdir -p ~/.config/zsh && ln -sf "$PWD"/zsh/*.zsh ~/.config/zsh/
 ln -sf  "$PWD/zsh/starship.toml" ~/.config/starship.toml
 ```
 
-Companion tools install via Homebrew (see [`.claude/rules/tooling.md`](../.claude/rules/tooling.md)):
+Companion tools install via Homebrew (see [`.claude/rules/workflow/tooling.md`](../.claude/rules/workflow/tooling.md)):
 
 ```sh
 brew install starship zoxide atuin fzf fd ripgrep eza bat lazygit yazi \
@@ -825,10 +820,10 @@ brew install starship zoxide atuin fzf fd ripgrep eza bat lazygit yazi \
 <!--
 This README is the per-tool doc pattern: ONE file per tool, at <tool>/README.md (GitHub renders it, the
 root README links it). This is the SHELL tool — the biggest, because it fronts a dozen companion CLIs.
-Section order mirrors zellij/README.md:
+Section order follows the per-tool doc pattern:
   1 mental model (the one load-bearing concept — here: launchpad + source order) · 2 quick-start "moves
   that pay rent" · 3 complete reference (aliases + keys) · 4 task-first recipes · 5 a CARD PER companion
-  CLI (moves + one recipe + a gotcha) · 6 anti-patterns · 7+ prompt/XDG/Zellij coupling · settings
+  CLI (moves + one recipe + a gotcha) · 6 anti-patterns · 7+ prompt/XDG/Rex coupling · settings
   rationale · reload/verify/install · "go deeper" pointers.
 Rules honored: cite every key/alias/flag upstream OR in this repo's config (config.md · never invent);
 config says what, prose says why (claude-md.md); public repo → assume world-readable.

@@ -1,6 +1,6 @@
 # 🤖 Claude Code — the agent layer
 
-The coding agent that lives in a **Zellij pane** next to Neovim, driven by voice or keyboard. Claude
+The coding agent that lives in a **Rex pane** next to Neovim, driven by voice or keyboard. Claude
 Code is a **TUI**, not an IDE plugin — so it shares the terminal, the multiplexer, and the shell with
 the rest of the stack.
 
@@ -15,7 +15,6 @@ and slash command, the fast recipes, the parallel-agent workflow, and this repo'
 
 - **Files:** [`settings.json`](./settings.json) → `~/.claude/settings.json`,
   [`statusline.sh`](./statusline.sh) → `~/.claude/statusline.sh`,
-  [`keybindings.json`](./keybindings.json) → `~/.claude/keybindings.json`,
   [`rules/*.md`](./rules/) → `~/.claude/rules/`, [`cc-worktree.sh`](./cc-worktree.sh) → a `$PATH` dir,
   [`mcp-setup.sh`](./mcp-setup.sh) · [`plugins-setup.sh`](./plugins-setup.sh) → run once (by `install.sh`)
 - **Validate:** `bash -n` (shell syntax) + valid JSON (`jq`) + a mock-input status-line render — run by `/check` + CI
@@ -23,14 +22,14 @@ and slash command, the fast recipes, the parallel-agent workflow, and this repo'
 
 ### Contents
 
-1. [The mental model](#1-the-mental-model) — modes, sigils, and the one reflex the pane demands
+1. [The mental model](#1-the-mental-model) — modes, sigils, and what the pane gives Claude
 2. [Quick start: the moves that pay rent](#2-quick-start--the-moves-that-pay-rent)
 3. [Complete reference](#3-complete-reference) — keyboard shortcuts · sigils · slash commands · CLI flags
 4. [Recipes — "I want to… → do this"](#4-recipes--i-want-to--do-this)
 5. [Parallel agents — git worktrees](#5-parallel-agents--git-worktrees)
 6. [Advanced craft](#6-advanced-craft) — plan mode · rewind · memory · vim input
 7. [Anti-patterns](#7-anti-patterns)
-8. [Living in a Zellij pane](#8-living-in-a-zellij-pane) — the manual lock · `Ctrl+G` · `Ctrl+q` · voice
+8. [Living in a Rex pane](#8-living-in-a-rex-pane) — every `Ctrl` key · Activity · resume · voice
 9. [The status line](#9-the-status-line) · [Settings, plugins & MCP](#10-settings-plugins--mcp) · [Global rules](#11-global-rules--rules)
 10. [Verify](#12-verify) · [Install](#13-install) · [Go deeper](#go-deeper)
 11. [Optional power-ups](#14-optional-power-ups-not-wired-here) — hooks · routines · `/loop` · more
@@ -64,12 +63,9 @@ default (Manual) ──[ Shift+Tab ]──▶ acceptEdits ──▶ plan ──�
 | `@` | a **file/dir reference** — triggers path autocomplete, hands the file to Claude |
 | `!` | **shell mode** — run the command yourself; its output enters context and Claude responds to it |
 
-**The one reflex the pane demands.** Claude Code runs *inside* a Zellij pane, and by default Zellij's
-own modal keys (`Ctrl+t`/`s`) win — so a Claude `Ctrl`-shortcut can be eaten. Press
-**`Ctrl+q`** to drop the pane into **Locked** mode: now every keystroke reaches Claude
-([§8](#8-living-in-a-zellij-pane)). The cost: while locked, Zellij's own hotkeys are dormant. So two
-mirror-image reflexes: **a Claude `Ctrl`-key "didn't work"? You're not locked — press `Ctrl+q`.** And:
-**a Zellij key "didn't work"? You're still locked — `Ctrl+q` back.**
+**What the pane gives Claude.** Claude Code runs *inside* a Rex pane, and Rex binds `⌘` keys, so
+**every Claude `Ctrl`-shortcut arrives** — nothing to lock or unlock ([§8](#8-living-in-a-rex-pane)).
+When Claude waits for you, its tab shows up in Rex's **Activity** (`⌘.`).
 
 ---
 
@@ -85,10 +81,10 @@ Ten moves that cover ~90% of real use. (Exhaustive tables in [§3](#3-complete-r
 | Reference a file in your prompt | type `@` then the path |
 | Run a shell command into context, get a reply | type `!` then the command |
 | Edit a long prompt in your `$EDITOR` | `Ctrl+G` |
-| Speak your prompt (hold to talk, release to send) | `Ctrl+F` ([§8](#8-living-in-a-zellij-pane)) |
+| Speak your prompt (hold to talk, release to send) | `Space` ([§8](#8-living-in-a-rex-pane)) |
 | Free context without losing the thread | `/compact` |
 | Fresh conversation, empty context | `/clear` |
-| Toggle the pane's Zellij lock (hand keys to Claude ⇄ back) | `Ctrl+q` |
+| See which agent waits for you (Rex Activity) | `⌘.` |
 
 > `Esc` `Esc` is overloaded by design: with text in the box it **clears the draft** (recall with `Up`);
 > with the box **empty** it opens the **rewind menu** to restore code/conversation from earlier
@@ -124,8 +120,9 @@ lists its keys. The tables below are the offline copy
 | `Up`/`Down` | Move the cursor in multiline input; at the edge, step through history |
 | `Shift+Tab` | Cycle permission mode (**default → acceptEdits → plan → …**) |
 
-> macOS: `Option+…` shortcuts may need **Option as Meta** set in the terminal (Ghostty / iTerm2) —
-> see [terminal-config](https://code.claude.com/docs/en/terminal-config).
+> macOS: `Option+…` shortcuts need the terminal's Option key to send Alt — in Rex, Settings › Terminal ›
+> Keyboard › **Option key** ([Rex settings](https://www.superlogical.com/rex/docs/reference/mac-settings));
+> see also [terminal-config](https://code.claude.com/docs/en/terminal-config).
 
 ### Keyboard shortcuts — editing the prompt
 
@@ -133,8 +130,8 @@ Readline-style editing, plus multiline. `Ctrl+A/E` line start/end · `Ctrl+K` ki
 kill to start · `Ctrl+W` delete word · `Ctrl+Y` paste killed text.
 
 **Multiline input** — `\` + `Enter` (any terminal) · `Ctrl+J` (any terminal, no config) · `Shift+Enter`
-(native in **Ghostty**, iTerm2, WezTerm, Kitty, Warp, Apple Terminal, Windows Terminal). For editors that
-need it, run `/terminal-setup` to install the `Shift+Enter` binding.
+(native in Ghostty, iTerm2, WezTerm, Kitty, Warp, Apple Terminal, Windows Terminal; in Rex: [TBD]). For
+editors that need it, run `/terminal-setup` to install the `Shift+Enter` binding.
 
 ### Sigils — the first character of the prompt
 
@@ -237,15 +234,15 @@ snapshots. The fix is a **git worktree per agent**: its own directory + branch, 
 file races are impossible.
 
 **This repo's helper** — [`cc-worktree.sh`](./cc-worktree.sh) makes the worktree **and** opens a
-Zellij `dev` session (editor │ agent) in it:
+Rex session in it, where you split editor │ agent:
 
 ```sh
-cc-worktree.sh feat/new-thing          # → ../<repo>-feat-new-thing/ + a Zellij dev session
+cc-worktree.sh feat/new-thing          # → ../<repo>-feat-new-thing/ + a Rex session
 cc-worktree.sh fix/bug origin/main     # branch from a specific base instead of HEAD
 ```
 
 It creates a **sibling** `../<repo>-<branch>/` (outside the repo — never shows as untracked), checks
-out the branch there, and (if Zellij is installed) opens a `dev`-layout session named after the branch.
+out the branch there, and opens a Rex session named after the branch.
 Install by symlinking onto your `$PATH`:
 
 ```sh
@@ -310,44 +307,36 @@ in an isolated git worktree, no editor pane
 | Copy a command's output back in by hand | `!command` — output enters context automatically |
 | Let context creep to 100% then lose the thread | Watch `ctx %`, `/compact` early |
 | Run two agents in the same working tree | A worktree each — `cc-worktree.sh` / `claude -w` |
-| Fight a dead Claude `Ctrl`-key, or a dead Zellij hotkey | `Ctrl+q` toggles which layer gets the keys |
+| Watch every agent's pane for "is it waiting?" | Rex's **Activity** (`⌘.`) lists the ones that need you |
 | Wire in the GitHub MCP because it exists | `gh` + the plugins already cover it ([§10](#10-settings-plugins--mcp)) |
 
 ---
 
-## 8. Living in a Zellij pane
+## 8. Living in a Rex pane
 
-Claude Code is a TUI, so it runs in a **Zellij pane** next to Neovim — the [`dev`
-layout](../zellij/layouts/dev.kdl): `zellij --layout dev` (left: editor · right, 40%: agent). Two
-couplings make that cohabitation work — the exact behavior lives in the
-[Zellij README §8](../zellij/README.md#8-living-with-claude-code--neovim--manual-lock):
+Claude Code is a TUI, so it runs in a **Rex pane** next to Neovim — `⌘D` splits a session into editor │
+agent. Three couplings make that cohabitation work (old Zellij habits:
+[Rex vs Zellij](../docs/knowledge/rex-vs-zellij.md)):
 
-- **`Ctrl+q` is the manual lock.** There's **no autolock** — you hand the pane its keys by choice. `Ctrl+q`
-  drops Zellij into **Locked** mode so **every keystroke reaches Claude** (`Ctrl+o`/`t`/`r` and the rest);
-  `Ctrl+q` again takes the multiplexer back. The trade-off is [§1](#1-the-mental-model)'s reflex: enter
-  `claude` and its `Ctrl`-keys are eaten by Zellij until you press `Ctrl+q`.
-- **`Ctrl+G` is freed in Zellij** — it's normally Locked mode's default unlock, which would shadow
-  Claude's `Ctrl+G` (*edit prompt in `$EDITOR`*). The Zellij config unbinds it so the keystroke reaches
-  Claude; leave Locked with `Ctrl+q` instead.
+- **Every `Ctrl` key reaches Claude.** Rex binds `⌘` keys (plus `Ctrl+Tab` / `Ctrl+Shift+Tab` for
+  tabs), so `Ctrl+G` (*edit prompt in `$EDITOR`*), `Ctrl+O`/`T`/`R` and the rest arrive with no lock.
+- **Activity shows who waits.** Claude Code reports its status through Rex's hook
+  ([program status, OSC 7501](https://www.superlogical.com/rex/docs/build/program-status)); `⌘.` lists
+  the tabs where an agent works or needs you, and Rex can send a macOS notification while it is in the
+  background.
+- **The conversation survives a reboot.** The `SessionStart` hook in [`settings.json`](./settings.json)
+  (`rex __internal session-start`, a no-op outside Rex) reports the session, so when Rex's server
+  restarts it brings Claude back into the same conversation
+  ([session restore](https://www.superlogical.com/rex/docs/features/session-restore)).
 
-**Voice — why `Ctrl+F`, and hold-to-talk.** Voice dictation's push-to-talk key
+**Voice — hold `Space` to talk.** Voice dictation's push-to-talk key
 ([`voice:pushToTalk`](https://code.claude.com/docs/en/voice-dictation#rebind-the-dictation-key))
-defaults to **`Space`**, and its default mode is **hold** (push-to-talk: record while held, send on
-release). On a bare key like `Space`, hold detection leans on terminal key-repeat — a brief warmup,
-and the first repeat chars type into the prompt before recording takes over. So this stack rebinds it in
-[`keybindings.json`](./keybindings.json):
-
-```json
-{ "context": "Chat", "bindings": { "space": null, "ctrl+f": "voice:pushToTalk" } }
-```
-
-**`Ctrl+F`** — a modifier combo — starts recording on the *first* keypress, no warmup
-([voice-dictation](https://code.claude.com/docs/en/voice-dictation#hold-to-record)). Binding it already
-**replaces** the default `Space` trigger (`voice:pushToTalk` takes one key at a time), so `"space":
-null` is kept only for clarity — omitting it changes nothing. The stack keeps the upstream **hold** mode
-(`mode: "hold"` in [`settings.json`](./settings.json)): hold `Ctrl+F`, speak, release to insert. Voice
-is on by default; the first `/voice` run asks for microphone permission. Rebinding is live — no restart
-([keybindings](https://code.claude.com/docs/en/keybindings)).
+defaults to **`Space`**, and the stack keeps it, with the upstream **hold** mode (`mode: "hold"` in
+[`settings.json`](./settings.json)): hold `Space`, speak, release to insert. On a bare key, hold
+detection leans on terminal key-repeat, so the first repeated spaces may type into the prompt before
+recording starts. Voice is on by default; the first `/voice` run asks for microphone permission. To
+move it to a modifier combo such as `Ctrl+F`, which records on the first keypress, rebind it with
+`/keybindings` ([keybindings](https://code.claude.com/docs/en/keybindings)).
 
 ---
 
@@ -399,7 +388,7 @@ from `jq` to `grep` if `jq` is absent. Fields consumed: `.model.display_name`,
 terminal's background and follows the switch live
 ([docs](https://code.claude.com/docs/en/terminal-config#match-the-color-theme)) — so no custom theme
 and no launch wrapper. Its colours are Anthropic's, not the stack's palette; the status line, drawn in
-ANSI colours, is the part that takes Ghostty's
+ANSI colours, is the part that takes Rex's
 ([`zsh/README.md` §8](../zsh/README.md#8-one-theme-across-the-stack)).
 
 **Already enabled** — [`settings.json`](./settings.json) carries the `statusLine` block, so a fresh
@@ -426,7 +415,7 @@ The *why* behind each key — the file states the *what*
 | `fastMode` | `true` | Opus answers faster by default — same model, quicker output. Paid from usage credits on Pro/Max/Ultra; `/fast` toggles it and saves the choice back here ([fast-mode](https://code.claude.com/docs/en/fast-mode)). |
 | `theme` | `auto` | Follows the OS light/dark appearance, like the rest of the stack. |
 | `language` | `Русский` | Response **and voice-dictation** language ([voice-dictation](https://code.claude.com/docs/en/voice-dictation#change-the-dictation-language)). |
-| `voice` | `enabled: true, mode: hold` | Push-to-talk voice, on by default — `hold` is upstream's default mode ([§8](#8-living-in-a-zellij-pane)). |
+| `voice` | `enabled: true, mode: hold` | Push-to-talk voice, on by default — `hold` is upstream's default mode ([§8](#8-living-in-a-rex-pane)). |
 | `worktree.baseRef` | `head` | Native worktrees branch from *current* work, not the remote default ([§5](#5-parallel-agents--git-worktrees)). |
 | `permissions.defaultMode` | `default` | Start with the brakes on — ask before edits ([permission-modes](https://code.claude.com/docs/en/permission-modes)). |
 | `permissions.allow` | `WebFetch`, `WebSearch` | Pre-allow the two read-only web tools; everything else still prompts. |
@@ -454,14 +443,14 @@ projects never fight over one global set ([plugins](https://code.claude.com/docs
 
 | Server | Auth | For |
 |---|---|---|
-| `notion` (`https://mcp.notion.com/mcp`) | **OAuth** — `/mcp → notion → Authenticate` once; token in the OS keychain | the SDD knowledge base |
+| `notion` (`https://mcp.notion.com/mcp`) | **OAuth** — `/mcp → notion → Authenticate` once; token in the OS keychain | your Notion pages from a session |
 
 A server a project needs, such as `context7`, goes in that project's committed `.mcp.json`; Claude Code
 asks once to approve it on a fresh clone.
 
 No server puts a secret in the repo (this repo is **public**). For any *future* token-based server,
 reference it as `${VAR}` in the MCP config and keep the real value in the git-ignored `~/.zshrc.local` —
-never a committed file ([`config.md`](../.claude/rules/config.md) §Secrets). Don't also enable a
+never a committed file ([`keys.md`](../.claude/rules/config/keys.md#no-secret-committed)). Don't also enable a
 `notion` *plugin* — it would double the hosted MCP's tools.
 
 ---
@@ -489,9 +478,8 @@ The first rule shipped is [`communication-style.md`](./rules/communication-style
 ## 12. Verify
 
 - `bash -n claude/*.sh` — shell syntax clean (run by `/check` + CI).
-- `jq . claude/settings.json` · `jq . claude/keybindings.json` — valid JSON.
+- `jq . claude/settings.json` — valid JSON.
 - Status line renders from mock JSON (model · dir · git · ctx% · cost).
-- Try the layout live in the sandbox: `make zellij`.
 
 ## 13. Install
 
@@ -537,7 +525,7 @@ This README is the per-tool doc pattern: ONE file per tool, at <tool>/README.md 
 root README links it). To enrich another tool's README to this shape, follow the section order:
   1 mental model (the one load-bearing concept) · 2 quick-start "moves that pay rent" · 3 complete
   reference · 4 task-first recipes · 5 a domain multiplier (here: parallel-agent worktrees) · 6 advanced
-  craft · 7 anti-patterns · 8+ integration/gotchas (here: the Zellij pane) · settings rationale ·
+  craft · 7 anti-patterns · 8+ integration/gotchas (here: the Rex pane) · settings rationale ·
   verify/install · "go deeper" pointers.
 Rules honored: cite every key/command upstream (config.md · never invent — code.claude.com is the
 source); config says what, prose says why (claude-md.md); public repo → assume world-readable.

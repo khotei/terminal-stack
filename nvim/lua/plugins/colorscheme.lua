@@ -1,11 +1,11 @@
 -- No colorscheme of our own: Neovim's built-in `default` scheme drawn in the terminal's
--- 16 ANSI slots (notermguicolors, config/options.lua), so Ghostty's light/dark flip
+-- 16 ANSI slots (notermguicolors, config/options.lua), so Rex's light/dark theme flip
 -- repaints the editor. Neovim reads the terminal background only at startup, hence
 -- auto-dark-mode — with no callbacks it just flips 'background' to match macOS.
 --
 -- In 16 colours `default` leaves much in the text colour, and plugins that only define
 -- 24-bit colours lose theirs, so the groups below get slot numbers — never hex, so
--- Ghostty still picks the shade. Slots in GitHub HC: 1 red · 2 green · 3 yellow ·
+-- Rex still picks the shade. Slots in GitHub HC: 1 red · 2 green · 3 yellow ·
 -- 4 blue · 5 purple · 6 cyan · 8 grey (grey in both palettes; 7 and 15 are not).
 
 local dim = { ctermfg = 8 }

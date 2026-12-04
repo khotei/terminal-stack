@@ -1,9 +1,9 @@
 # terminal-stack — sandbox & validation entrypoints.
-# The sandbox tests the in-terminal layers (Zellij / Neovim / zsh); Ghostty is a
-# host GUI app and is not in the image. See docs/sandbox.md.
+# The sandbox tests the in-terminal layers (Neovim / zsh); Rex is a host GUI app
+# and is not in the image. See docs/sandbox.md.
 IMAGE ?= terminal-stack:dev
 
-.PHONY: help build try zellij check check-local bootstrap install update macos jetbrains cursor git-setup clean
+.PHONY: help build try check check-local bootstrap install update macos jetbrains cursor git-setup settings-save settings-restore clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | \
@@ -14,9 +14,6 @@ build: ## Build the sandbox image
 
 try: build ## Interactive shell in the sandbox (repo mounted live at /work)
 	docker run --rm -it -v "$(CURDIR)":/work $(IMAGE) zsh
-
-zellij: build ## Jump straight into Zellij inside the sandbox
-	docker run --rm -it -v "$(CURDIR)":/work $(IMAGE) zellij
 
 check: build ## Run the validators inside the sandbox (Linux-accurate)
 	docker run --rm -v "$(CURDIR)":/work $(IMAGE) bash scripts/check.sh
@@ -29,6 +26,12 @@ bootstrap: ## Fresh Mac → working stack (CLT + Homebrew + brew bundle + instal
 
 install: ## Symlink the configs into place (idempotent; --prune-aware via `make update`)
 	./install.sh
+
+settings-save: ## Save Rex + Vorssaint GUI settings into rex/ and vorssaint/ (review with git diff)
+	scripts/app-settings.sh save
+
+settings-restore: ## Load rex/settings.plist into Rex (quit Rex first); Vorssaint reads its linked file
+	scripts/app-settings.sh restore
 
 doctor: ## Health-check: tools installed, configs symlinked, assets present (read-only)
 	@bash scripts/doctor.sh

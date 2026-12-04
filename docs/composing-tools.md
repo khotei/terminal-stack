@@ -7,7 +7,7 @@ back out. That composition, not any single tool, is what makes the terminal beat
 act" loops.
 
 Every command below is **copy-pasteable** and **cited upstream** (never invented — the repo rule,
-[`config.md`](../.claude/rules/config.md)). Version note: `fzf`'s `become` action needs **fzf ≥ 0.38**
+[`config.md`](../.claude/rules/config/keys.md)). Version note: `fzf`'s `become` action needs **fzf ≥ 0.38**
 and `fzf --zsh` needs **≥ 0.48**; the stack ships ≥ 0.48, so both are available.
 
 ### Contents
@@ -142,7 +142,7 @@ Why each flag is there:
 | `\|\| true` | keep fzf alive when `rg` finds nothing |
 
 > **Make it an alias.** Drop the block into a function `rgf() { … }` in `~/.zshrc.local` (git-ignored,
-> [`config.md`](../.claude/rules/config.md#secrets--machine-local-overrides)) and you have a one-word
+> [`keys.md`](../.claude/rules/config/keys.md#no-secret-committed)) and you have a one-word
 > project-wide search that lands your cursor on the match.
 
 ---
@@ -274,9 +274,9 @@ tmp="$(mktemp)"; yazi --chooser-file="$tmp"; nvim "$(cat "$tmp")"; rm -f "$tmp"
   ([§5](#5-into-neovim-and-back-out)).
 - **`:!cmd` isn't a tty** — interactive TUIs need `:terminal`.
 - **`claude -p` is stateless per call** — add `-c` to continue; mind the per-call cost.
-- **Inside a Zellij pane, `Ctrl`-keys may be eaten** — if fzf's `Ctrl-`bindings or atuin's `Ctrl-R`
-  "do nothing", the pane is in Normal mode; press `Alt+d` to lock it to the app
-  ([`zsh/README.md §9`](../zsh/README.md#9-living-inside-a-zellij-pane)).
+- **A dead `Ctrl`-key isn't the terminal** — Rex binds `⌘` keys only (plus `Ctrl-Tab` for tabs), so
+  if fzf's `Ctrl-`bindings or atuin's `Ctrl-R` "do nothing", look at macOS or Vorssaint shortcuts
+  (`Ctrl-Space` is the input-source switch).
 
 ### Go deeper (upstream)
 

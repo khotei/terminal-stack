@@ -7,17 +7,16 @@
 # THE STACK
 # ══════════════════════════════════════════════════════════════════════
 
-# ── terminal ──────────────────────────────────────────────────────────
-cask "ghostty"                          # GPU terminal emulator (host GUI)
+# ── terminal + multiplexer ────────────────────────────────────────────
+cask "rex-app"                          # Rex, not `brew "rex"` (an unrelated tool) — rex/README.md
 
-# ── multiplexer / editor / shell / prompt ─────────────────────────────
-brew "zellij"
+# ── editor / shell / prompt ───────────────────────────────────────────
 brew "neovim"
 brew "starship"
 brew "zsh-vi-mode"                       # Vim editing on the command line (zsh/vi-mode.zsh)
 
 # ── agent ─────────────────────────────────────────────────────────────
-cask "claude-code"                      # the whole point — Claude Code, runs in a Zellij pane
+cask "claude-code"                      # the whole point — Claude Code, runs in a Rex pane
 
 # ── companion CLIs (wired into the shell + editor) ────────────────────
 brew "zoxide"                           # smarter cd
@@ -45,11 +44,11 @@ tap  "pulumi/tap", trusted: true        # pulumi.com/docs/install: install from 
 brew "pulumi/tap/pulumi"                # infra as code
 
 # ── fonts ─────────────────────────────────────────────────────────────
-cask "font-symbols-only-nerd-font"      # icon fallback for Ghostty / Starship / LazyVim
+cask "font-symbols-only-nerd-font"      # icon fallback for Rex / Starship / LazyVim
 cask "font-jetbrains-mono-nerd-font"    # a full Nerd Font (fallback / free alternative)
-cask "font-maple-mono-nf"               # the primary Ghostty font
-cask "font-libron"                      # reading serif, not for Ghostty: proportional, no Cyrillic
-# Dank Mono (the former Ghostty font) is not on Homebrew — it's bundled under
+cask "font-maple-mono-nf"               # the Rex terminal font (set in Rex Settings)
+cask "font-libron"                      # reading serif, not for Rex: proportional, no Cyrillic
+# Dank Mono (a former terminal font) is not on Homebrew — it's bundled under
 # fonts/ and installed by ./install.sh (see fonts/README.md for its license).
 
 # ══════════════════════════════════════════════════════════════════════
@@ -57,17 +56,14 @@ cask "font-libron"                      # reading serif, not for Ghostty: propor
 # ══════════════════════════════════════════════════════════════════════
 brew "mas"                              # Mac App Store CLI (for the `mas` lines below)
 
-cask "arc"                              # browser
 cask "google-chrome"                    # browser
 cask "claude"                           # Claude desktop app (distinct from claude-code above)
-cask "notion"                           # the SDD specs/hub live here
+cask "notion"                           # notes and docs
 cask "obsidian"                         # notes
 cask "telegram"                         # chat
 cask "whatsapp"                         # word chat
 cask "tailscale-app"                    # work VPN
-cask "raycast"                          # launcher
-cask "alt-tab"                          # window switcher
-cask "shottr"                           # screenshots
+cask "vorssaint"                        # launcher, window switcher + layout, screenshots, system monitor
 cask "hiddenbar"                        # menu-bar declutter
 cask "languagetool-desktop"             # grammar
 mas  "OS Cleaner Pro", id: 1084211765
@@ -78,8 +74,3 @@ mas  "OS Cleaner Pro", id: 1084211765
 tap  "oven-sh/bun", trusted: true
 brew "bun"                              # JS runtime / package manager
 brew "fnm"                              # fast Node version manager — wired in zsh/tools.zsh; bootstrap installs an LTS. Provides node for the Neovim TS LSP (mason → vtsls).
-# cask "figma"                          # design (enable if needed)
-
-# ── retired by the terminal stack (kept for reference, NOT installed) ──
-# cask "intellij-idea"                  # → Neovim + LazyVim   (nvim/)
-# cask "warp"                           # → Ghostty            (ghostty/)

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # scripts/check.sh — the stack's single validation entrypoint.
-# Shared verbatim by `make check`, GitHub Actions CI, and the /check command
-# (@.claude/commands/check.md) so there is no drift between local and CI.
+# Shared verbatim by `make check`, GitHub Actions CI, and the /check skill
+# (.claude/skills/check/SKILL.md) so there is no drift between local and CI.
 #
 # Contract: run each tool's validator IFF both the config and
 # the tool are present; otherwise print a SKIP note. Exit non-zero only on a real
@@ -17,23 +17,26 @@ warn()  { printf '  \033[33m!\033[0m %s\n' "$1"; }
 head()  { printf '\n\033[1m%s\033[0m\n' "$1"; }
 have()  { command -v "$1" >/dev/null 2>&1; }
 
-# ── Ghostty (host-only; usually skipped in CI/container) ──────────────
-head "Ghostty"
-if [ -f ghostty/config ]; then
-  if have ghostty; then
-    if ghostty +show-config >/dev/null 2>&1; then pass "ghostty +show-config"; else fault "ghostty +show-config rejected the config"; fi
-  else skip "ghostty not installed — host-only GUI app, validate on a real machine"; fi
-else skip "no ghostty/config"; fi
+# ── Rex (macOS app; skipped in CI/container) ──────────────────────────
+# `rex` is on PATH only inside Rex, so fall back to the binary inside the app bundle.
+head "Rex"
+rex_bin=$(command -v rex 2>/dev/null || true)
+[ -z "$rex_bin" ] && [ -x "/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex" ] &&
+  rex_bin="/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex"
+if [ -f rex/init.lua ]; then
+  if [ -n "$rex_bin" ]; then
+    if "$rex_bin" config check rex/init.lua >/dev/null 2>&1; then pass "rex config check rex/init.lua"; else fault "rex config check rejected rex/init.lua"; fi
+  else skip "rex not installed — macOS app, validate on a real machine"; fi
+else skip "no rex/init.lua"; fi
 
-# ── Zellij ────────────────────────────────────────────────────────────
-head "Zellij"
-if [ -f zellij/config.kdl ]; then
-  if have zellij; then
-    # --config-dir points the theme lookup at zellij/themes/ too, so a broken
-    # theme file fails here instead of at session start.
-    if zellij --config zellij/config.kdl --config-dir zellij setup --check >/dev/null 2>&1; then pass "zellij setup --check"; else fault "zellij setup --check failed"; fi
-  else skip "zellij not installed"; fi
-else skip "no zellij/config.kdl"; fi
+# ── App settings (plists saved by scripts/app-settings.sh) ────────────
+head "App settings (plist)"
+for f in rex/settings.plist vorssaint/settings.plist; do
+  if [ ! -f "$f" ]; then skip "no $f"
+  elif have plutil; then plutil -lint -s "$f" && pass "plutil -lint $f" || fault "plutil -lint $f"
+  elif have python3; then python3 -c 'import plistlib,sys; plistlib.load(open(sys.argv[1],"rb"))' "$f" 2>/dev/null && pass "plist parses: $f" || fault "plist does not parse: $f"
+  else skip "no plutil/python3 for $f"; fi
+done
 
 # ── Neovim (full headless load; LazyVim bootstraps plugins — see docs/sandbox.md) ──
 # nvim/ is an out-of-tree config: `require("config.lazy")` only resolves when nvim/
@@ -68,19 +71,40 @@ else skip "no zsh files yet"; fi
 
 # ── Shell scripts (bash -n syntax check) ──────────────────────────────
 head "Shell scripts (bash -n)"
-sh_scripts=$(ls ./*.sh claude/*.sh scripts/*.sh macos/*.sh git/*.sh 2>/dev/null || true)
-if [ -n "$sh_scripts" ]; then
-  for f in $sh_scripts; do
-    if bash -n "$f" 2>/dev/null; then pass "bash -n $f"; else fault "bash -n $f — syntax error"; fi
-  done
-else skip "no shell scripts"; fi
+sh_count=0
+while IFS= read -r f; do
+  [ -f "$f" ] || continue
+  sh_count=$((sh_count + 1))
+  if bash -n "$f" 2>/dev/null; then pass "bash -n $f"; else fault "bash -n $f — syntax error"; fi
+done < <(git ls-files --cached --others --exclude-standard -- '*.sh' 2>/dev/null ||
+  find . -name '*.sh' -not -path './.git/*' -not -path './.claude/worktrees/*')
+[ "$sh_count" -gt 0 ] || skip "no shell scripts"
 
-# ── Provenance ids (feature/AC/task ids belong in Notion and Refs:) ───
+# ── Provenance ids (requirement and step ids belong in docs/tickets/) ──
 # -w, not \b: git grep -E on macOS ignores \b, so the check would never fail.
 head "Provenance ids"
 if have git && git rev-parse --git-dir >/dev/null 2>&1; then
   out=$(git grep --untracked -nwE 'F-[A-Z]+-[0-9]{3}|AC-[0-9]+|T0[0-9]' -- . ':!*.md' ':!.claude/')
   if [ -z "$out" ]; then pass "no feature/AC/task ids in config or scripts"; else fault "feature/AC/task ids in config or scripts — move them to the commit's Refs:"; printf '%s\n' "$out" | sed 's/^/    /'; fi
+else skip "not a git checkout"; fi
+
+# ── Instruction sizes (the limits' one author is the claude-md rule) ──
+head "Instruction sizes"
+limits_rule=.claude/rules/workflow/claude-md.md
+limits=$(grep -E '^- \*\*Requirement:\*\* a `CLAUDE\.md` [0-9]+ lines, a rule [0-9]+,' "$limits_rule" 2>/dev/null | grep -oE '[0-9]+')
+if [ "$(printf '%s\n' "$limits" | grep -c .)" -ne 2 ]; then
+  fault "$limits_rule needs one size-limits line naming two numbers"
+elif have git && git rev-parse --git-dir >/dev/null 2>&1; then
+  md_limit=$(printf '%s\n' "$limits" | sed -n 1p)
+  rule_limit=$(printf '%s\n' "$limits" | sed -n 2p)
+  over=0
+  while IFS= read -r f; do
+    [ -f "$f" ] || continue
+    case "$f" in .claude/rules/*) limit=$rule_limit ;; *) limit=$md_limit ;; esac
+    n=$(wc -l <"$f" | tr -d ' ')
+    if [ "$n" -gt "$limit" ]; then fault "$f: $n lines, over $limit — cut, never append"; over=1; fi
+  done < <(git ls-files --cached --others --exclude-standard -- '*CLAUDE.md' '.claude/rules/*.md')
+  [ "$over" -eq 1 ] || pass "every CLAUDE.md ≤ $md_limit lines, every rule ≤ $rule_limit"
 else skip "not a git checkout"; fi
 
 # ── Style gates (soft — warn, never fail the run) ─────────────────────

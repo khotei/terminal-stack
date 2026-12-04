@@ -16,7 +16,7 @@ command -v fnm >/dev/null && eval "$(fnm env --use-on-cd --shell zsh)"
 # `fzf --zsh` ships the bindings in fzf ≥ 0.48 (Homebrew is current).
 if command -v fzf >/dev/null; then
   source <(fzf --zsh 2>/dev/null) 2>/dev/null
-  # The base16 scheme paints in ANSI slots, so Ghostty's light/dark flip repaints an
+  # The base16 scheme paints in ANSI slots, so Rex's light/dark theme flip repaints an
   # open fzf too (its default `dark` scheme is fixed 256-colour cells). Its current
   # line is bright-white on bright-black — unreadable in both GitHub HC palettes — so
   # that row keeps the terminal's own colours, bold. `man fzf` → COLOR SCHEME.
@@ -29,6 +29,6 @@ if command -v bat >/dev/null; then
   export MANPAGER="sh -c 'col -bx | bat -l man -p'"   # colourful man pages via bat
   export MANROFFOPT="-c"
   # Paint in ANSI slots so bat follows
-  # Ghostty's light/dark palette — no second theme to switch. `bat --list-themes`.
+  # Rex's light/dark palette — no second theme to switch. `bat --list-themes`.
   export BAT_THEME=ansi
 fi

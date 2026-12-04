@@ -1,0 +1,46 @@
+# <Topic>
+
+Flow: lab · Base: <the commit it was cut from, when not `main`> · Worktree: <full path, if any>
+
+## Intent
+
+<The owner's, 3–6 lines, in any language: what becomes visible at the keyboard or on a fresh
+machine, and what is already known of the shape.>
+
+## Map
+
+<The only place for a step's status: todo, in progress or done.>
+
+| Step | Goal, and how to see it | Pass | Kind | Status |
+|---|---|---|---|---|
+| L1 | <one goal> · visible: <command or keypress> | minimal \| right \| hard | learn \| build | todo |
+| L<last> | Later: the items of the open list the owner picks | hard | build | todo |
+
+## L1 — <goal>
+
+Reference: <the documented example, and how it ran as is> · Budget: reference + <N> lines
+
+### Shape
+
+<The owner's: the files and keys it touches, the layer that owns each key, the red it starts
+from (a validator, a probe or a keypress).>
+
+### Notes
+
+<The markers, one per line, each answer indented under what it answers.>
+
+### Output
+
+<Proposed by the agent, accepted by the owner. A learn step: the answer and its proof (a command,
+a snippet of at most 20 lines), ending "Can you write the config now?". A build step: what it does
+now and how to see it.>
+
+## Knowledge
+
+<Only an accepted [D] or Output, written in the commit that settles it.>
+
+## Later
+
+<The open list: each item with its `path:line` or step, and its fate.>
+
+- <item> — <path:line or step> — <open | done in L<n> | roadmap | dropped: why>

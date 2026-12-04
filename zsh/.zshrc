@@ -16,3 +16,7 @@ done
 unset _f
 
 [ -r "$HOME/.zshrc.local" ] && source "$HOME/.zshrc.local"
+
+# Last, so no startup file puts another `rex` ahead of the one matching the running server.
+# https://www.superlogical.com/rex/docs/automate/cli#path
+[ -n "${REX_BIN_DIR:-}" ] && export PATH="$REX_BIN_DIR:$PATH"

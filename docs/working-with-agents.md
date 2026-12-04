@@ -10,7 +10,7 @@
 *(Русская версия: [working-with-agents.ru.md](working-with-agents.ru.md). English is canonical; the
 translation may lag.)*
 
-Claude Code lives in a Zellij pane and writes code fast. That was always the easy half. This guide is
+Claude Code lives in a Rex pane and writes code fast. That was always the easy half. This guide is
 the **skill** that makes it pay: a repeatable loop for *shaping* work, *delegating* it, and *proving*
 it correct — so a long agent session ships code you can actually vouch for, and several agents at once
 don't outrun the one thing that doesn't scale: **your judgment**.
@@ -209,7 +209,7 @@ between.
 | 2. **Contract** — tests / types | **You decide**, agent drafts, **you commit first** | the definition of "correct", before implementation |
 | 3. **Implementation** | **Agent**, small slices | the bulk of the code |
 | 4. **Refactor** | **You = judgment · Agent = mechanics** | under green tests, toward your spec |
-| 5. **Verify** | runnable [`/check`](../.claude/commands/check.md) | proof, not eyeballing |
+| 5. **Verify** | runnable [`/check`](../.claude/skills/check/SKILL.md) | proof, not eyeballing |
 
 **The one bit of hand-writing that still pays: the seed exemplar.** Hand-write *one* reference
 implementation or interface, then have the agent extend the pattern. It is far cheaper to write one
@@ -273,7 +273,7 @@ the same repo: its own directory and branch, sharing the one `.git`. Give each a
 and file races are *impossible* — they edit different directories. Three ways to get one:
 
 - **The stack way — `cc-worktree <branch>`** ([`cc-worktree.sh`](../claude/cc-worktree.sh)): makes the
-  worktree *and* opens a Zellij [`dev` layout](../zellij/layouts/dev.kdl) in it (editor │ agent). Reach
+  worktree *and* opens a Rex session in it, where you split editor │ agent. Reach
   for it when the parallel task wants the whole workspace. Branches from **`HEAD`** by default (your
   current local work, not a stale remote). Creates a *sibling* dir `../<repo>-<branch>/`, outside the
   repo, so it never shows as untracked in your main checkout.
@@ -303,15 +303,17 @@ Isolation makes a new problem: several trees, and you need to see what each agen
 - **diffview** — `:DiffviewOpen main...worktree-feat` shows *exactly* one agent's contribution.
   History lives on **`<leader>gV`** (repo) / **`<leader>gF`** (current file) — *not* `gh/gH`, which
   belong to gitsigns' hunk prefix.
-- **zellij** panes/tabs for the live sessions: `Alt+h`/`Alt+l` hop between them, `Alt+d` locks a pane so
-  its own `Ctrl`-keys reach the app. ⚠️ **Stack gotcha:** Claude Code's *agent-teams* split-panes require
-  **tmux or iTerm2 and do not work in Ghostty** ([agent-teams](https://code.claude.com/docs/en/agent-teams),
-  official) — so navigate zellij panes by hand, or use in-process agents.
+- **Rex** sessions/tabs for the live agents: `⌘K` switches session, `⌥⌘`+arrow hops between panes, and
+  **Activity** (`⌘.`) lists the agents that wait for you — Claude Code reports through Rex's hook and
+  [OSC 7501](https://www.superlogical.com/rex/docs/build/program-status). Every `Ctrl`-key already reaches
+  the app; there is nothing to lock. ⚠️ **Stack gotcha:** Claude Code's *agent-teams* split-panes
+  require **tmux or iTerm2, so not Rex** ([agent-teams](https://code.claude.com/docs/en/agent-teams),
+  official) — open Rex panes by hand, or use in-process agents.
 
 ### Merge back
 
 Isolation is half the job; reuniting is the other half — and it's ordinary Git, slotting into the
-stack's [squash-merge PR flow](../.claude/rules/pull-requests.md): push each branch, open a **PR per
+stack's [squash-merge PR flow](../.claude/rules/workflow/pull-requests.md): push each branch, open a **PR per
 branch**, squash-merge. Disjoint worktrees merge cleanly in any order. If two branches touched one
 file, resolve it *at merge* (rebase the second on the first) — not on disk mid-run, which is the exact
 race Mode B avoids. Clean up with `git worktree remove <path>` and periodic `git worktree prune`.
@@ -370,7 +372,7 @@ plausible-but-wrong code. Review *against* the plausibility:
 | **Escape hatches** | `@ts-ignore`, `any`, `--no-verify`, `unsafe` used to mute a warning | `rg` for them; "necessary, or suppression?" |
 | **Scope creep** | files touched outside the task; oversized diff | the `--stat` / `--name-only` triage above |
 | **Plausible-but-wrong** | reads right, fails quietly | slow down; *run it*; don't trust the surface |
-| **Invented config key** *(this repo)* | a keybind/option with no upstream citation | the never-invent rule — [`config.md`](../.claude/rules/config.md) |
+| **Invented config key** *(this repo)* | a keybind/option with no upstream citation | the never-invent rule — [`config.md`](../.claude/rules/config/keys.md) |
 
 Concentrate scrutiny where agents err most — **imports, error handling, auth/security, and duplicated
 implementations** ([Osmani](https://addyosmani.com/blog/code-review-ai/)). *(A calibration note: the
@@ -379,8 +381,8 @@ peer-reviewed figure for AI-introduced security defects is roughly 40% of sample
 inflated by conflict of interest — cite the direction, not the marketing number.)*
 
 **⑤ Prove it, don't just read it.** Reading catches *some* bugs; plausible-but-wrong needs **running**.
-For this config repo the proof is [`/check`](../.claude/commands/check.md) — `ghostty +show-config`,
-`zellij setup --check`, `nvim --headless`, `zsh -n`: does the config actually **load**. A diff that
+For this config repo the proof is [`/check`](../.claude/skills/check/SKILL.md) — `rex config check`,
+`nvim --headless`, `zsh -n`: does the config actually **load**. A diff that
 reads clean but fails `/check` is not reviewed — it's *unread*. Then confirm the behavior with the
 actual keypress. *"If you haven't seen it run, it's not a working system"* (Willison).
 
@@ -419,7 +421,7 @@ Verifying is not the end — the loop closes by turning what you learned into th
 command and what it returned — not "it works" ([Anthropic](https://code.claude.com/docs/en/best-practices),
 official). The **plan is the spec**; verify the diff *against* it. The **commit message explains WHY,
 not WHAT** (Willison) — this repo's mandatory `Decision:` paragraph *is* that discipline
-([`commits.md`](../.claude/rules/commits.md)). Ask the agent for a structured walkthrough as an
+([`commits.md`](../.claude/rules/workflow/commits.md)). Ask the agent for a structured walkthrough as an
 *understanding aid* — never as proof; every source subordinates the agent's self-summary to your
 independent verification.
 
@@ -469,7 +471,7 @@ are best-in-class *practitioner* frameworks, not open-data-validated science —
   commit what you can't explain" — cognitive mechanics, not morals.
 - **Comment the WHY, not the WHAT** (expertise-reversal effect — Kalyuga). Scaffolding that helps a
   novice becomes *extraneous load* for an expert. It's the same principle behind this repo's
-  [`comments.md`](../.claude/rules/comments.md).
+  [`comments.md`](../.claude/rules/config/comments.md).
 
 **How to train** (bank these):
 
@@ -507,7 +509,7 @@ harness that proves it.** Here's what you're most likely missing — tagged by m
    `/check` proves configs *load*; it does not prove agent output is *good*.
 3. **A Stop hook wiring `/check` as a hard gate** `[established]`. A turn can't end until it passes
    ([hooks](https://code.claude.com/docs/en/hooks), official) — deterministic, not a reminder. (This
-   repo's [`tooling.md`](../.claude/rules/tooling.md) notes "no commit hook yet" — this is how you'd add
+   repo's [`tooling.md`](../.claude/rules/workflow/tooling.md) notes "no commit hook yet" — this is how you'd add
    one.)
 4. **Tests-as-contract, committed first** `[established rec · emerging adoption]` — even in a config
    repo, via golden-file fixtures.
@@ -759,7 +761,7 @@ The portable checklist — the loop compressed to what you verify before a chang
 - [ ] **Diff < 400 LOC**, and **every line explainable**.
 - [ ] **The runnable check passed** — `/check`, with output (evidence, not a claim).
 - [ ] **A fresh-context critic ran** — `/code-review` or a new session.
-- [ ] **The commit explains WHY** — the `Decision:` paragraph ([`commits.md`](../.claude/rules/commits.md)).
+- [ ] **The commit explains WHY** — the `Decision:` paragraph ([`commits.md`](../.claude/rules/workflow/commits.md)).
 
 > **Retrieval drill — close the page and answer:**
 > 1. Name the four beats of the loop.
@@ -801,8 +803,8 @@ The portable checklist — the loop compressed to what you verify before a chang
   [evals](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) ·
   [multi-agent](https://www.anthropic.com/engineering/multi-agent-research-system)
 - **In this repo:** [`guide.md`](guide.md) · [`claude/README.md`](../claude/README.md) ·
-  [`.claude/rules/config.md`](../.claude/rules/config.md) · [`commits.md`](../.claude/rules/commits.md) ·
-  [`pull-requests.md`](../.claude/rules/pull-requests.md)
+  [`.claude/rules/config/keys.md`](../.claude/rules/config/keys.md) · [`commits.md`](../.claude/rules/workflow/commits.md) ·
+  [`pull-requests.md`](../.claude/rules/workflow/pull-requests.md)
 
 > Part of [terminal-stack](../README.md) · pairs with [`guide.md`](guide.md) and the agent layer,
 > [`claude/README.md`](../claude/README.md).

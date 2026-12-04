@@ -13,7 +13,7 @@ tool to reach for when you hit a word or a paragraph you don't understand.**
   shortcuts, so the tables below *are* the backup.
 
 > ℹ️ **Not a stack layer.** Chrome is a separate app with its own keys — Vimium never shares a keystream
-> with Ghostty, Zellij or Neovim, so nothing here can collide with the
+> with Rex or Neovim, so nothing here can collide with the
 > [keyboard-layer contract](../docs/guide.md#the-mental-model). Like [`cursor/`](../cursor/README.md),
 > it's the tool you keep *next to* the terminal.
 
@@ -31,15 +31,15 @@ tool to reach for when you hit a word or a paragraph you don't understand.**
 
 ## 1. Two layouts
 
-Window splits come from **[Raycast Window Management](https://manual.raycast.com/window-management)**
-(Raycast is in the Brewfile). macOS's own tiling only does halves and quarters; Raycast adds thirds —
-**First Two Thirds** and **Last Third** are the two commands both layouts use. Give them hotkeys in
-Raycast (*Settings → Extensions → Window Management*); the repo doesn't pick them for you.
+Window splits come from **[Vorssaint Window layout](https://github.com/vorssaint/vorssaint-utils#windows-and-the-dock)**
+(Vorssaint is in the Brewfile). macOS's own tiling only does halves and quarters; Vorssaint adds thirds —
+**Left 2/3** and **Right 1/3** are the two layouts both layouts here use. Give them shortcuts in
+Vorssaint's Window layout settings; the repo doesn't pick them for you.
 
 **Reading — learning a library, a spec, a course.**
 
 ```
-┌─ Chrome · First Two Thirds ─────────────────────────┐┌─ Chrome · Last Third ────┐
+┌─ Chrome · Left 2/3 ─────────────────────────────────┐┌─ Chrome · Right 1/3 ─────┐
 │ vertical │                          │  Claude      ││  practice window          │
 │ tabs     │   the docs page          │  side panel  ││  TS Playground,           │
 │          │                          │  (/define,   ││  StackBlitz, a REPL…      │
@@ -53,8 +53,8 @@ playground on the right, where you try what you just read.
 **Coding — building and checking an app.**
 
 ```
-┌─ Chrome · First Two Thirds ─────────────────────────┐┌─ Ghostty · Last Third ────┐
-│                                                     ││  Zellij: nvim │ claude     │
+┌─ Chrome · Left 2/3 ─────────────────────────────────┐┌─ Rex · Right 1/3 ──────────┐
+│                                                     ││  nvim │ claude             │
 │   localhost:3000 — the app under test               ││  (or stack the two panes   │
 │                                                     ││   vertically at this width)│
 └─────────────────────────────────────────────────────┘└────────────────────────────┘
@@ -299,7 +299,7 @@ Record a GIF of the whole flow.
 
 ### A coding session
 
-1. Coding layout ([§1](#1-two-layouts)): the app on the left, Zellij with `nvim │ claude --chrome` on
+1. Coding layout ([§1](#1-two-layouts)): the app on the left, Rex with `nvim │ claude --chrome` on
    the right.
 2. Edit in Neovim; check the change in the browser yourself, or give Claude a test prompt
    ([§6](#claude-code--chrome)).

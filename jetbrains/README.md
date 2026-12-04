@@ -46,7 +46,7 @@ The full map is in [`.ideavimrc`](./.ideavimrc); the namespaces:
 | `<leader>w…` | **Windows** (splits) · `Ctrl-hjkl` nav | | `gch` / `gth` | Call / type hierarchy |
 
 > **Leader note:** the `<Space>` leader matches Neovim's, by design — but the two editors never share
-> a keystream (different apps), so there's no collision with the stack's Ghostty/Zellij/nvim layers.
+> a keystream (different apps), so there's no collision with the stack's Rex/nvim layers.
 
 ## Public-repo caveat
 

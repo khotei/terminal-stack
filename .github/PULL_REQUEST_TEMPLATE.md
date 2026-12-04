@@ -2,9 +2,9 @@
 <!-- One paragraph (WHAT + WHY). The end state in plain language: what can you now do in the
 terminal that you couldn't before, and why it was worth a config change. -->
 
-## Feature & ACs covered
-- **Feature:** <Notion Feature page URL> (`F-AREA-NNN`)
-- **ACs:** AC-1, AC-… — one line each on how this PR satisfies them.
+## Intent
+- **Ticket:** `docs/tickets/<date>_<slug>/lab.md`, or a micro change's request quoted.
+- **Steps:** each Map row, one line each on what it now does and how to see it.
 
 ## What changed (annotated — per-setting rationale)
 | File | Setting | Value | Why (cite upstream doc) |
@@ -14,7 +14,7 @@ terminal that you couldn't before, and why it was worth a config change. -->
 <!-- Never invent a config key — every row cites where the key is documented upstream. -->
 
 ## How to use / try it
-<!-- Exact steps: where the file lives (~/.config/…), the reload step (Ghostty reload /
+<!-- Exact steps: where the file lives (~/.config/…), the reload step (`rex config reload` /
 `:Lazy sync` / `source ~/.zshrc`), and the keypress or command that demonstrates it. -->
 
 ## Keybindings / cheatsheet
@@ -25,22 +25,21 @@ terminal that you couldn't before, and why it was worth a config change. -->
 
 ## Verification
 <!-- The validators that prove the config loads (`/check`), with their output. -->
-- `ghostty +show-config` → …
-- `zellij setup --check` → …
+- `rex config check rex/init.lua` → …
 - `nvim --headless "+checkhealth" +qa` → …
 
 ## References
 - Upstream docs cited above.
-- Related Feature / Research pages.
+- The ticket's `lab.md` and the decisions it cites.
 
 <!--
-Author self-check (left out at merge — see .claude/rules/pull-requests.md):
+Author self-check (left out at merge — see .claude/rules/workflow/pull-requests.md):
 - [ ] Every new config key cited upstream — none invented
 - [ ] `/check` green for every touched tool
-- [ ] No keybinding collision with a Zellij mode key / the editor leader
+- [ ] No keybinding collision across macOS/Vorssaint global keys, Rex `cmd` keys and the editor leader
 - [ ] Cheatsheet / README updated
-- [ ] Feature `PR` field set to this URL
+- [ ] Every open `Later` item done, moved to the roadmap, or dropped
 Screenshots / asciinema (optional):
 -->
 
-Refs: <Notion Feature page URL> · Closes #<issue>
+Refs: docs/tickets/<date>_<slug>/

@@ -3,7 +3,7 @@
 # server already present is left as-is. No secrets live here — Notion authenticates
 # over OAuth (run `/mcp` once; the token lands in the OS keychain). A server a project
 # needs, such as Context7, lives in that project's .mcp.json. A future token-based server reads ${VAR} from ~/.zshrc.local, never a
-# committed file (see ../.claude/rules/config.md §Secrets · README "Settings, plugins & MCP").
+# committed file (see ../.claude/rules/config/keys.md no-secret-committed · README "Settings, plugins & MCP").
 set -euo pipefail
 
 # Best-effort: without the CLI there is nothing to register — let install.sh continue.

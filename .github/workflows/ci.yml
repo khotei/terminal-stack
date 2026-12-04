@@ -22,10 +22,7 @@ jobs:
           curl -fsSL https://github.com/neovim/neovim/releases/download/stable/nvim-linux-x86_64.tar.gz \
             | sudo tar -xz -C /opt
           sudo ln -sf /opt/nvim-linux-x86_64/bin/nvim /usr/local/bin/nvim
-          # Zellij (latest musl release)
-          curl -fsSL https://github.com/zellij-org/zellij/releases/latest/download/zellij-x86_64-unknown-linux-musl.tar.gz \
-            | sudo tar -xz -C /usr/local/bin zellij
-          # Ghostty is intentionally absent (host-only GUI) — check.sh notes-skips it.
+          # Rex is absent (macOS app) — check.sh notes-skips it.
           # Style gates (stylua/shfmt) are not installed — they skip, never fail CI.
 
       - name: Run validators

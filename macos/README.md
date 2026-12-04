@@ -17,7 +17,7 @@ script in the spirit of [mathiasbynens/.macos](https://github.com/mathiasbynens/
 
 | Area | Setting | Why |
 |---|---|---|
-| **Dock** | `autohide` + fast slide · no recent apps · smaller icons | reclaim screen space; you launch via Raycast and switch via the keyboard |
+| **Dock** | `autohide` + fast slide · no recent apps · smaller icons | reclaim screen space; you launch via the Vorssaint Command Bar and switch via the keyboard |
 | **Menu bar** | `_HIHideMenuBar = true` | auto-hide the top menu bar — it slides back in on hover; reclaims the top strip, mirrors the Dock |
 | **Desktop widgets** | `StandardHideWidgets` + `StageManagerHideWidgets = true` | hide the Calendar/Weather/Photos cards on the wallpaper — glanceable clutter in a terminal-first rig (macOS Tahoe 26+) |
 | **Keyboard** | `ApplePressAndHoldEnabled = false` | **the Vim one** — holding a key (hjkl, x) **repeats** instead of popping the accent menu |
