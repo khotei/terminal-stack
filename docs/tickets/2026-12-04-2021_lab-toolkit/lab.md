@@ -15,7 +15,7 @@ one `/lab` skill, three agents. One branch, one PR.
 |---|---|---|---|---|
 | L1 | The Notion-era toolkit is gone · visible: `ls .claude/commands .claude/sdd` fails; `git grep -nE 'sdd:(specify\|clarify\|plan\|tasks\|research)\|\.claude/(commands\|sdd)/' -- ':!docs/tickets'` is empty | minimal | build | done |
 | L2 | `/lab` (micro or macro, `lab.md`), `stops.md` and `/review-brief` replace the five `/ticket-*` skills and `verifier` · visible: `ls .claude/skills` lists `check lab review-brief` | minimal | build | done |
-| L3 | Three agents (`implementer`, `researcher`, `reviewer`); the implementer's gate also on `SubagentHandback` · visible: a red `scripts/check.sh` blocks a handback | minimal | build | todo |
+| L3 | Three agents (`implementer`, `researcher`, `reviewer`); the implementer's gate also on `SubagentHandback` · visible: a red `scripts/check.sh` blocks a handback | minimal | build | done |
 | L4 | Rules as trait blocks in `.claude/rules/<domain>/`; a root `CLAUDE.md` of at most 40 lines and one per tool folder; `scripts/check.sh` holds both limits · visible: `bash scripts/check.sh` green, red on a 41-line `CLAUDE.md` | minimal | build | todo |
 | L5 | `docs/knowledge/`: `architecture.md`, `decisions.md`, `glossary.md` · visible: every rule's `decision` link resolves | minimal | build | todo |
 | L6 | `settings.json` permissions in allow / ask / deny; `main` only through a squash-merged PR · visible: `git push --force` asks | minimal | build | todo |
@@ -53,6 +53,24 @@ gates are now the rails) and the four old templates.
 - [N:ai] The agents only get new descriptions here; `implementer.md`'s body still speaks of
   `plan.md` until L3 rewrites it.
 
+## L3 — Three agents and the gate on handback
+
+### Shape
+
+`implementer`, `reviewer` and `researcher` as at #97, adapted: the implementer leaves its step in
+the tree with a proposed commit message (rail 5: the owner's word before each commit), proves a
+red by a validator, a probe or a keypress, and never invents a key; the reviewer runs the four
+passes, its Hunt on keys and fresh machines. The hook answers as JSON on both `SubagentStop` and
+`PreToolUse` on `SubagentHandback`, with `jq` where #97 uses `bun`.
+
+### Notes
+
+- [N:ai] Hook probed by hand: red `zsh/aliases.zsh` → `deny` on `PreToolUse` and `block` on
+  `SubagentStop`; `## BLOCKED:` passes; no git tree → `block` with the reason; green → silent.
+- [N:ai] The first draft of the hook had a quote error that `scripts/check.sh` let pass, since it
+  skipped `.claude/hooks/`; the check now covers it, seen red on a broken probe first.
+- [N:ai] `researcher` unchanged: it already matches #97 (read-only, primary sources, facts).
+
 ## Knowledge
 
 ## Later
@@ -60,3 +78,5 @@ gates are now the rails) and the four old templates.
 - `Refs: <Notion URL>` still asked by the commit and PR rules — `.claude/rules/commits.md:19`,
   `.github/PULL_REQUEST_TEMPLATE.md:6`, `.claude/agent-patterns/commit-examples.md:21` — open,
   for L4
+- `scripts/check.sh` stays green on a Lua syntax error in a plugin spec (`return {` in
+  `nvim/lua/plugins/`): the Neovim load prints `✓` — `scripts/check.sh` Neovim section — open
