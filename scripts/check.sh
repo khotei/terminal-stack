@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # scripts/check.sh — the stack's single validation entrypoint.
-# Shared verbatim by `make check`, GitHub Actions CI, and the /check command
-# (@.claude/commands/check.md) so there is no drift between local and CI.
+# Shared verbatim by `make check`, GitHub Actions CI, and the /check skill
+# (.claude/skills/check/SKILL.md) so there is no drift between local and CI.
 #
 # Contract: run each tool's validator IFF both the config and
 # the tool are present; otherwise print a SKIP note. Exit non-zero only on a real
@@ -78,7 +78,7 @@ if [ -n "$sh_scripts" ]; then
   done
 else skip "no shell scripts"; fi
 
-# ── Provenance ids (feature/AC/task ids belong in Notion and Refs:) ───
+# ── Provenance ids (requirement and step ids belong in docs/tickets/) ──
 # -w, not \b: git grep -E on macOS ignores \b, so the check would never fail.
 head "Provenance ids"
 if have git && git rev-parse --git-dir >/dev/null 2>&1; then

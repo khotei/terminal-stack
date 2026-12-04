@@ -46,7 +46,7 @@ inside the container.
 ## Validation — `scripts/check.sh`
 
 One script is the **single source of validation truth**, run identically by `make check`, by CI, and
-by the `/check` Claude command ([`.claude/commands/check.md`](../.claude/commands/check.md)) — so
+by the `/check` Claude skill ([`.claude/skills/check/SKILL.md`](../.claude/skills/check/SKILL.md)) — so
 local and CI never drift.
 
 **Contract:** run each tool's validator **iff** both the config and the tool are present; otherwise

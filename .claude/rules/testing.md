@@ -27,6 +27,6 @@ the equivalent of a green test. The validators and what each proves live in one 
 
 ## When to run it
 
-- During `/sdd:implement`: before marking any task `Done`.
-- During `/sdd:verify`: as the evidence behind each AC's pass/fail (cite the exact command + output).
+- During `/ticket-implement`: before a step's round is committed.
+- During `/ticket-verify`: as the evidence behind each requirement's verdict (cite the exact command + output).
 - On every PR and push to `main`, in CI; locally on demand (`/check`, `make check-local`).

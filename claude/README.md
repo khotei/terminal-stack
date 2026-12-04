@@ -454,7 +454,7 @@ projects never fight over one global set ([plugins](https://code.claude.com/docs
 
 | Server | Auth | For |
 |---|---|---|
-| `notion` (`https://mcp.notion.com/mcp`) | **OAuth** — `/mcp → notion → Authenticate` once; token in the OS keychain | the SDD knowledge base |
+| `notion` (`https://mcp.notion.com/mcp`) | **OAuth** — `/mcp → notion → Authenticate` once; token in the OS keychain | your Notion pages from a session |
 
 A server a project needs, such as `context7`, goes in that project's committed `.mcp.json`; Claude Code
 asks once to approve it on a fresh clone.

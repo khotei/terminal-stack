@@ -209,7 +209,7 @@ between.
 | 2. **Contract** — tests / types | **You decide**, agent drafts, **you commit first** | the definition of "correct", before implementation |
 | 3. **Implementation** | **Agent**, small slices | the bulk of the code |
 | 4. **Refactor** | **You = judgment · Agent = mechanics** | under green tests, toward your spec |
-| 5. **Verify** | runnable [`/check`](../.claude/commands/check.md) | proof, not eyeballing |
+| 5. **Verify** | runnable [`/check`](../.claude/skills/check/SKILL.md) | proof, not eyeballing |
 
 **The one bit of hand-writing that still pays: the seed exemplar.** Hand-write *one* reference
 implementation or interface, then have the agent extend the pattern. It is far cheaper to write one
@@ -381,7 +381,7 @@ peer-reviewed figure for AI-introduced security defects is roughly 40% of sample
 inflated by conflict of interest — cite the direction, not the marketing number.)*
 
 **⑤ Prove it, don't just read it.** Reading catches *some* bugs; plausible-but-wrong needs **running**.
-For this config repo the proof is [`/check`](../.claude/commands/check.md) — `rex config check`,
+For this config repo the proof is [`/check`](../.claude/skills/check/SKILL.md) — `rex config check`,
 `nvim --headless`, `zsh -n`: does the config actually **load**. A diff that
 reads clean but fails `/check` is not reviewed — it's *unread*. Then confirm the behavior with the
 actual keypress. *"If you haven't seen it run, it's not a working system"* (Willison).

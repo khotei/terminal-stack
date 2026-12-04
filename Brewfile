@@ -58,7 +58,7 @@ brew "mas"                              # Mac App Store CLI (for the `mas` lines
 
 cask "google-chrome"                    # browser
 cask "claude"                           # Claude desktop app (distinct from claude-code above)
-cask "notion"                           # the SDD specs/hub live here
+cask "notion"                           # notes and docs
 cask "obsidian"                         # notes
 cask "telegram"                         # chat
 cask "whatsapp"                         # word chat

@@ -54,7 +54,7 @@ record of which keys are taken; never copy them into a rule.
 
 ## Validate every change
 
-A config edit is not done until it **loads**. Run `/check` (`@.claude/commands/check.md`) for every
+A config edit is not done until it **loads**. Run `/check` (`.claude/skills/check/SKILL.md`) for every
 tool you touched — `rex config check`, `nvim --headless "+checkhealth"/luafile`, `zsh -n`. See `@.claude/rules/testing.md`.
 
 ## Reloading

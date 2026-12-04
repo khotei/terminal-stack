@@ -401,7 +401,7 @@ above stay the source of truth). Pick one that fits; skim, don't memorize.
 - The browser beside the stack: [chrome](../chrome/README.md)
 - Setup + ops: [install](install.md) · [sandbox](sandbox.md)
 - Working with agents (the loop, review, parallel worktrees): [working-with-agents](working-with-agents.md)
-- How the repo is built (the SDD loop + commands): [`.claude/commands/README.md`](../.claude/commands/README.md)
+- How the repo is built (the ticket loop + skills): [knowledge/sdd.md](knowledge/sdd.md)
 
 ---
 

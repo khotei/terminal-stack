@@ -178,24 +178,12 @@ Claude Code is a TUI, so it lives **in a Rex pane** — not an IDE sidebar. The 
 
 ## ✦ How this repo is built
 
-This repo is assembled with **Spec-Driven Development (SDD)** — every config surface is specified,
-planned, and verified before it ships, and tracked live in Notion. The loop:
+This repo is assembled with **Spec-Driven Development (SDD)**: a change of substance is a ticket
+folder in [`docs/tickets/`](docs/tickets/), with its feature, architecture, plan and verification,
+built through the `/ticket-*` skills in [`.claude/skills/`](.claude/skills/). How the loop runs:
+[`docs/knowledge/sdd.md`](docs/knowledge/sdd.md).
 
-```
-research? → specify → clarify → plan → tasks → implement → verify
-```
-
-The `/sdd:*` Claude Code commands in [`.claude/`](.claude/) run that loop. Concretely:
-
-1. **`/sdd:specify`** — draft a Feature (e.g. *Rex keys*) with EARS acceptance criteria.
-2. **`/sdd:clarify`** — resolve every open `[TBD]`, one question at a time.
-3. **`/sdd:plan`** → **`/sdd:tasks`** — decompose into vertical, reviewable slices.
-4. **`/sdd:implement`** — build one task, validate it (`/check`), ship a PR **formatted as a
-   reference guide**.
-5. **`/sdd:verify`** — a fresh-context agent checks the ACs before `Done`.
-
-That's why every PR here is a guide: it's a requirement of the process, not an afterthought. See
-[`.claude/commands/README.md`](.claude/commands/README.md) for the full toolkit.
+That's why every PR here is a guide: it's a requirement of the process, not an afterthought.
 
 ## ✦ Roadmap
 

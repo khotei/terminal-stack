@@ -24,7 +24,7 @@ config key — **never invent one** (`@.claude/rules/config.md`).
 | **Terminal + multiplexer** | **Rex** | `rex/init.lua` → `~/.config/rex/` | Native Mac app drawn with libghostty; a server keeps sessions. **Lua** for keys and actions; theme, font and notifications are GUI settings saved to `rex/settings.plist`. Binds `cmd` keys only, so every `ctrl` key reaches nvim and Claude Code. Closed source. Docs: superlogical.com/rex/docs. |
 | **Editor** | **Neovim + LazyVim** | `nvim/` → `~/.config/nvim/` | **Lua** config on the **lazy.nvim** plugin manager; LazyVim is the distro/preset on top. Entry `init.lua`; plugins as lazy.nvim specs under `lua/plugins/*.lua`, settings under `lua/config/`. Docs: lazyvim.org, neovim.io. |
 | **Shell** | **zsh + Starship** | `zsh/.zshrc`, `zsh/*.zsh`, `zsh/starship.toml` | zsh as the login shell; **Starship** the cross-shell prompt (`starship.toml`). Thin `.zshrc` sourcing role files (`env.zsh`, `aliases.zsh`, `prompt.zsh`). Docs: starship.rs. |
-| **Agent** | **Claude Code** | `.claude/` | Lives in a multiplexer pane; runs the SDD loop against Notion (`@.claude/commands/README.md`). The `.claude/` toolkit + rules are themselves config in this repo. |
+| **Agent** | **Claude Code** | `.claude/` | Lives in a multiplexer pane; runs the ticket loop (`docs/knowledge/sdd.md`). The `.claude/` toolkit + rules are themselves config in this repo. |
 
 ## Shell companion tools
 
