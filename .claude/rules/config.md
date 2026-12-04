@@ -24,7 +24,7 @@ Every key, keybind, KDL node, Lua option, or shell setting must be **citable in 
 docs** (superlogical.com/rex/docs / lazyvim.org / neovim.io / starship.rs). A guessed key is the
 single most likely way to break a config silently — `rex config check` rejects a broken
 `init.lua`, but a typo'd Lua option can fail quietly. If you can't cite it, don't write it: mark
-it `[TBD]` in the spec and confirm it first. This is the discipline the whole SDD loop enforces (`@.claude/rules/sdd.md`).
+it `[TBD]` in the step's Notes and confirm it first (`.claude/skills/lab/SKILL.md`, rail 6).
 
 The website documents the latest release, which may be ahead of (or behind) what Homebrew
 installed, so confirm a key against the **installed** version before writing it:

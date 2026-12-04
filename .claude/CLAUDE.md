@@ -10,13 +10,12 @@ application code**; the "code" is config files for four tools that wire into one
 
 Layout is by tool, mirroring `~/.config` (`@.claude/rules/naming.md`).
 
-## How work happens — the ticket loop
+## How work happens — the lab
 
-A change of substance is a ticket: one folder in `docs/tickets/` holding its feature, architecture,
-plan and verification. A ticket not started yet is only an entry in `docs/knowledge/roadmap.md`; a
-typo, a version bump or a doc fix needs no ticket. The gates are in `.claude/rules/sdd.md`. Which
-`/ticket-*` skill the user types when, the dependency map and troubleshooting are in
-`docs/knowledge/sdd.md`.
+A change of substance runs through the lab, `.claude/skills/lab/SKILL.md`: micro on a branch
+alone, macro with a `lab.md` in `docs/tickets/`. The owner starts it with `/lab`; asked for such a
+change without it, read that file and follow it as if `/lab <request>` had been typed. A typo, a
+version bump and a doc fix are no change of substance. Why it is cut so: `docs/knowledge/sdd.md`.
 
 ## Golden rules
 
@@ -42,7 +41,6 @@ Open the one a task needs when no matching file is read yet (a PR touches no `.g
 - `@.claude/rules/naming.md` — folder/file layout per tool.
 - `@.claude/rules/commits.md` · `@.claude/rules/pull-requests.md` — commit + PR format.
 - `@.claude/rules/comments.md` · `@.claude/rules/claude-md.md` — what earns a comment / a doc line.
-- `@.claude/rules/sdd.md` — the ticket loop's gates: artifacts, evidence at the Seams, rounds, approval.
 
 ## Maintaining these docs
 

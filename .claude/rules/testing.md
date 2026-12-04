@@ -15,8 +15,8 @@ the equivalent of a green test. The validators and what each proves live in one 
 ## What a validator can't prove
 
 1. **The keypress actually does the thing.** `rex config check` proves the bind *parses*, not
-   that pressing it splits a pane. For a behavior only a keypress can show, the verifier reproduces it
-   and observes the result (`@.claude/agents/verifier.md`).
+   that pressing it splits a pane. For a behavior only a keypress can show, the owner presses it; an
+   agent names the key and the result to expect (`.claude/skills/lab/SKILL.md`, rail 4).
 2. **No collision across layers.** A Rex bind can be valid in isolation yet take a `cmd` key
    macOS or Vorssaint already uses. Collisions are caught by reading the keymap, not by a validator — see the
    invariant in `@.claude/rules/config.md`.
@@ -27,6 +27,6 @@ the equivalent of a green test. The validators and what each proves live in one 
 
 ## When to run it
 
-- During `/ticket-implement`: before a step's round is committed.
-- During `/ticket-verify`: as the evidence behind each requirement's verdict (cite the exact command + output).
+- In `/lab`: before a round is committed, and as the visible check a step closes on (cite the
+  exact command + output).
 - On every PR and push to `main`, in CI; locally on demand (`/check`, `make check-local`).

@@ -13,11 +13,11 @@ one `/lab` skill, three agents. One branch, one PR.
 
 | Step | Goal, and how to see it | Pass | Kind | Status |
 |---|---|---|---|---|
-| L1 | The Notion-era toolkit is gone · visible: `ls .claude/commands .claude/sdd` fails; `git grep -nE 'sdd:(specify\|clarify\|plan\|tasks\|research)\|\.claude/(commands\|sdd)/' -- ':!docs/tickets'` is empty | minimal | build | in progress |
-| L2 | `/lab` (micro or macro, `lab.md`), `stops.md` and `/review-brief` replace the five `/ticket-*` skills and `verifier` · visible: `ls .claude/skills` lists `check lab review-brief` | minimal | build | todo |
+| L1 | The Notion-era toolkit is gone · visible: `ls .claude/commands .claude/sdd` fails; `git grep -nE 'sdd:(specify\|clarify\|plan\|tasks\|research)\|\.claude/(commands\|sdd)/' -- ':!docs/tickets'` is empty | minimal | build | done |
+| L2 | `/lab` (micro or macro, `lab.md`), `stops.md` and `/review-brief` replace the five `/ticket-*` skills and `verifier` · visible: `ls .claude/skills` lists `check lab review-brief` | minimal | build | done |
 | L3 | Three agents (`implementer`, `researcher`, `reviewer`); the implementer's gate also on `SubagentHandback` · visible: a red `scripts/check.sh` blocks a handback | minimal | build | todo |
 | L4 | Rules as trait blocks in `.claude/rules/<domain>/`; a root `CLAUDE.md` of at most 40 lines and one per tool folder; `scripts/check.sh` holds both limits · visible: `bash scripts/check.sh` green, red on a 41-line `CLAUDE.md` | minimal | build | todo |
-| L5 | `docs/knowledge/`: `architecture.md`, `decisions.md`, `glossary.md`, `sdd.md` for the lab · visible: every rule's `decision` link resolves | minimal | build | todo |
+| L5 | `docs/knowledge/`: `architecture.md`, `decisions.md`, `glossary.md` · visible: every rule's `decision` link resolves | minimal | build | todo |
 | L6 | `settings.json` permissions in allow / ask / deny; `main` only through a squash-merged PR · visible: `git push --force` asks | minimal | build | todo |
 
 ## L1 — The Notion-era toolkit is gone
@@ -32,6 +32,26 @@ every remaining link to `/check` (`.claude/skills/check/SKILL.md`) or the ticket
 ### Notes
 
 - [N:ai] `verifier` stays until L2: `/ticket-verify` still spawns it.
+
+## L2 — `/lab` replaces the ticket skills
+
+### Shape
+
+`/lab` and `stops.md` from `app-template` at #97, adapted: the check is `bash scripts/check.sh`;
+rail 4's red is a validator, a probe or a keypress the owner presses; the review's Hunt pass looks
+for keys that collide and settings that do not load; `stops.md` keeps the questions, rewritten for
+config, and no pairs yet. `/review-brief` swaps entities and contracts for keys and settings. The
+template is `lab.md` alone. Gone: the five `/ticket-*`, `verifier`, `.claude/rules/sdd.md` (its
+gates are now the rails) and the four old templates.
+
+### Notes
+
+- [N:ai] `docs/knowledge/sdd.md` is rewritten here, not in L5: a doc changes in the commit that
+  changes what it describes.
+- [N:ai] Rail 5 keeps the owner's word before each commit, as this repo's ticket loop asked;
+  `app-template` commits once green, before the owner reads.
+- [N:ai] The agents only get new descriptions here; `implementer.md`'s body still speaks of
+  `plan.md` until L3 rewrites it.
 
 ## Knowledge
 

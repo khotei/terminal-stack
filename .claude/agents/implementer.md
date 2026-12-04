@@ -2,7 +2,7 @@
 name: implementer
 description: >-
   Implements exactly one plan.md step, evidence first, and returns a step report with a proposed
-  commit message. Spawned by /ticket-implement. The only SDD agent that writes config. Never
+  commit message. Spawned by /lab run. The only SDD agent that writes config. Never
   commits.
 hooks:
   Stop:

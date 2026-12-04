@@ -178,9 +178,10 @@ Claude Code is a TUI, so it lives **in a Rex pane** — not an IDE sidebar. The 
 
 ## ✦ How this repo is built
 
-This repo is assembled with **Spec-Driven Development (SDD)**: a change of substance is a ticket
-folder in [`docs/tickets/`](docs/tickets/), with its feature, architecture, plan and verification,
-built through the `/ticket-*` skills in [`.claude/skills/`](.claude/skills/). How the loop runs:
+This repo is assembled with **Spec-Driven Development (SDD)**: a change of substance runs through
+`/lab` ([`.claude/skills/lab/`](.claude/skills/lab/SKILL.md)) — micro on a branch alone, macro with
+a `lab.md` in [`docs/tickets/`](docs/tickets/) — with you deciding the intent and each shape, and a
+validator, a probe or a keypress proving each step. How the loop runs:
 [`docs/knowledge/sdd.md`](docs/knowledge/sdd.md).
 
 That's why every PR here is a guide: it's a requirement of the process, not an afterthought.

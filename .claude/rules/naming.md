@@ -31,8 +31,8 @@ file configures from its path alone.
 | `.claude/` | Claude Code (agent) | repo-local | the SDD toolkit + rules |
 | `docs/` | reference guides / cheatsheets | repo-local | `*.md` |
 
-> `specs/` does **not** exist: a ticket's feature, plan and verification live in its
-> `docs/tickets/` folder (see `@.claude/rules/sdd.md`).
+> `specs/` does **not** exist: a change's intent, steps and decisions live in its
+> `docs/tickets/<date>_<slug>/lab.md` (`.claude/skills/lab/SKILL.md`).
 
 ## File naming
 
