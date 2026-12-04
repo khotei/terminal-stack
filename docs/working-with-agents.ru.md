@@ -317,7 +317,7 @@ export function validate(email: string): Result<Email, ValidationError> {
 ### Слить обратно
 
 Изоляция — половина дела; воссоединение — вторая, и это обычный Git, ложащийся в
-[squash-merge PR-поток](../.claude/rules/pull-requests.md) стека: пушните каждую ветку, откройте **PR
+[squash-merge PR-поток](../.claude/rules/workflow/pull-requests.md) стека: пушните каждую ветку, откройте **PR
 на ветку**, squash-merge. Непересекающиеся worktrees сливаются чисто в любом порядке. Если две ветки
 тронули один файл, разрешайте *при слиянии* (rebase второй на первую) — не на диске в разгар, что и
 есть та гонка, которой Режим B избегает. Уборка — `git worktree remove <path>` и периодический
@@ -377,7 +377,7 @@ git diff --name-only   # тронуло ли то, что не должно?
 | **Люки для тишины** | `@ts-ignore`, `any`, `--no-verify`, `unsafe`, чтобы заглушить предупреждение | `rg` по ним; «нужно, или подавление?» |
 | **Расползание зоны** | файлы тронуты вне задачи; раздутый дифф | triage `--stat` / `--name-only` выше |
 | **Правдоподобно-неверное** | читается верно, тихо падает | сбавьте темп; *запустите*; не верьте поверхности |
-| **Выдуманный ключ конфига** *(этот репо)* | keybind/опция без upstream-цитаты | правило never-invent — [`config.md`](../.claude/rules/config.md) |
+| **Выдуманный ключ конфига** *(этот репо)* | keybind/опция без upstream-цитаты | правило never-invent — [`config.md`](../.claude/rules/config/keys.md) |
 
 Сгущайте внимание там, где агенты ошибаются чаще — **импорты, обработка ошибок, auth/безопасность и
 дублированные реализации** ([Osmani](https://addyosmani.com/blog/code-review-ai/)). *(Заметка на
@@ -429,7 +429,7 @@ git diff --name-only   # тронуло ли то, что не должно?
 тестов, команду и её ответ — не «оно работает» ([Anthropic](https://code.claude.com/docs/en/best-practices),
 офиц.). **План — это spec**; сверяйте дифф *с* планом. **Сообщение коммита объясняет ПОЧЕМУ, не ЧТО**
 (Willison) — обязательный в этом репозитории абзац `Decision:` *и есть* та дисциплина
-([`commits.md`](../.claude/rules/commits.md)). Просите у агента структурированный разбор как
+([`commits.md`](../.claude/rules/workflow/commits.md)). Просите у агента структурированный разбор как
 *вспоможение пониманию* — никогда как доказательство; всякий источник подчиняет самоотчёт агента вашей
 независимой проверке.
 
@@ -484,7 +484,7 @@ git diff --name-only   # тронуло ли то, что не должно?
   когнитивная механика, не мораль.
 - **Комментируйте ПОЧЕМУ, не ЧТО** (эффект обращения экспертизы — Kalyuga). Леса, что помогают
   новичку, для эксперта становятся *посторонней нагрузкой*. Тот же принцип за правилом
-  [`comments.md`](../.claude/rules/comments.md) этого репозитория.
+  [`comments.md`](../.claude/rules/config/comments.md) этого репозитория.
 
 **Как тренировать** (положите в банк):
 
@@ -524,7 +524,7 @@ git diff --name-only   # тронуло ли то, что не должно?
    офиц.). `/check` доказывает, что конфиги *грузятся*; не доказывает, что вывод агента *хорош*.
 3. **Stop-hook, вешающий `/check` жёсткими воротами** `[устоявшееся]`. Такт не может завершиться, пока
    не прошло ([hooks](https://code.claude.com/docs/en/hooks), офиц.) — детерминированно, не напоминание.
-   (В [`tooling.md`](../.claude/rules/tooling.md) этого репозитория помечено «commit-хука пока нет» —
+   (В [`tooling.md`](../.claude/rules/workflow/tooling.md) этого репозитория помечено «commit-хука пока нет» —
    вот как его добавить.)
 4. **Тесты-как-контракт, закоммиченные первыми** `[рекомендация устоялась · принятие нарождается]` —
    даже в конфиг-репозитории, через golden-file фикстуры.
@@ -777,7 +777,7 @@ Comprehend каждого среза кормит *следующий* Frame у�
 - [ ] **Дифф < 400 LOC**, и **каждая строка объяснима**.
 - [ ] **Запускаемая проверка прошла** — `/check`, с выводом (свидетельство, не заявление).
 - [ ] **Свежий критик отработал** — `/code-review` или новая сессия.
-- [ ] **Коммит объясняет ПОЧЕМУ** — абзац `Decision:` ([`commits.md`](../.claude/rules/commits.md)).
+- [ ] **Коммит объясняет ПОЧЕМУ** — абзац `Decision:` ([`commits.md`](../.claude/rules/workflow/commits.md)).
 
 > **Разминка на воспроизведение — закройте страницу и ответьте:**
 > 1. Назовите четыре такта петли.
@@ -819,8 +819,8 @@ Comprehend каждого среза кормит *следующий* Frame у�
   [evals](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) ·
   [multi-agent](https://www.anthropic.com/engineering/multi-agent-research-system)
 - **В этом репозитории:** [`guide.md`](guide.md) · [`claude/README.md`](../claude/README.md) ·
-  [`.claude/rules/config.md`](../.claude/rules/config.md) · [`commits.md`](../.claude/rules/commits.md) ·
-  [`pull-requests.md`](../.claude/rules/pull-requests.md)
+  [`.claude/rules/config/keys.md`](../.claude/rules/config/keys.md) · [`commits.md`](../.claude/rules/workflow/commits.md) ·
+  [`pull-requests.md`](../.claude/rules/workflow/pull-requests.md)
 
 > Часть [terminal-stack](../README.md) · в пару к [`guide.md`](guide.md) и слою агента,
 > [`claude/README.md`](../claude/README.md).

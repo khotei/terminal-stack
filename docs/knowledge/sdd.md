@@ -78,7 +78,7 @@ longer loads.
 
 A change starts as an entry in [the roadmap](./roadmap.md) or as your request, and ends as one
 squash commit on `main`, whose body is the PR description: a reference guide to the config it
-added (`.claude/rules/pull-requests.md`). The rounds stay in the merged PR's commit list and in
+added (`.claude/rules/workflow/pull-requests.md`). The rounds stay in the merged PR's commit list and in
 the lab's `lab.md`. Older tickets keep their `feature.md`, `architecture.md`, `plan.md` and
 `verification.md`, their steps named `S<n>`; `git log --grep 'S4\.'` finds a step's rounds.
 

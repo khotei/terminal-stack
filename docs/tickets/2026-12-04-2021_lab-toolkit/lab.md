@@ -16,7 +16,7 @@ one `/lab` skill, three agents. One branch, one PR.
 | L1 | The Notion-era toolkit is gone · visible: `ls .claude/commands .claude/sdd` fails; `git grep -nE 'sdd:(specify\|clarify\|plan\|tasks\|research)\|\.claude/(commands\|sdd)/' -- ':!docs/tickets'` is empty | minimal | build | done |
 | L2 | `/lab` (micro or macro, `lab.md`), `stops.md` and `/review-brief` replace the five `/ticket-*` skills and `verifier` · visible: `ls .claude/skills` lists `check lab review-brief` | minimal | build | done |
 | L3 | Three agents (`implementer`, `researcher`, `reviewer`); the implementer's gate also on `SubagentHandback` · visible: a red `scripts/check.sh` blocks a handback | minimal | build | done |
-| L4 | Rules as trait blocks in `.claude/rules/<domain>/`; a root `CLAUDE.md` of at most 40 lines and one per tool folder; `scripts/check.sh` holds both limits · visible: `bash scripts/check.sh` green, red on a 41-line `CLAUDE.md` | minimal | build | todo |
+| L4 | Rules as trait blocks in `.claude/rules/<domain>/`; a root `CLAUDE.md` of at most 40 lines and one per tool folder; `scripts/check.sh` holds both limits · visible: `bash scripts/check.sh` green, red on a 41-line `CLAUDE.md` | minimal | build | in progress |
 | L5 | `docs/knowledge/`: `architecture.md`, `decisions.md`, `glossary.md` · visible: every rule's `decision` link resolves | minimal | build | todo |
 | L6 | `settings.json` permissions in allow / ask / deny; `main` only through a squash-merged PR · visible: `git push --force` asks | minimal | build | todo |
 
@@ -71,12 +71,30 @@ passes, its Hunt on keys and fresh machines. The hook answers as JSON on both `S
   skipped `.claude/hooks/`; the check now covers it, seen red on a broken probe first.
 - [N:ai] `researcher` unchanged: it already matches #97 (read-only, primary sources, facts).
 
+## L4 — Rules as traits, `CLAUDE.md` per tool
+
+### Shape
+
+Two rounds, past ~400 lines together. L4.1: the eight flat rules become trait blocks in
+`.claude/rules/workflow/` (claude-md, instruction-patterns, toolkit, commits, commit-scope,
+pull-requests, tooling) and `.claude/rules/config/` (keys, layers, files, comments, validation);
+`agent-patterns/` goes, every link follows. L4.2: a root `CLAUDE.md` of at most 40 lines, one per
+tool folder taking `tech-stack.md`'s facts, and `scripts/check.sh` holding both limits.
+
+### Notes
+
+- [N:ai] The gitmoji stays an emoji character, as this repo's history has it; #97 asks for the
+  `:code:`.
+- [N:ai] `layers.md` corrected against `docs/knowledge/rex-vs-zellij.md:130`: Rex's defaults take
+  `ctrl+tab` and `ctrl+shift+tab`; the old `config.md` said it binds no `ctrl` key.
+- [N:ai] No `decision` links yet: `docs/knowledge/decisions.md` lands in L5, which adds them.
+
 ## Knowledge
 
 ## Later
 
 - `Refs: <Notion URL>` still asked by the commit and PR rules — `.claude/rules/commits.md:19`,
-  `.github/PULL_REQUEST_TEMPLATE.md:6`, `.claude/agent-patterns/commit-examples.md:21` — open,
-  for L4
+  `.github/PULL_REQUEST_TEMPLATE.md:6`, `.claude/agent-patterns/commit-examples.md:21` — done in
+  L4.1
 - `scripts/check.sh` stays green on a Lua syntax error in a plugin spec (`return {` in
   `nvim/lua/plugins/`): the Neovim load prints `✓` — `scripts/check.sh` Neovim section — open

@@ -16,8 +16,8 @@ paths:
 # Tech stack
 
 A terminal-first dev environment. Each tool owns one layer; the configs wire them into a coherent
-whole. Install via **Homebrew** (`@.claude/rules/tooling.md`). Always cite the upstream doc for a
-config key — **never invent one** (`@.claude/rules/config.md`).
+whole. Install via **Homebrew** (`@.claude/rules/workflow/tooling.md`). Always cite the upstream doc for a
+config key — **never invent one** (`@.claude/rules/config/keys.md`).
 
 | Layer | Tool | Config | Notes |
 |---|---|---|---|
@@ -43,7 +43,7 @@ themselves configured by their own files in this repo unless a feature adds one.
 ## The keyboard-layer contract
 
 Rex and Neovim own keyboard input, with macOS and Vorssaint above them; they **must not
-collide**. The contract lives in `@.claude/rules/config.md`.
+collide**. The contract lives in `@.claude/rules/config/keys.md`.
 
 ## Platform
 

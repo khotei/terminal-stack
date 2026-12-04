@@ -29,7 +29,7 @@ owner's explicit word lifts one, for one step. "The check" below is `bash script
    keypress it could not make.
 5. **Small, honest commits.** A piece is what the owner reads at one sitting, about 100 changed
    lines; a step past ~400 splits (whole-file deletions apart). Each unit commits once the check is
-   green and the owner said so (`.claude/rules/commits.md`). A commit the owner has seen is never
+   green and the owner said so (`.claude/rules/workflow/commits.md`). A commit the owner has seen is never
    amended or squashed: revert it while it is the branch's last, else fix forward. The owner's
    "don't commit" holds until their next "commit", which covers only what exists then.
 6. **Facts are yours, decisions the owner's.** Answer a question from the config, the installed

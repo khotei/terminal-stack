@@ -450,7 +450,7 @@ application*, and learning its keymap once unlocks all of it. Everything here op
 editor — the `<leader>` tree and `gd`/`K` don't apply; you're driving *that tool* now. Two reflexes
 carry across almost all of them: **`?` (or `g?`) opens the tool's own help**, and `q` / `<Esc>` closes
 it. Every key below is the tool's own **default** — cited, never invented
-([config.md](../.claude/rules/config.md)); the source is linked per tool.
+([config.md](../.claude/rules/config/keys.md)); the source is linked per tool.
 
 ### The explorer (`<leader>e`) — a file manager, not just a tree
 
@@ -757,7 +757,7 @@ lock to press, unlike the old Zellij setup ([Rex vs Zellij](../docs/knowledge/re
   editor splits — different modifiers, no collision.
 - **Add editor maps in one place.** [`lua/config/keymaps.lua`](./lua/config/keymaps.lua) is the sole home
   for your maps, so a collision with Rex's `⌘` keys or macOS stays auditable
-  ([keyboard-layer contract](../.claude/rules/config.md)). Add them with `vim.keymap.set`.
+  ([keyboard-layer contract](../.claude/rules/config/layers.md)). Add them with `vim.keymap.set`.
 
 ---
 
@@ -853,7 +853,7 @@ ln -sfn "$PWD/nvim" ~/.config/nvim && nvim   # first launch installs plugins
 ```
 
 Needs **Neovim ≥ 0.11** (dropbar) and, for the TS/test/debug flow, `node`+`lazygit` on `$PATH` — all via
-[Homebrew](../.claude/rules/tooling.md).
+[Homebrew](../.claude/rules/workflow/tooling.md).
 
 ### Go deeper (on demand — not front to back)
 

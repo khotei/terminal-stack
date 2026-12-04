@@ -798,7 +798,7 @@ mkdir -p ~/.config/zsh && ln -sf "$PWD"/zsh/*.zsh ~/.config/zsh/
 ln -sf  "$PWD/zsh/starship.toml" ~/.config/starship.toml
 ```
 
-Companion tools install via Homebrew (see [`.claude/rules/tooling.md`](../.claude/rules/tooling.md)):
+Companion tools install via Homebrew (see [`.claude/rules/workflow/tooling.md`](../.claude/rules/workflow/tooling.md)):
 
 ```sh
 brew install starship zoxide atuin fzf fd ripgrep eza bat lazygit yazi \

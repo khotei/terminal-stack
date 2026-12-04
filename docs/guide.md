@@ -65,7 +65,7 @@ input, and they never collide:
 So your fingers always know *which tool they're talking to*: a `⌘` key means Rex, a bare `<Space>` in
 the editor means "editor command". Rex binds `⌘` keys (only `⌃Tab`/`⌃⇧Tab` cycle tabs), so the `⌃`
 keys reach nvim and Claude Code with nothing to lock or unlock. (Details:
-[`.claude/rules/config.md`](../.claude/rules/config.md).)
+[`.claude/rules/config/layers.md`](../.claude/rules/config/layers.md).)
 
 **Where Claude Code lives:** in a Rex pane next to Neovim — not an IDE sidebar. You edit on the
 left, the agent works on the right, and you flick between them with `⌥⌘←`/`⌥⌘→`.
@@ -231,7 +231,7 @@ cc-worktree fix/rate-limit origin/main
   and opens a Rex session in it. Run a `claude` in each — they never step on each other's files.
 - Bounce between them with `⌘K` (change session); `⌘.` shows which agent waits for you.
 - **Merge back** by pushing each branch and opening a PR per branch — the squash-merge reunites them
-  ([`pull-requests.md`](../.claude/rules/pull-requests.md)).
+  ([`pull-requests.md`](../.claude/rules/workflow/pull-requests.md)).
 
 **Why this way:** worktrees give each agent an isolated working tree, so "two features at once" is
 real parallelism, not branch-switch thrashing. The full model — *why* a shared tree collides, when to

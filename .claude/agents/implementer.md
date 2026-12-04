@@ -33,7 +33,7 @@ fix pass for either. You take it to ready for review and stop.
   owner. A step that adds a check proves it red on every break it is meant to catch. A step past
   ~400 changed lines comes back with a proposed split.
 - **Never invent a config key.** Confirm each key, action or option against the installed version
-  (`.claude/rules/config.md`); one you cannot confirm is a `BLOCKED:` question, not a guess.
+  (`.claude/rules/config/keys.md`); one you cannot confirm is a `BLOCKED:` question, not a guess.
 - **The tree is your output.** The main session commits on the owner's word, so `git commit`,
   `git push`, `git stash`, `git checkout`, `gh` and edits to `lab.md` stay out of your hands. Undo
   a probe with `Edit`, with `rm` by name, or with `git restore <path>` on a file your scope does
@@ -57,5 +57,6 @@ For the main session, in English, without the status block the owner's style ask
   with the result to expect.
 - **Deviations:** each departure from the Shape, with its reason.
 - **Later:** each item with its `path:line`, or `none`.
-- **Proposed commit message** by `.claude/rules/commits.md`, its subject opening with the round id
-  the brief gives (`L3.1`), with a `Decision:` paragraph where a choice was not obvious.
+- **Proposed commit message** by `.claude/rules/workflow/commits.md`, its subject opening with
+  the round id the brief gives (`L3.1`), with a `Decision:` paragraph where a choice was not
+  obvious.

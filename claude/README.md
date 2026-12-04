@@ -461,7 +461,7 @@ asks once to approve it on a fresh clone.
 
 No server puts a secret in the repo (this repo is **public**). For any *future* token-based server,
 reference it as `${VAR}` in the MCP config and keep the real value in the git-ignored `~/.zshrc.local` —
-never a committed file ([`config.md`](../.claude/rules/config.md) §Secrets). Don't also enable a
+never a committed file ([`keys.md`](../.claude/rules/config/keys.md#no-secret-committed)). Don't also enable a
 `notion` *plugin* — it would double the hosted MCP's tools.
 
 ---

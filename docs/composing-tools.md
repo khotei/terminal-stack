@@ -7,7 +7,7 @@ back out. That composition, not any single tool, is what makes the terminal beat
 act" loops.
 
 Every command below is **copy-pasteable** and **cited upstream** (never invented — the repo rule,
-[`config.md`](../.claude/rules/config.md)). Version note: `fzf`'s `become` action needs **fzf ≥ 0.38**
+[`config.md`](../.claude/rules/config/keys.md)). Version note: `fzf`'s `become` action needs **fzf ≥ 0.38**
 and `fzf --zsh` needs **≥ 0.48**; the stack ships ≥ 0.48, so both are available.
 
 ### Contents
@@ -142,7 +142,7 @@ Why each flag is there:
 | `\|\| true` | keep fzf alive when `rg` finds nothing |
 
 > **Make it an alias.** Drop the block into a function `rgf() { … }` in `~/.zshrc.local` (git-ignored,
-> [`config.md`](../.claude/rules/config.md#secrets--machine-local-overrides)) and you have a one-word
+> [`keys.md`](../.claude/rules/config/keys.md#no-secret-committed)) and you have a one-word
 > project-wide search that lands your cursor on the match.
 
 ---
