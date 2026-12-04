@@ -86,6 +86,25 @@ if have git && git rev-parse --git-dir >/dev/null 2>&1; then
   if [ -z "$out" ]; then pass "no feature/AC/task ids in config or scripts"; else fault "feature/AC/task ids in config or scripts — move them to the commit's Refs:"; printf '%s\n' "$out" | sed 's/^/    /'; fi
 else skip "not a git checkout"; fi
 
+# ── Instruction sizes (the limits' one author is the claude-md rule) ──
+head "Instruction sizes"
+limits_rule=.claude/rules/workflow/claude-md.md
+limits=$(grep -E '^- \*\*Requirement:\*\* a `CLAUDE\.md` [0-9]+ lines, a rule [0-9]+,' "$limits_rule" 2>/dev/null | grep -oE '[0-9]+')
+if [ "$(printf '%s\n' "$limits" | grep -c .)" -ne 2 ]; then
+  fault "$limits_rule needs one size-limits line naming two numbers"
+elif have git && git rev-parse --git-dir >/dev/null 2>&1; then
+  md_limit=$(printf '%s\n' "$limits" | sed -n 1p)
+  rule_limit=$(printf '%s\n' "$limits" | sed -n 2p)
+  over=0
+  for f in $(git ls-files --cached --others --exclude-standard -- '*CLAUDE.md' '.claude/rules/*.md'); do
+    [ -f "$f" ] || continue
+    case "$f" in .claude/rules/*) limit=$rule_limit ;; *) limit=$md_limit ;; esac
+    n=$(wc -l <"$f" | tr -d ' ')
+    if [ "$n" -gt "$limit" ]; then fault "$f: $n lines, over $limit — cut, never append"; over=1; fi
+  done
+  [ "$over" -eq 1 ] || pass "every CLAUDE.md ≤ $md_limit lines, every rule ≤ $rule_limit"
+else skip "not a git checkout"; fi
+
 # ── Style gates (soft — warn, never fail the run) ─────────────────────
 head "Style (soft)"
 if [ -d nvim ] && [ -n "$(find nvim -name '*.lua' 2>/dev/null | head -1)" ]; then

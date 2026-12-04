@@ -16,7 +16,7 @@ one `/lab` skill, three agents. One branch, one PR.
 | L1 | The Notion-era toolkit is gone · visible: `ls .claude/commands .claude/sdd` fails; `git grep -nE 'sdd:(specify\|clarify\|plan\|tasks\|research)\|\.claude/(commands\|sdd)/' -- ':!docs/tickets'` is empty | minimal | build | done |
 | L2 | `/lab` (micro or macro, `lab.md`), `stops.md` and `/review-brief` replace the five `/ticket-*` skills and `verifier` · visible: `ls .claude/skills` lists `check lab review-brief` | minimal | build | done |
 | L3 | Three agents (`implementer`, `researcher`, `reviewer`); the implementer's gate also on `SubagentHandback` · visible: a red `scripts/check.sh` blocks a handback | minimal | build | done |
-| L4 | Rules as trait blocks in `.claude/rules/<domain>/`; a root `CLAUDE.md` of at most 40 lines and one per tool folder; `scripts/check.sh` holds both limits · visible: `bash scripts/check.sh` green, red on a 41-line `CLAUDE.md` | minimal | build | in progress |
+| L4 | Rules as trait blocks in `.claude/rules/<domain>/`; a root `CLAUDE.md` of at most 40 lines and one per tool folder; `scripts/check.sh` holds both limits · visible: `bash scripts/check.sh` green, red on a 41-line `CLAUDE.md` | minimal | build | done |
 | L5 | `docs/knowledge/`: `architecture.md`, `decisions.md`, `glossary.md` · visible: every rule's `decision` link resolves | minimal | build | todo |
 | L6 | `settings.json` permissions in allow / ask / deny; `main` only through a squash-merged PR · visible: `git push --force` asks | minimal | build | todo |
 
@@ -88,6 +88,11 @@ tool folder taking `tech-stack.md`'s facts, and `scripts/check.sh` holding both 
 - [N:ai] `layers.md` corrected against `docs/knowledge/rex-vs-zellij.md:130`: Rex's defaults take
   `ctrl+tab` and `ctrl+shift+tab`; the old `config.md` said it binds no `ctrl` key.
 - [N:ai] No `decision` links yet: `docs/knowledge/decisions.md` lands in L5, which adds them.
+- [N:ai] L4.2: the root `CLAUDE.md` is 33 lines; `rex/`, `nvim/`, `zsh/` and `claude/` each get
+  one (13–17 lines) from `tech-stack.md`, which goes. The size check reads its two numbers from
+  `claude-md.md`'s limits line, so the rule stays their one author; seen red on a 47-line
+  `rex/CLAUDE.md`, an 87-line rule and a reworded limits line.
+- [N:ai] The map points at `docs/guide.md` until L5 writes `docs/knowledge/architecture.md`.
 
 ## Knowledge
 
@@ -98,3 +103,5 @@ tool folder taking `tech-stack.md`'s facts, and `scripts/check.sh` holding both 
   L4.1
 - `scripts/check.sh` stays green on a Lua syntax error in a plugin spec (`return {` in
   `nvim/lua/plugins/`): the Neovim load prints `✓` — `scripts/check.sh` Neovim section — open
+- No check parses `claude/settings.json` or `claude/keybindings.json`, though `claude/README.md:22`
+  says `/check` and CI run `jq` on them — `scripts/check.sh` — open
