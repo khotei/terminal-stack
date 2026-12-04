@@ -45,7 +45,6 @@
       "effortLevel": "high"
     }
   },
-  "fastMode": true,
   "tui": "default",
   "voice": {
     "enabled": true,
