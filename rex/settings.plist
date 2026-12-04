@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>SUAutomaticallyUpdate</key>
+	<true/>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>Workspace.activityGrouping</key>
+	<string>priority</string>
+	<key>Workspace.cursorShadersEnabled</key>
+	<false/>
+	<key>Workspace.darkThemeID</key>
+	<string>neon-arcade</string>
+	<key>Workspace.darkUsesExtendedThemePalette</key>
+	<true/>
+	<key>Workspace.interfaceStyle</key>
+	<string>blendTheme</string>
+	<key>Workspace.lightThemeID</key>
+	<string>merino-light</string>
+	<key>Workspace.notificationPosition</key>
+	<string>bottom-right</string>
+	<key>Workspace.paneDensity</key>
+	<string>comfortable</string>
+	<key>Workspace.playsProgramActivitySounds</key>
+	<false/>
+	<key>Workspace.sidebarCollapsed</key>
+	<true/>
+	<key>Workspace.sidebarPosition</key>
+	<string>left</string>
+	<key>Workspace.sidebarShowsActivity</key>
+	<false/>
+	<key>Workspace.sidebarWidth</key>
+	<real>412.0</real>
+	<key>Workspace.tabBarEdge</key>
+	<string>bottom</string>
+	<key>Workspace.tabIconTintMode</key>
+	<string>off</string>
+	<key>Workspace.tabStyle</key>
+	<string>vertical</string>
+	<key>Workspace.terminalCopyOnSelect</key>
+	<true/>
+	<key>Workspace.terminalFontName</key>
+	<string>Maple Mono NF</string>
+	<key>Workspace.terminalFontPointSize</key>
+	<real>17.0</real>
+	<key>Workspace.terminalSmoothScrolling</key>
+	<true/>
+	<key>Workspace.terminalUseThemePalette</key>
+	<false/>
+	<key>Workspace.terminalUsesDisplayP3</key>
+	<true/>
+	<key>rex.agents.names-sessions</key>
+	<false/>
+	<key>rex.server.automatic-restart-enabled</key>
+	<true/>
+	<key>rex.server.tailnet-enabled</key>
+	<false/>
+</dict>
+</plist>

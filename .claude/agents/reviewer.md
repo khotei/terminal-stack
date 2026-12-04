@@ -21,6 +21,7 @@ judge the diff, not how it was made.
   sets a tool's default: propose deleting it (`.claude/rules/comments.md`,
   `.claude/rules/claude-md.md`).
 - **Context the diff lacks:** `.claude/rules/config.md` for invented keys and keybinding
-  collisions across Ghostty, Zellij and Neovim, `.claude/rules/naming.md` for file layout, and the
-  `README.md` of every tool folder the diff touches for a key it names but the diff changed. Read
-  them from disk, even when the brief does not list them.
+  collisions across macOS/Vorssaint global keys, Rex `cmd` keys and the nvim leader,
+  `.claude/rules/naming.md` for file layout, and the `README.md` of every tool folder the diff
+  touches for a key it names but the diff changed. Read them from disk, even when the brief does not
+  list them.

@@ -21,6 +21,7 @@ entry's status becomes a link to the ticket folder.
 |---|---|---|---|---|
 | 1 | [`sdd-in-git`](#1-sdd-in-git) | `chore` | — | in progress: [docs/tickets/2026-10-30-2031_sdd-in-git/](../tickets/2026-10-30-2031_sdd-in-git/feature.md) |
 | 2 | [`shared-toolkit`](#2-shared-toolkit) | `chore` | 1 | planned |
+| 3 | [`agent-attention`](#3-agent-attention) | `feat` | — | dropped 2026-12-04: Rex Activity covers it |
 
 ### 1. `sdd-in-git`
 
@@ -40,3 +41,9 @@ entry's status becomes a link to the ticket folder.
   its version.
 - **Facts (2026-10-30).** Both repos hold the skills at `.claude/skills/ticket-*/SKILL.md` and the
   guide and roadmap at `docs/knowledge/`, so the copies can be diffed file by file.
+
+### 3. `agent-attention`
+
+- **Goal.** You see which agent waits for you (a permission prompt, a question, a finished task).
+- **Status.** Dropped on 2026-12-04. Rex replaced Zellij, and its Activity (`cmd+.`) shows each
+  Claude Code's state through Rex's `SessionStart` hook; see [rex.md](rex.md).

@@ -72,5 +72,5 @@ esac
 step "Linking configs"
 "$REPO/install.sh" "$@"
 
-printf '\n\033[32m✓ bootstrap complete.\033[0m Open a new terminal, then:  zellij --layout dev\n'
+printf '\n\033[32m✓ bootstrap complete.\033[0m Open Rex, then:  make settings-restore\n'
 printf '  (later, to update everything:  make update)\n'

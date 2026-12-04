@@ -12,7 +12,7 @@ You are running **Phase 3 (Plan)** of the Terminal Stack SDD hub on `$ARGUMENTS`
 **Embedded — do NOT fetch from Notion:** the plan template `@.claude/sdd/plan-template.md` and the
 data-source IDs `@.claude/sdd/data-sources.md`.
 **Fetch live:** the feature spec (the page body), the upstream doc sections it cites, and the
-existing config in `ghostty/`, `zellij/`, `nvim/`, `zsh/` that grounds the plan.
+existing config in `rex/`, `nvim/`, `zsh/` that grounds the plan.
 
 > **Review moves left.** The plan is the cheapest, highest-leverage place to catch a mistake — a
 > wrong plan multiplies into N wrong tasks. If the feature's shape is unknown or it touches a large

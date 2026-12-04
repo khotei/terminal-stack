@@ -26,8 +26,8 @@ answered (spec updated) or explicitly deferred.
    unresolved decision the spec implies, including assumptions the author never flagged (which exact
    key, whether it collides with the multiplexer prefix, whether the tool hot-reloads).
 3. **Self-answer first.** Before asking anything, try to resolve each question from the upstream
-   docs (`WebFetch` ghostty.org / zellij.dev / lazyvim.org / neovim.io / starship.rs), the existing
-   config (`Read`/`Grep`/`Glob` over `ghostty/`, `zellij/`, `nvim/`, `zsh/`), and any Research page.
+   docs (`WebFetch` superlogical.com/rex/docs / lazyvim.org / neovim.io / starship.rs), the existing
+   config (`Read`/`Grep`/`Glob` over `rex/`, `nvim/`, `zsh/`), and any Research page.
    Only escalate what *genuinely* needs a human — taste/ergonomics calls, muscle-memory-changing
    keybinds.
 4. **For every remaining question, recommend an answer.** Propose 2–3 options with trade-offs (cite

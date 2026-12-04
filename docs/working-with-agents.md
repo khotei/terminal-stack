@@ -10,7 +10,7 @@
 *(Русская версия: [working-with-agents.ru.md](working-with-agents.ru.md). English is canonical; the
 translation may lag.)*
 
-Claude Code lives in a Zellij pane and writes code fast. That was always the easy half. This guide is
+Claude Code lives in a Rex pane and writes code fast. That was always the easy half. This guide is
 the **skill** that makes it pay: a repeatable loop for *shaping* work, *delegating* it, and *proving*
 it correct — so a long agent session ships code you can actually vouch for, and several agents at once
 don't outrun the one thing that doesn't scale: **your judgment**.
@@ -273,7 +273,7 @@ the same repo: its own directory and branch, sharing the one `.git`. Give each a
 and file races are *impossible* — they edit different directories. Three ways to get one:
 
 - **The stack way — `cc-worktree <branch>`** ([`cc-worktree.sh`](../claude/cc-worktree.sh)): makes the
-  worktree *and* opens a Zellij [`dev` layout](../zellij/layouts/dev.kdl) in it (editor │ agent). Reach
+  worktree *and* opens a Rex session in it, where you split editor │ agent. Reach
   for it when the parallel task wants the whole workspace. Branches from **`HEAD`** by default (your
   current local work, not a stale remote). Creates a *sibling* dir `../<repo>-<branch>/`, outside the
   repo, so it never shows as untracked in your main checkout.
@@ -303,10 +303,12 @@ Isolation makes a new problem: several trees, and you need to see what each agen
 - **diffview** — `:DiffviewOpen main...worktree-feat` shows *exactly* one agent's contribution.
   History lives on **`<leader>gV`** (repo) / **`<leader>gF`** (current file) — *not* `gh/gH`, which
   belong to gitsigns' hunk prefix.
-- **zellij** panes/tabs for the live sessions: `Alt+h`/`Alt+l` hop between them, `Alt+d` locks a pane so
-  its own `Ctrl`-keys reach the app. ⚠️ **Stack gotcha:** Claude Code's *agent-teams* split-panes require
-  **tmux or iTerm2 and do not work in Ghostty** ([agent-teams](https://code.claude.com/docs/en/agent-teams),
-  official) — so navigate zellij panes by hand, or use in-process agents.
+- **Rex** sessions/tabs for the live agents: `⌘K` switches session, `⌥⌘`+arrow hops between panes, and
+  **Activity** (`⌘.`) lists the agents that wait for you — Claude Code reports through Rex's hook and
+  [OSC 7501](https://www.superlogical.com/rex/docs/build/program-status). Every `Ctrl`-key already reaches
+  the app; there is nothing to lock. ⚠️ **Stack gotcha:** Claude Code's *agent-teams* split-panes
+  require **tmux or iTerm2, so not Rex** ([agent-teams](https://code.claude.com/docs/en/agent-teams),
+  official) — open Rex panes by hand, or use in-process agents.
 
 ### Merge back
 
@@ -379,8 +381,8 @@ peer-reviewed figure for AI-introduced security defects is roughly 40% of sample
 inflated by conflict of interest — cite the direction, not the marketing number.)*
 
 **⑤ Prove it, don't just read it.** Reading catches *some* bugs; plausible-but-wrong needs **running**.
-For this config repo the proof is [`/check`](../.claude/commands/check.md) — `ghostty +show-config`,
-`zellij setup --check`, `nvim --headless`, `zsh -n`: does the config actually **load**. A diff that
+For this config repo the proof is [`/check`](../.claude/commands/check.md) — `rex config check`,
+`nvim --headless`, `zsh -n`: does the config actually **load**. A diff that
 reads clean but fails `/check` is not reviewed — it's *unread*. Then confirm the behavior with the
 actual keypress. *"If you haven't seen it run, it's not a working system"* (Willison).
 

@@ -14,7 +14,7 @@ terminal that you couldn't before, and why it was worth a config change. -->
 <!-- Never invent a config key — every row cites where the key is documented upstream. -->
 
 ## How to use / try it
-<!-- Exact steps: where the file lives (~/.config/…), the reload step (Ghostty reload /
+<!-- Exact steps: where the file lives (~/.config/…), the reload step (`rex config reload` /
 `:Lazy sync` / `source ~/.zshrc`), and the keypress or command that demonstrates it. -->
 
 ## Keybindings / cheatsheet
@@ -25,8 +25,7 @@ terminal that you couldn't before, and why it was worth a config change. -->
 
 ## Verification
 <!-- The validators that prove the config loads (`/check`), with their output. -->
-- `ghostty +show-config` → …
-- `zellij setup --check` → …
+- `rex config check rex/init.lua` → …
 - `nvim --headless "+checkhealth" +qa` → …
 
 ## References
@@ -37,7 +36,7 @@ terminal that you couldn't before, and why it was worth a config change. -->
 Author self-check (left out at merge — see .claude/rules/pull-requests.md):
 - [ ] Every new config key cited upstream — none invented
 - [ ] `/check` green for every touched tool
-- [ ] No keybinding collision with a Zellij mode key / the editor leader
+- [ ] No keybinding collision across macOS/Vorssaint global keys, Rex `cmd` keys and the editor leader
 - [ ] Cheatsheet / README updated
 - [ ] Feature `PR` field set to this URL
 Screenshots / asciinema (optional):

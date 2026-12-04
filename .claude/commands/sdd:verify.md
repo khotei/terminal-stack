@@ -16,8 +16,8 @@ config: on a failure you reopen the task and report, you do not fix it.
 ## Steps
 
 1. **Read the feature's ACs verbatim** (`$ARGUMENTS`) from Notion.
-2. **Check each AC** by running the relevant validator (`/check` — `ghostty +show-config`,
-   `zellij setup --check`, `nvim --headless …`, `zsh -n`) and inspecting the produced config, or —
+2. **Check each AC** by running the relevant validator (`/check` — `rex config check rex/init.lua`,
+   `nvim --headless …`, `zsh -n`) and inspecting the produced config, or —
    for a behavior only a keypress can show — by reproducing it and observing the result. Record
    **pass/fail + how verified** (exact command + output, or the observed behavior).
 3. **Run the Definition of Done** checklist below, applying each item relevant to the feature.
@@ -31,7 +31,7 @@ config: on a failure you reopen the task and report, you do not fix it.
 
 - [ ] **Spec updated** — feature change-log has a new row; ACs reflect *shipped* behavior.
 - [ ] **All ACs verified** — re-checked against the actual config / a live keypress (this report).
-- [ ] **Config validates** — `/check` is green for every touched tool (Ghostty/Zellij/nvim/zsh);
+- [ ] **Config validates** — `/check` is green for every touched tool (Rex/nvim/zsh);
       new keys cite an upstream doc, none invented.
 - [ ] **No keybinding collisions** — new binds don't clash with the multiplexer prefix or the editor
       leader. *(Features that add binds only.)*

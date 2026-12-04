@@ -42,7 +42,7 @@ setopt INC_APPEND_HISTORY SHARE_HISTORY HIST_IGNORE_DUPS HIST_IGNORE_SPACE
 # Navigation + completion (compdump → cache, not $HOME).
 setopt AUTO_CD              # `foo/` ≡ `cd foo/`
 # Two completion dirs must reach fpath BEFORE compinit, else Tab falls back to
-# filename completion. (1) Homebrew ships tool completions (_zellij, _rg, _gh, …)
+# filename completion. (1) Homebrew ships tool completions (_rg, _gh, …)
 # in share/zsh/site-functions but does NOT put that dir on fpath. (2) Some tools
 # ship no file yet can emit one (lazygit) — cache it once under XDG_DATA; after
 # upgrading such a tool, `rm` its cached file to refresh. docs.brew.sh/Shell-Completion

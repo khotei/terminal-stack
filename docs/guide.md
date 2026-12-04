@@ -1,6 +1,6 @@
 # 📖 The developer's guide to terminal-stack
 
-How the five layers combine into **one** workflow — the mental model, how the tools are wired to each
+How the four layers combine into **one** workflow — the mental model, how the tools are wired to each
 other, and the moves a developer makes to get real work done. Read it top-to-bottom once to get
 oriented; come back to the [scenarios](#user-flows) and the
 [essential-moves table](#the-essential-moves--and-where-the-full-keys-live) to remember a combo. The
@@ -36,55 +36,50 @@ that ties them together, not a key dump.
 
 ## The mental model
 
-Five layers, each owning one job, nested inside each other:
+Four layers, each owning one job, nested inside each other:
 
 ```
-┌─ Ghostty ──────────────────────────────────────────────┐   the window (GPU, font, copy/paste)
-│ ┌─ Zellij ───────────────────────────────────────────┐ │   sessions · tabs · panes  (modal · ⌃p ⌃t …)
-│ │ ┌─ pane: Neovim ─────────┐ ┌─ pane: Claude Code ──┐ │ │   edit  ││  the agent
-│ │ │  <Space> leader        │ │  statusline, /cmds   │ │ │
-│ │ │  LSP · snacks · git    │ │  cc-worktree         │ │ │
-│ │ └────────────────────────┘ └──────────────────────┘ │ │
-│ │  zsh + Starship + vi-mode  (the shell every pane runs)│ │
-│ └──────────────────────────────────────────────────────┘ │
+┌─ Rex (app + server) ─────────────────────────────────────┐   window, font · sessions · tabs · panes (⌘ keys)
+│ ┌─ pane: Neovim ─────────┐ ┌─ pane: Claude Code ──┐      │   edit  ││  the agent
+│ │  <Space> leader        │ │  statusline, /cmds   │      │
+│ │  LSP · snacks · git    │ │  cc-worktree         │      │
+│ └────────────────────────┘ └──────────────────────┘      │
+│                                                          │
+│ zsh + Starship + vi-mode  (the shell every pane runs)    │
 └──────────────────────────────────────────────────────────┘
 ```
 
-**The one rule that makes it all fit — the keyboard-layer contract.** Three tools own keyboard input,
-and they never collide:
+Rex is the terminal and the multiplexer in one: a native Mac app drawn with libghostty, with a server
+that keeps the sessions alive when the app quits. It replaced Ghostty + Zellij; what moved where is in
+[Rex vs Zellij](knowledge/rex-vs-zellij.md).
+
+**The one rule that makes it all fit — the keyboard-layer contract.** Three layers own keyboard
+input, and they never collide:
 
 | Layer | Owns | Entry key |
 |---|---|---|
-| **Ghostty** | terminal-level keys (font, copy/paste, quick-terminal) | `⌘ …` |
-| **Zellij** | sessions, tabs, panes | **`⌃p`/`⌃t`/…** mode key, then a key (or `⌥`-direct) |
+| **Rex** | window, sessions, tabs, panes, copy mode | **`⌘ …`** |
 | **Neovim** | editor motions, LSP, plugins | **`<Space>`** leader, then a key |
+| **macOS + Vorssaint** | input source, system and global shortcuts | their own keys (`⌃Space` switches the input source) — keep off them |
 
-So your fingers always know *which tool they're talking to*: a `⌃`-mode key means "multiplexer", a bare
-`<Space>` in the editor means "editor command". Ghostty deliberately leaves the `⌃` keys free; Neovim's
-leader never shadows the multiplexer. When a full-screen app (nvim/claude) needs *every* key, press
-[`⌃q`](../zellij/README.md#8-living-with-claude-code--neovim--manual-lock) to **lock** Zellij and hand it
-over — `⌃q` again to reach the multiplexer. (Details:
+So your fingers always know *which tool they're talking to*: a `⌘` key means Rex, a bare `<Space>` in
+the editor means "editor command". Rex binds `⌘` keys (only `⌃Tab`/`⌃⇧Tab` cycle tabs), so the `⌃`
+keys reach nvim and Claude Code with nothing to lock or unlock. (Details:
 [`.claude/rules/config.md`](../.claude/rules/config.md).)
 
-**Where Claude Code lives:** in a Zellij pane next to Neovim — not an IDE sidebar. You edit on the
-left, the agent works on the right, and you flick between them with `⌥h`/`⌥l`.
+**Where Claude Code lives:** in a Rex pane next to Neovim — not an IDE sidebar. You edit on the
+left, the agent works on the right, and you flick between them with `⌥⌘←`/`⌥⌘→`.
 
 ---
 
 ## First five minutes
 
-```sh
-cd ~/my-project
-zellij --layout dev        # opens the editor │ agent split (40% agent on the right) — alias: zjd
-```
-
-- Both panes **start as shells** (the layout doesn't auto-launch the apps — so a fresh prompt is
-  expected, not a failure). Left pane — type `nvim` to edit. Right pane — type `claude` to start the
-  agent.
-- **Switch panes:** `⌥h`/`⌥l` (Alt, left/right). **New tab:** `⌃t` then `n`. **Detach (leave it
-  running):** `⌃o` then `d` — reattach later with `zellij attach` (alias `zja`).
-- In Neovim, press **`<Space>`** and *wait* — a menu (which-key) shows every command. That's your
-  discovery tool; you never need to memorize up front.
+- Open Rex. **New session:** `⌘N`. `cd ~/my-project`, then **split:** `⌘D` (right) or `⇧⌘D` (down).
+  Left pane — type `nvim` to edit. Right pane — type `claude` to start the agent.
+- **Switch panes:** `⌥⌘←`/`⌥⌘→`. **New tab:** `⌘T`, jump with `⌘1`…`⌘9`. **Switch session:** `⌘K`.
+  Quit the app any time — the server keeps everything running, and it is all there when you reopen.
+- In Neovim, press **`<Space>`** and *wait* — a menu (which-key) shows every command. In Rex, `⇧⌘P`
+  opens the command palette. That's your discovery tool; you never need to memorize up front.
 
 That's enough to be productive. The rest is muscle memory you'll build through the [flows](#user-flows).
 
@@ -96,42 +91,41 @@ That's enough to be productive. The rest is muscle memory you'll build through t
 
 ## How the tools work together
 
-The five layers aren't just stacked — they're *wired*, so one mental model carries across all of them.
+The four layers aren't just stacked — they're *wired*, so one mental model carries across all of them.
 This is the synthesis; the exhaustive, upstream-cited keys for any layer live in **its own README**
 (linked in the table below — that is now the single source per tool).
 
-**1. One keyboard contract, no collisions.** `⌘` talks to Ghostty, a `⌃`-mode key to Zellij, `<Space>`
-to Neovim — the contract from [the mental model](#the-mental-model). Nothing overlaps, so your fingers
-always know who's listening.
+**1. One keyboard contract, no collisions.** `⌘` talks to Rex, `<Space>` to Neovim, and macOS and Vorssaint
+keep their own keys — the contract from [the mental model](#the-mental-model). Nothing overlaps, so your
+fingers always know who's listening.
 
-**2. Keys flow OS → terminal → multiplexer → app.** Ghostty's `macos-option-as-alt` turns the Mac's
-Option into a real Alt, so Zellij's `⌥h`/`⌥l` and Claude's `⌥P`/`⌥T` actually arrive. When a pane needs
-*every* key for a full-screen app (nvim/claude/fzf/atuin), press
-[`⌃q`](../zellij/README.md#8-living-with-claude-code--neovim--manual-lock) to **lock** Zellij and hand that
-app the keyboard — `⌃q` again to return. There's no autolock: you lock by hand, so until you do, the
-app's own Ctrl-keys can be caught by Zellij. `⌃g` stays free so Claude Code's "edit prompt in
-`$EDITOR`" reaches Claude even while locked.
+**2. Keys flow OS → Rex → app.** Rex takes only its `⌘` keys; every `⌃` key goes straight to the app
+in the pane — nvim, Claude Code, fzf, atuin — with no lock to press. Set Rex's **Option key** to send
+Alt (Settings › Terminal › Keyboard) so Claude's `⌥P`/`⌥T` arrive.
 
 **3. One editing model everywhere.** Vim motions in Neovim, the *same* motions on the zsh prompt
 (vi-mode), and again inside Claude Code (`editorMode: vim`, plus `⌃G` to edit a prompt in nvim itself).
 Learn `ciw`/`ci"`/`b`/`w`/`cs"'` once; use them in the editor, the shell, and the agent's prompt box.
 
-**4. A session is a project, and it outlives the window.** `cd ~/proj && zjd` opens the editor │ agent
-split; `⌃o` `d` detaches with builds and agents still running; `zja` drops you back exactly where you
-were — even after a reboot, via [resurrection](../zellij/README.md#5-sessions-are-workspaces). For two
-features at once, a **worktree per agent** ([flow 5](#5-run-agents-in-parallel-worktrees)).
+**4. A session is a project, and it outlives the window.** A Rex session holds the editor │ agent
+split; quit the app and Rex's server keeps builds and agents running; `⌘K` drops you back exactly
+where you were. After a reboot Rex restores the sessions, tabs and panes, and Claude Code resumes its
+conversation through Rex's hook ([session restore](https://www.superlogical.com/rex/docs/features/session-restore)).
+For two features at once, a **worktree per agent** ([flow 5](#5-run-agents-in-parallel-worktrees)).
+When an agent waits for you, its tab shows up in Rex's **Activity** (`⌘.`).
 
 **5. The editor │ agent loop.** Navigate on the left (Neovim: `<Space>/` search, `gd`/`gr` LSP),
 delegate on the right (Claude: `@file`, `!cmd`), review the diff back in the editor (`<Space>gg`
-lazygit). Switch sides with `⌥h`/`⌥l`. Peers in adjacent panes — lower RAM, tighter loop, you keep hold
+lazygit). Switch sides with `⌥⌘←`/`⌥⌘→`. Peers in adjacent panes — lower RAM, tighter loop, you keep hold
 of the diff.
 
 **6. One palette, one theme signal.** Every layer runs the *same* palette and follows the macOS
-light/dark appearance in lockstep: Ghostty repaints, and Zellij / Neovim / Starship / Claude Code track
-it — so your eye doesn't hitch jumping pane to pane. Change one appearance setting, the whole stack
-turns with it. *Which* palette isn't wired in anywhere but the config: swap the `theme` in
-[`ghostty/config`](../ghostty/config) (mirror it in Zellij + Neovim), or just ask Claude Code to
-re-theme the stack — the docs stay the same whatever palette you pick.
+light/dark appearance in lockstep: Rex repaints with its light or dark theme, and Neovim / Starship /
+Claude Code paint in its 16 ANSI slots, so they follow — your eye doesn't hitch jumping pane to pane.
+Change one appearance setting, the whole stack turns with it. *Which* palette is a Rex setting: pick
+the light and dark theme in Settings › Themes (Import Theme takes a Ghostty or iTerm palette), then
+`make settings-save` keeps it in [`rex/settings.plist`](../rex/) — the docs stay the same whatever
+palette you pick.
 
 **7. The CLI mesh.** `fd` + `ripgrep` power Neovim's file/grep pickers *and* the shell; `fzf` + `atuin`
 + `zoxide` make history, paths, and directories a fuzzy query away; `lazygit` and `yazi` are the git
@@ -145,16 +139,15 @@ reference of any layer, open its README.
 
 | Layer | The moves you'll reach for most | Full reference |
 |---|---|---|
-| **Ghostty** | `⌘⇧R` reload · <code>⌘&#96;</code> quick-terminal | [ghostty/README](../ghostty/README.md) |
-| **Zellij** | `⌥h`/`⌥l` pane+tab · `⌃t` `N` jump to tab · `⌃o` `w` sessions · `⌃q` lock/unlock | [zellij/README](../zellij/README.md) |
+| **Rex** | `⌥⌘←`/`⌥⌘→` pane · `⌘D`/`⇧⌘D` split · `⌘T` tab, `⌘1`…`⌘9` jump · `⌘K` sessions · `⌘.` Activity · `⇧⌘P` palette | [Rex actions](https://www.superlogical.com/rex/docs/reference/mac-actions) · [`rex/init.lua`](../rex/init.lua) · [Rex vs Zellij](knowledge/rex-vs-zellij.md) |
 | **Neovim** | `<Space>` which-key · `<Space>ff` / `<Space>/` find/grep · `gd`/`gr`/`K` LSP · `gpd`/`gpr` peek · `<Space>gg` lazygit | [nvim/README](../nvim/README.md) |
-| **Shell** | `z` jump · `⌃R` history · `⌃T` file · `Esc` vi-mode · `zjd` workspace | [zsh/README](../zsh/README.md) |
+| **Shell** | `z` jump · `⌃R` history · `⌃T` file · `Esc` vi-mode | [zsh/README](../zsh/README.md) |
 | **lazygit** | `Space` stage · `c` commit · `P` push · `s`/`f`/`r` squash/fixup/reword | [zsh/README §lazygit](../zsh/README.md#512-lazygit--git-as-a-tui) |
 | **yazi** | `h`/`j`/`k`/`l` nav · `y`/`x`/`p` copy/cut/paste · `z` fzf-jump | [zsh/README §yazi](../zsh/README.md#513-yazi--a-tui-file-manager) |
 | **Claude Code** | `⇧Tab` mode · `@`/`!`/`/` sigils · `⌃G` edit in nvim · `Esc` interrupt | [claude/README](../claude/README.md) |
 
 Neovim's popups — the picker behind `gr` and `<Space>ff`, the glance peek, hover docs, the which-key
-menu — each have their own keys, and some `⌃` keys inside them need a locked pane: see
+menu — each have their own keys: see
 [nvim/README §5–§6](../nvim/README.md#5-the-picker-is-the-command-palette).
 
 ---
@@ -166,14 +159,15 @@ Concrete walkthroughs. Each is "the situation → the moves".
 ### 1. Start a project session
 *You sit down to work on `~/code/api`.*
 
-```sh
-cd ~/code/api
-zellij --layout dev          # editor │ agent split, named after the dir (alias: zjd)
-```
+- `⌘N` → a new Rex session; `cd ~/code/api`; `⌘D` splits it into editor │ agent.
 - Left pane: `nvim` → you're editing. Right pane: `claude` → the agent is ready.
-- Need a third pane for tests/logs? `⌃p` then `d` splits the current pane downward; run
+- Need a third pane for tests/logs? `⇧⌘D` splits the current pane downward; run
   `npm test --watch` there.
-- Lunch? `⌃o` then `d` detaches — everything keeps running. Back later: `zellij attach` (`zja`).
+- Lunch? Quit Rex or just close the lid — the server keeps everything running. Back later: `⌘K`
+  picks the session.
+
+Rex has no layout file like Zellij's `dev.kdl`; a one-command editor │ agent workspace would be a
+[Lua script](https://www.superlogical.com/rex/docs/automate/lua-scripts) or `rex run --split` — [TBD].
 
 **Why this way:** one session = one project. Tabs are sub-tasks; panes are editor/agent/runner. You
 never lose context, and a reboot-free week of work lives in detached sessions.
@@ -199,20 +193,18 @@ stay on the home row.
 ### 3. Pair with Claude Code
 *You want the agent to implement a function while you keep reading code.*
 
-1. `⌥l` → focus the Claude pane. Describe the task (`@` to attach a file path, `!` to run a quick
+1. `⌥⌘→` → focus the Claude pane. Describe the task (`@` to attach a file path, `!` to run a quick
    bash check inline).
-2. `⌥h` → back to Neovim; keep navigating while it works. The status line shows context % so you
+2. `⌥⌘←` → back to Neovim; keep navigating while it works. The status line shows context % so you
    know when to `/compact`.
 3. When it edits files, Neovim shows the changes (`:e` to reload, or it auto-reloads); review with
    `gd`/`<Space>gg`.
 4. Big task with many parallel pieces? Hand it off to a worktree → [flow 5](#5-run-agents-in-parallel-worktrees).
 
 **Why this way:** the agent and the editor are *peers in adjacent panes* — lower RAM and a tighter
-loop than an embedded IDE agent, and you stay in control of the diff. When you want the pane to swallow
-*every* key — Claude's own `Ctrl`-shortcuts, or nvim's — press
-[`⌃q`](../zellij/README.md#8-living-with-claude-code--neovim--manual-lock) to **lock** Zellij, and `⌃q`
-again to hand the multiplexer back. It's a manual toggle (no autolock), so until you press it Zellij
-may catch the app's Ctrl-keys.
+loop than an embedded IDE agent, and you stay in control of the diff. Claude's own `Ctrl`-shortcuts
+and nvim's always arrive — Rex keeps to `⌘`. When Claude stops to ask you something, its tab shows up
+in Rex's **Activity** (`⌘.`).
 
 ### 4. Git, the fast way
 *You're ready to review and commit.*
@@ -232,13 +224,12 @@ keystrokes without leaving the terminal; `<Space>gg` opens it docked to the file
 *Two independent tasks; you want an agent on each without them colliding.*
 
 ```sh
-cc-worktree feat/email-validation     # makes ../api-feat-email-validation + a Zellij session
+cc-worktree feat/email-validation     # makes ../api-feat-email-validation + a Rex session
 cc-worktree fix/rate-limit origin/main
 ```
 - Each command creates a **git worktree** (a separate checkout of the same repo on its own branch)
-  and opens a `dev`-layout Zellij session in it. Run a `claude` in each — they never step on each
-  other's files.
-- Bounce between them with `⌃t` then `h`/`l` (tabs) or `zellij attach <name>`.
+  and opens a Rex session in it. Run a `claude` in each — they never step on each other's files.
+- Bounce between them with `⌘K` (change session); `⌘.` shows which agent waits for you.
 - **Merge back** by pushing each branch and opening a PR per branch — the squash-merge reunites them
   ([`pull-requests.md`](../.claude/rules/pull-requests.md)).
 
@@ -273,9 +264,11 @@ fuzzy search away.
 keys or `⌃A`/`⌃E` emacs chords. One editing model everywhere. (See [`zsh/README.md`](../zsh/README.md).)
 
 ### 8. Tweak and reload a config
-*You want a different Ghostty opacity / a new nvim plugin / a new alias.*
+*You want a new Rex key / a new nvim plugin / a new alias.*
 
-- **Ghostty:** edit `~/.config/ghostty/config` → `⌘⇧R` to reload. Validate: `ghostty +show-config`.
+- **Rex keys and actions:** edit `rex/init.lua` → `rex config reload`. Validate:
+  `rex config check rex/init.lua`. Theme, fonts and notifications are Rex GUI settings (`⌘,`) —
+  `make settings-save` copies them into `rex/settings.plist`.
 - **Neovim:** add a spec under `nvim/lua/plugins/` → `:Lazy sync`. Validate: `nvim --headless +qa`.
 - **Shell:** edit `zsh/aliases.zsh` → `source ~/.zshrc` (or new shell). Validate: `zsh -n`.
 - **Anything:** `make check` runs every validator at once (and it's what CI runs).
@@ -287,8 +280,8 @@ pass `/check`.
 ### 9. Check the app in the browser
 *You changed the signup form and want to see it work — without leaving the keyboard.*
 
-1. Chrome on the left two thirds, Ghostty on the right third (Raycast *First Two Thirds* /
-   *Last Third*).
+1. Chrome on the left two thirds, Rex on the right third (Vorssaint Window layout
+   *Left 2/3* / *Right 1/3*).
 2. Start the agent with the browser attached: `claude --chrome`.
 3. Ask it to check, not just to open: *"Open localhost:3000/signup, submit it with an invalid email,
    and tell me which errors appear."* It works in a visible tab; a console error goes straight back
@@ -303,18 +296,18 @@ cost context in every session. Layouts, Vimium, the word-lookup ladder and the s
 
 ## A day in the life
 
-> `⌘⇧R`-fresh terminal. `z api` → `zellij --layout dev`. Left: `nvim`. Right: `claude`.
+> Open Rex: `⌘K` → the `api` session, still split as you left it. Left: `nvim`. Right: `claude`.
 >
-> `<Space>/` "parseToken" → land in the auth module, `gd` into the helper, spot the bug. `⌥l` →
-> tell Claude "write a failing test for an expired token, then fix `parseToken`". `⌥h` → back to
+> `<Space>/` "parseToken" → land in the auth module, `gd` into the helper, spot the bug. `⌥⌘→` →
+> tell Claude "write a failing test for an expired token, then fix `parseToken`". `⌥⌘←` → back to
 > nvim, keep reading while it works; the statusline ticks to *31% ctx*.
 >
 > It's done. `<Space>gg` → lazygit, stage the two files (`Space`), commit (`c`), and — because a
 > second idea struck — `cc-worktree feat/refresh-rotation` spins a parallel session to chase it
-> later. `⌃o` then `d`, close the laptop. Nothing lost.
+> later. Close the laptop. Nothing lost.
 
 That's the loop: **navigate by search, edit by motion, delegate to the pane next door, commit in
-seconds, detach without fear.**
+seconds, walk away without fear.**
 
 ---
 
@@ -322,17 +315,17 @@ seconds, detach without fear.**
 
 The *why* behind the combos — the reasons this stack is fast once it's yours:
 
-- **One entry per layer.** `⌘` = terminal, `⌃`-mode keys = multiplexer, `<Space>` = editor. Your hands
-  always know who's listening; nothing overlaps.
+- **One entry per layer.** `⌘` = Rex, `<Space>` = editor, and every `⌃` key belongs to the app in
+  the pane. Your hands always know who's listening; nothing overlaps.
 - **Search, don't browse.** `<Space>ff` / `<Space>/`, `⌃R`, `z`, lazygit — reaching a file / command / commit
   is a fuzzy query, not a click-path. Fewer keystrokes, no mouse.
 - **Stay on the home row.** Vim motions in the editor *and* the shell (vi-mode) mean you almost never
   reach for arrows or the mouse — less travel, less strain.
-- **Modal discovery beats memorization.** which-key (`<Space>`) and the Zellij status bar *show* you
-  the next key, so you learn by using, not by studying.
+- **Modal discovery beats memorization.** which-key (`<Space>`) and Rex's command palette (`⇧⌘P`)
+  *show* you the next key, so you learn by using, not by studying.
 - **Panes are peers.** Editor and agent sit side by side; switching is one chord, and the work in each
   is independent (and parallel, via worktrees).
-- **Detach, don't lose.** Sessions outlive the window. Close the lid mid-task; `zellij attach` and
+- **Quit, don't lose.** Sessions live in Rex's server, not the window. Quit mid-task; reopen Rex and
   you're exactly where you were.
 - **One palette, low friction.** One shared palette across every layer — its light variant in light,
   dark in dark, following the macOS appearance in lockstep — so there's less visual context-switching
@@ -345,19 +338,19 @@ The *why* behind the combos — the reasons this stack is fast once it's yours:
 | Symptom / want | Do this |
 |---|---|
 | "Is my setup healthy?" | `make doctor` — checks tools, symlinks, fonts, `$PATH` (read-only) |
-| Changed Ghostty config, no effect | `⌘⇧R` (reload), or restart Ghostty for font changes |
+| Changed `rex/init.lua`, no effect | `rex config reload` |
+| Changed a Rex theme or font | it applies at once; `make settings-save` keeps it in `rex/settings.plist` |
 | Changed an nvim plugin spec | `:Lazy sync` (or restart nvim) |
 | Changed a shell file | `source ~/.zshrc` or open a new shell |
 | "Does my config even load?" | `make check` (all validators) — or per-tool, see below |
-| A keybind seems dead | check the layer. A Zellij key dead? The pane may be **locked** — `⌃q` to unlock. An app's own Ctrl-key dead? The pane is **not** locked — `⌃q` to lock so the app gets it |
+| A keybind seems dead | check the layer. A Rex key: `rex keymap` lists what Rex loaded and the `init.lua` line behind each. A `⌃` key dead in nvim or Claude: macOS or Vorssaint may take it first (`⌃Space` is the input-source switch) |
 | fzf/atuin `⌃R` stopped working | vi-mode must load *before* them — it does in `zsh/.zshrc`; check your `~/.zshrc.local` overrides |
 | New machine / new files added | `git pull && ./install.sh --prune` |
 | Update all the tools | `make update` (then `:Lazy update` + commit `lazy-lock.json`) |
 
 | Validator | Proves |
 |---|---|
-| `ghostty +show-config` | Ghostty config parses |
-| `zellij --config zellij/config.kdl setup --check` | Zellij config loads |
+| `rex config check rex/init.lua` | Rex config loads |
 | `nvim --headless +qa` | Neovim + plugins load |
 | `zsh -n <file>` | a shell file is syntactically valid |
 
@@ -372,8 +365,7 @@ config key — cite these**).
 
 | Layer / tool | Docs | Reach for it when |
 |---|---|---|
-| **Ghostty** | <https://ghostty.org/docs> · [config ref](https://ghostty.org/docs/config/reference) · [keybinds](https://ghostty.org/docs/config/keybind/reference) | a new key, a theme, font/cursor options |
-| **Zellij** | <https://zellij.dev/documentation> | layouts, keybindings, plugins, options |
+| **Rex** | <https://www.superlogical.com/rex/docs> · [config](https://www.superlogical.com/rex/docs/customize/config) · [actions + default keys](https://www.superlogical.com/rex/docs/reference/mac-actions) · [settings](https://www.superlogical.com/rex/docs/reference/mac-settings) | a new key or action, sessions, a GUI setting |
 | **Neovim** | <https://neovim.io/doc/> · in-editor `:help` | core editor, Lua API, `:help lua-guide` |
 | **LazyVim** | <https://www.lazyvim.org> · [keymaps](https://www.lazyvim.org/keymaps) · [extras](https://www.lazyvim.org/extras) | enabling language/feature extras, default keys |
 | **lazy.nvim** | <https://github.com/folke/lazy.nvim> | the plugin-spec format, lazy-loading |
@@ -386,7 +378,7 @@ config key — cite these**).
 | **yazi** | <https://yazi-rs.github.io> | the file-manager keymap + plugins |
 | **Claude Code** | <https://code.claude.com/docs> · [interactive mode](https://code.claude.com/docs/en/interactive-mode) · [statusline](https://code.claude.com/docs/en/statusline) | slash commands, shortcuts, settings, hooks |
 | **Homebrew** | <https://brew.sh> · [bundle](https://github.com/Homebrew/homebrew-bundle) | the package manager + `brew bundle` |
-| **Terminal theme** | `ghostty +list-themes` · [ghostty themes](https://ghostty.org/docs/config/reference#theme) | the palette every layer follows — named in `ghostty/config`, mirrored in Zellij & Neovim |
+| **Terminal theme** | Rex Settings › Themes · [settings](https://www.superlogical.com/rex/docs/reference/mac-settings) | the palette every layer follows — a light and a dark theme, saved to `rex/settings.plist` |
 
 ### Video intros (community)
 
@@ -397,17 +389,14 @@ above stay the source of truth). Pick one that fits; skim, don't memorize.
   - [Zero to IDE with LazyVim](https://www.youtube.com/watch?v=N93cTbtLCIM) — getting started from the starter.
   - [typecraft — configure Neovim, complete tutorial](https://www.youtube.com/watch?v=J9yqSdvAKXY) — how the config fits together.
   - [How I set up Neovim to make it amazing (2024 guide)](https://www.youtube.com/watch?v=6pAG3BHurdM) — a from-scratch walkthrough.
-- **Zellij**
-  - [Master terminal multiplexing with Zellij in minutes](https://www.youtube.com/watch?v=ZndhImXIGlg) — the core model fast.
-  - [Is Zellij the perfect multiplexer? (vs tmux)](https://www.youtube.com/watch?v=BjfMWqy1hnw) — why Zellij, compared to tmux.
 
-> Searching YouTube for "**LazyVim 2026**", "**Zellij workflow**", or "**Neovim Claude Code**" surfaces
+> Searching YouTube for "**LazyVim 2026**" or "**Neovim Claude Code**" surfaces
 > fresher material than any fixed link — treat the above as a starting point.
 
 ### Going deeper in this repo
 
-- Per-layer references (the single source of keys per tool): [ghostty](../ghostty/README.md) ·
-  [zellij](../zellij/README.md) · [nvim](../nvim/README.md) · [zsh](../zsh/README.md) ·
+- Per-layer references (the single source of keys per tool): [rex](../rex/init.lua) ·
+  [Rex vs Zellij](knowledge/rex-vs-zellij.md) · [nvim](../nvim/README.md) · [zsh](../zsh/README.md) ·
   [claude](../claude/README.md) · [fonts](../fonts/README.md)
 - The browser beside the stack: [chrome](../chrome/README.md)
 - Setup + ops: [install](install.md) · [sandbox](sandbox.md)
@@ -417,6 +406,6 @@ above stay the source of truth). Pick one that fits; skim, don't memorize.
 ---
 
 <div align="center">
-<sub>Built keyboard-first. When in doubt: <code>&lt;Space&gt;</code> in the editor, look at the Zellij
-status bar in the multiplexer, and <code>make check</code> when something won't load.</sub>
+<sub>Built keyboard-first. When in doubt: <code>&lt;Space&gt;</code> in the editor, <code>⇧⌘P</code>
+in Rex, and <code>make check</code> when something won't load.</sub>
 </div>

@@ -1,7 +1,7 @@
 ---
 paths:
-  - "ghostty/**"
-  - "zellij/**"
+  - "rex/**"
+  - "vorssaint/**"
   - "nvim/**"
   - "zsh/**"
   - "git/**"
@@ -27,8 +27,8 @@ an agent acts on a stale comment with full confidence, so a bad comment is worse
 one. Comment the **WHY**; let the config state the WHAT. (Same family as
 `.claude/rules/claude-md.md`: config says *what*, prose says *why*.)
 
-Every tool in the stack has a comment syntax — `#` in Ghostty `config`, zsh, and Starship TOML;
-`//` or `/* */` in Zellij KDL; `--` in Neovim Lua. The rule is the same in all of them.
+Every tool in the stack has a comment syntax — `#` in zsh and Starship TOML; `--` in Rex and
+Neovim Lua. The rule is the same in all of them.
 
 This rule has two gates: **(A)** should this comment exist at all (be strict — most shouldn't); and
 **(B)** if it survives, write it as a real one-line note, not a scattered narration.
@@ -44,9 +44,9 @@ a comment:
 
 - **A non-obvious DECISION + the rejected alternative** — "lock on `ctrl+q`, not `ctrl+space` —
   macOS takes `ctrl+space` for the input-source switch." Stops an agent "fixing" it back.
-- **A GOTCHA or cross-tool coupling**, surprising from a distance — "leave this Ghostty key unbound:
-  Zellij enters a mode with it"; "this nvim plugin needs `:Lazy sync` after edit"; "Ghostty
-  hot-reloads but this key needs a full restart."
+- **A GOTCHA or cross-tool coupling**, surprising from a distance — "leave this Rex key unbound:
+  Vorssaint takes it"; "this nvim plugin needs `:Lazy sync` after edit"; "Rex picks this up
+  only after `rex config reload`."
 - **An INVARIANT the config can't express** — "rare modes ride behind one hub key; do not give one
   a global `ctrl` key."
 - **A usage CONSTRAINT** — "source this file *after* the env block; it reads `$EDITOR`."

@@ -28,9 +28,9 @@ Feature ID.
    `F-<AREA>-<max+1>`, the number zero-padded to three digits.
 2. **Read the sources to cite.** Search the Specs DB for any Research pages, and read the upstream
    doc sections that justify this feature's config choices. Open the relevant existing config in
-   `ghostty/`, `zellij/`, `nvim/`, `zsh/` if it grounds a claim.
+   `rex/`, `nvim/`, `zsh/` if it grounds a claim.
 3. **Fill every section** of `@.claude/sdd/feature-template.md`. Crystallise what the config must do
-   — do **not** restate the upstream doc; cite it by section/URL (`ghostty.org §keybind`).
+   — do **not** restate the upstream doc; cite it by section/URL (`superlogical.com/rex/docs §Keyboard Shortcuts`).
 4. **Write acceptance criteria in EARS** — *WHEN \<event\> THE SYSTEM SHALL \<behavior\>*. Each AC
    observable from outside the config; checkable by a fresh-context agent, a validator, or a visible
    keypress. No Gherkin.

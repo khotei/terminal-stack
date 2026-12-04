@@ -54,9 +54,9 @@ link() { # link <src> <dest>
 
 # Every fixed path the installer manages (single files + whole-dir links).
 MANAGED=(
-  "$CONFIG/ghostty/config"
-  "$CONFIG/zellij"
   "$CONFIG/nvim"
+  "$CONFIG/rex"
+  "$CONFIG/vorssaint/settings.plist"
   "$HOME/.zshrc"
   "$CONFIG/starship.toml"
   "$CONFIG/git/config"
@@ -64,6 +64,10 @@ MANAGED=(
   "$HOME/.claude/statusline.sh"
   "$HOME/.claude/settings.json"
   "$HOME/.local/bin/cc-worktree"
+  # retired 2026-12-04 (Rex replaced both); listed so --prune clears their links
+  "$CONFIG/ghostty/config"
+  "$CONFIG/ghostty/themes"
+  "$CONFIG/zellij"
 )
 
 prune_one() { # remove $1 iff it's OUR symlink (into $REPO) whose target is gone
@@ -107,24 +111,6 @@ install_fonts() {
   return 0
 }
 
-# Fetch the zellij-choose-tree plugin wasm (best-effort) — it backs Ctrl+t o f
-# (fuzzy-jump to any tab/pane). ~/.config/zellij is a symlink to the repo's
-# zellij/, so this lands in zellij/plugins/ (git-ignored, like every plugin wasm).
-# If it fails (offline), Ctrl+t o f is a no-op until you re-run install; every other
-# key is unaffected. Skipped on --dry-run.
-install_zellij_plugins() {
-  local dir="$CONFIG/zellij/plugins" f="$CONFIG/zellij/plugins/zellij-choose-tree.wasm"
-  [ -f "$f" ] && { note "ok: zellij-choose-tree.wasm already present"; return 0; }
-  if $DRY_RUN; then note "would fetch: zellij-choose-tree.wasm → ~/.config/zellij/plugins/"; return 0; fi
-  mkdir -p "$dir"
-  if command -v curl >/dev/null 2>&1 && curl -fsSL -o "$f" \
-      https://github.com/laperlej/zellij-choose-tree/releases/latest/download/zellij-choose-tree.wasm; then
-    note "fetched: zellij-choose-tree.wasm (Ctrl+t o f enabled)"
-  else
-    note "skipped: zellij-choose-tree.wasm fetch failed (Ctrl+t o f is a no-op until re-run; harmless)"
-  fi
-}
-
 # Register the user-scope MCP server (Notion) via claude/mcp-setup.sh.
 # Best-effort: needs the claude CLI + network, so a missing CLI or an offline
 # machine just skips — the install never fails on it. Skipped on --dry-run. The
@@ -149,10 +135,9 @@ install_claude_plugins() {
 echo "terminal-stack → installing from $REPO"
 $DRY_RUN && echo "(dry run — no changes)"
 
-echo "• Ghostty";    link "$REPO/ghostty/config"     "$CONFIG/ghostty/config"
-                     link "$REPO/ghostty/themes"     "$CONFIG/ghostty/themes"
-echo "• Zellij";     link "$REPO/zellij"             "$CONFIG/zellij"; install_zellij_plugins
+echo "• Rex";        link "$REPO/rex"                "$CONFIG/rex"
 echo "• Neovim";     link "$REPO/nvim"               "$CONFIG/nvim"
+echo "• Vorssaint";  link "$REPO/vorssaint/settings.plist" "$CONFIG/vorssaint/settings.plist"
 echo "• Shell";      link "$REPO/zsh/.zshrc"         "$HOME/.zshrc"
                      link "$REPO/zsh/starship.toml"  "$CONFIG/starship.toml"
                      for f in "$REPO"/zsh/*.zsh; do link "$f" "$CONFIG/zsh/$(basename "$f")"; done
@@ -174,6 +159,6 @@ cat <<'DONE'
 Done. Next:
   • brew bundle                      # install the toolchain (if not yet)
   • sign in to Notion's MCP once:  open `claude`, then  /mcp → notion → Authenticate
-  • open a new terminal, then:  zellij --layout dev
+  • open Rex; its theme, font and notifications come from:  make settings-restore
   • to update later:  make update    (pull + upgrade tools + prune)
 DONE

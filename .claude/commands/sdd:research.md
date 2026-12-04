@@ -13,8 +13,8 @@ the repo's `.claude/CLAUDE.md`, so the optional pre-Specify step here is evidenc
 
 **Embedded — do NOT fetch from Notion:** the data-source IDs `@.claude/sdd/data-sources.md` (the
 Specs collection id lives there); the target is `Doc type = Research`.
-**Fetch live:** the web sources (Ghostty, Zellij, LazyVim/Neovim, Starship, Claude Code docs), plus
-any existing config in `ghostty/`, `zellij/`, `nvim/`, `zsh/` that bears on the topic.
+**Fetch live:** the web sources (Rex, LazyVim/Neovim, Starship, Claude Code docs), plus
+any existing config in `rex/`, `nvim/`, `zsh/` that bears on the topic.
 
 ## Steps
 

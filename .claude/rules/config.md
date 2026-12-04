@@ -1,7 +1,6 @@
 ---
 paths:
-  - "ghostty/**"
-  - "zellij/**"
+  - "rex/**"
   - "nvim/**"
   - "zsh/**"
   - "git/**"
@@ -22,52 +21,50 @@ file follows so the stack stays coherent and validatable.
 ## Never invent a config key
 
 Every key, keybind, KDL node, Lua option, or shell setting must be **citable in the tool's upstream
-docs** (ghostty.org / zellij.dev / lazyvim.org / neovim.io / starship.rs). A guessed key is the
-single most likely way to break a config silently — Ghostty rejects unknown keys, but a typo'd Lua
-option or KDL node can fail quietly. If you can't cite it, don't write it: mark it `[TBD]` in the
-spec and confirm it first. This is the discipline the whole SDD loop enforces (`@.claude/rules/sdd.md`).
+docs** (superlogical.com/rex/docs / lazyvim.org / neovim.io / starship.rs). A guessed key is the
+single most likely way to break a config silently — `rex config check` rejects a broken
+`init.lua`, but a typo'd Lua option can fail quietly. If you can't cite it, don't write it: mark
+it `[TBD]` in the spec and confirm it first. This is the discipline the whole SDD loop enforces (`@.claude/rules/sdd.md`).
 
 The website documents the latest release, which may be ahead of (or behind) what Homebrew
 installed, so confirm a key against the **installed** version before writing it:
-`ghostty +show-config --default --docs`, `zellij setup --dump-config`,
-`starship print-config --default`, `:h <option>` in nvim, and a plugin's source under
+`rex config check`, `rex keymap`, `starship print-config --default`, `:h <option>` in nvim, and a plugin's source under
 `~/.local/share/nvim/lazy/<plugin>/` for its options and defaults.
 
 ## One file owns one concern
 
-- The **keymap for a tool lives in one place** — all Ghostty keybinds in `ghostty/config`, all
-  Zellij binds in its keybind block, all nvim mappings in one keymap module. Don't scatter them;
-  a single owning file is the source of truth and the only place to check for collisions.
+- The **keymap for a tool lives in one place** — all Rex binds in `rex/init.lua`, all nvim
+  mappings in one keymap module. Don't scatter them; a single owning file is the source of truth and the only place to check for collisions.
 - Shell config splits by concern (`env.zsh`, `aliases.zsh`, `prompt.zsh`) sourced from a thin
   `.zshrc` — see `@.claude/rules/naming.md`.
 
 ## No keybinding collisions across layers
 
-The three keyboard layers must not fight:
+The keyboard layers must not fight:
 
-- **Ghostty** owns the terminal-level keys (splits/tabs *of the terminal*, font, copy/paste).
-- **Zellij** owns the keys that enter its modes and every key inside a mode. There is no tmux-style
-  prefix: each mode has its own entry key.
-- **Neovim** owns its leader and editor maps.
+- **macOS and Vorssaint** take global keys first (`ctrl+space` switches input source; Vorssaint's
+  shortcuts are in `vorssaint/settings.plist`).
+- **Rex** owns `cmd` keys: panes, tabs, sessions, copy/paste. It binds no `ctrl` key by default, so
+  every `ctrl` key reaches the program.
+- **Neovim** owns its leader and editor maps; Claude Code owns its own `ctrl` keys.
 
-A key reaches the layer below only if every layer above leaves it free. So a Ghostty bind must not
-take a Zellij mode key, and a Zellij mode key must not take a key that nvim or Claude Code uses
-daily (free it, as `zellij/config.kdl` does). Each tool's keymap file is the record of which keys
-are taken; never copy them into a rule.
+A key reaches the layer below only if every layer above leaves it free. So a Rex bind stays on
+`cmd`, and never takes a `ctrl` key nvim or Claude Code uses daily. Each tool's keymap file is the
+record of which keys are taken; never copy them into a rule.
 
 ## Validate every change
 
 A config edit is not done until it **loads**. Run `/check` (`@.claude/commands/check.md`) for every
-tool you touched — `ghostty +show-config`, `zellij setup --check`,
-`nvim --headless "+checkhealth"/luafile`, `zsh -n`. See `@.claude/rules/testing.md`.
+tool you touched — `rex config check`, `nvim --headless "+checkhealth"/luafile`, `zsh -n`. See `@.claude/rules/testing.md`.
 
 ## Reloading
 
 Tools differ — note the reload step in the cheatsheet / PR so a user isn't confused when a change
 "doesn't take":
 
-- **Ghostty** hot-reloads config on `reload_config` (or restart); some keys need a full restart.
-- **Zellij** reloads on session restart; layouts apply to new sessions.
+- **Rex** reloads `init.lua` on `rex config reload`; GUI settings load from `rex/settings.plist`
+  only by `make settings-restore`, with Rex quit.
+- **Vorssaint** reads its `settings.plist` at launch; save after changing a setting in the app.
 - **Neovim** picks up Lua on restart; plugin changes need `:Lazy sync`.
 - **zsh / Starship** apply on a new shell or `source ~/.zshrc`.
 

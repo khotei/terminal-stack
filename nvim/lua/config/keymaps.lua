@@ -5,8 +5,8 @@
 --
 -- The leader is <Space> (LazyVim default). Discover everything with which-key:
 -- press <Space> and wait. This file is the ONE place to port IdeaVim habits to
--- — keep editor maps here so collisions with the Zellij prefix (ctrl+a) and
--- Ghostty stay easy to audit (see ../../.claude/rules/config.md).
+-- — keep editor maps here so collisions with Rex's cmd keys and
+-- macOS stay easy to audit (see ../../.claude/rules/config.md).
 
 local map = vim.keymap.set
 

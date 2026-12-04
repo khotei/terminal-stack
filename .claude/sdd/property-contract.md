@@ -11,7 +11,7 @@ Data-source IDs to create against live in `@.claude/sdd/data-sources.md`.
 - **`Feature ID`** — `F-AREA-NNN` (sequential, no gaps; check the current max in the DB first).
 - **`Title`** — short imperative form ("Autolock on focus loss", "Starship git prompt").
 - **`Area`** — exactly one of: **Terminal · Multiplexer · Editor · Shell · Agent · Meta**.
-  - **Terminal** = Ghostty · **Multiplexer** = Zellij · **Editor** = Neovim/LazyVim ·
+  - **Terminal** and **Multiplexer** = Rex · **Editor** = Neovim/LazyVim ·
     **Shell** = zsh/Starship · **Agent** = Claude Code integration ·
     **Meta** = repo/README/`.claude/`/CI.
 - **`Priority`** — `P0` · `P1` · `P2` · `P3`.
@@ -26,7 +26,7 @@ Data-source IDs to create against live in `@.claude/sdd/data-sources.md`.
 ## Task row (Tasks DB)
 
 - **`Title`** — imperative, single outcome, prefixed with the task number ("T03 — Add
-  `keybind = ctrl+a>n` for new tab in `ghostty/config`").
+  `rex.bind` for a new tab in `rex/init.lua`").
 - **`Type`** — `Feature work` · `Bug` · `Chore` · `Spike` · `Refactor`.
 - **`Priority`** — `P0` · `P1` · `P2`.
 - **`Status`** — starts `Not started`; → `In progress` when an agent picks it up; back to

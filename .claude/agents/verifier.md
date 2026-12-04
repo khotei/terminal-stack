@@ -19,7 +19,7 @@ point: you check **behaviour, not authorship**. Style and spec fidelity are revi
    and `plan.md`. List the branch's changes with
    `git diff --stat $(git merge-base HEAD origin/main)...HEAD`.
 2. For each `R…`, run its acceptance check: execute commands, load the config the way the tool
-   does (`ghostty +show-config`, `zellij setup --check`, a headless `nvim`, `zsh -n`), read files.
+   does (`rex config check rex/init.lua`, a headless `nvim`, `zsh -n`), read files.
    Record `pass`, `fail` or `not verifiable`.
 3. A requirement only a keypress can show: reproduce it where you can drive it (a headless `nvim`
    with `feedkeys`, a command in a fresh shell); otherwise mark it `not verifiable` and write the

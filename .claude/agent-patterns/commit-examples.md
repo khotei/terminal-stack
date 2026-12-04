@@ -7,16 +7,16 @@ source of truth is the rule**, not these examples.
 ## fix (with Decision)
 
 ```
-:bug: fix(nvim): Stop the leader clobbering the multiplexer prefix
+:bug: fix(nvim): Drop a Ctrl+Space map macOS never passes on
 
-LazyVim's default leader was rebound to <space>, but a leftover
-ctrl+a mapping in an older keymap module was swallowing the Zellij
-prefix when nvim ran inside a pane. Remove the stale mapping.
+A leftover <C-Space> mapping in an older keymap module never fired:
+macOS takes Ctrl+Space for the input-source switch before Rex or nvim
+see it. Remove the dead mapping.
 
-Decision: Kept <space> as leader rather than moving it — the Zellij
-prefix is ctrl+a and the editor must never claim it, so the fix is to
-drop the editor binding, not to relocate the multiplexer prefix that
-the whole keymap is built around.
+Decision: Dropped it rather than moving it to another Ctrl key — the
+action already has a <leader> map, and macOS is a keyboard layer of
+its own beside Rex's cmd keys and the nvim leader, so a second binding
+would only be one more key to audit for collisions.
 
 Refs: https://app.notion.com/p/<task-url>
 ```
@@ -38,12 +38,12 @@ Refs: https://app.notion.com/p/<task-url>
 ```
 :wrench: chore(F-META-001/T01): Bootstrap repo layout + minimal .claude/
 
-Add the dotfiles skeleton: ghostty/, zellij/, nvim/, zsh/ folders, a
+Add the dotfiles skeleton: rex/, nvim/, zsh/ folders, a
 .gitignore (settings.local.json + machine-local state), a README stub,
 and a minimal .claude/ (CLAUDE.md, settings.json, the SDD toolkit).
 
 Decision: settings.json pre-approves git add/commit/push + the config
-validators (ghostty +show-config, zellij setup, nvim --headless, zsh -n)
+validators (rex config check, nvim --headless, zsh -n)
 so the SDD loop runs unattended, but keeps history-rewriting git
 (rebase/reset/branch/checkout) and ad-hoc WebFetch/WebSearch on the
 `ask` list as the human-in-the-loop safety belt. Decision: no .mcp.json

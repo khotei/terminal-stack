@@ -33,7 +33,7 @@ Refs: <Notion task URL>
 ### Scope
 
 - Tracked tasks: `F-AREA-NNN/T0N` (e.g. `F-MUX-001/T01`).
-- Otherwise the tool/area name: `ghostty`, `zellij`, `nvim`, `zsh`, `starship`, `meta`, `ci`, etc.
+- Otherwise the tool/area name: `rex`, `vorssaint`, `nvim`, `zsh`, `starship`, `meta`, `ci`, etc.
 
 ### Decision paragraph
 

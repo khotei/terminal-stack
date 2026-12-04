@@ -274,9 +274,9 @@ tmp="$(mktemp)"; yazi --chooser-file="$tmp"; nvim "$(cat "$tmp")"; rm -f "$tmp"
   ([§5](#5-into-neovim-and-back-out)).
 - **`:!cmd` isn't a tty** — interactive TUIs need `:terminal`.
 - **`claude -p` is stateless per call** — add `-c` to continue; mind the per-call cost.
-- **Inside a Zellij pane, `Ctrl`-keys may be eaten** — if fzf's `Ctrl-`bindings or atuin's `Ctrl-R`
-  "do nothing", the pane is in Normal mode; press `Alt+d` to lock it to the app
-  ([`zsh/README.md §9`](../zsh/README.md#9-living-inside-a-zellij-pane)).
+- **A dead `Ctrl`-key isn't the terminal** — Rex binds `⌘` keys only (plus `Ctrl-Tab` for tabs), so
+  if fzf's `Ctrl-`bindings or atuin's `Ctrl-R` "do nothing", look at macOS or Vorssaint shortcuts
+  (`Ctrl-Space` is the input-source switch).
 
 ### Go deeper (upstream)
 

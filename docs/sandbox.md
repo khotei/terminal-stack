@@ -3,11 +3,11 @@
 A disposable **Linux container** to spin up and try the stack without touching your machine, plus the
 **shared validator** that gates every PR. Feature: `F-META-001`.
 
-> **Why not Ghostty too?** Ghostty is a host-side **GPU/GUI** terminal — it draws a window, it
-> doesn't run *inside* a shell. So it can't live in a headless container. The sandbox covers
-> everything that runs *inside* the terminal — **Zellij, Neovim, zsh, Starship** — which is the whole
-> interactive stack. Ghostty's config is validated separately by `ghostty +show-config` on a real
-> machine (the validator notes-skips it everywhere else).
+> **Why not Rex too?** Rex, the terminal and multiplexer, is a **macOS app** — it draws a window, it
+> doesn't run *inside* a shell. So it can't live in a headless Linux container. The sandbox covers
+> everything that runs *inside* the terminal — **Neovim, zsh, Starship** and the companion CLIs. Rex's
+> config is validated separately by `rex config check rex/init.lua` on a Mac with Rex installed (the
+> validator notes-skips it everywhere else).
 
 ---
 
@@ -15,7 +15,6 @@ A disposable **Linux container** to spin up and try the stack without touching y
 
 ```sh
 make try      # build + drop into an interactive zsh in the sandbox (repo mounted live)
-make zellij   # build + jump straight into Zellij
 make check    # run the validators inside the sandbox (Linux-accurate)
 make clean    # remove the image
 make help     # list targets
@@ -30,17 +29,16 @@ config, re-run, see the result. Nothing is installed on your machine.
 
 | Tool | Source | Role |
 |---|---|---|
-| **Zellij** | latest musl release | multiplexer |
 | **Neovim** | `stable` release tarball | editor |
 | **zsh** + **Starship** | apt + install script | shell + prompt |
 | ripgrep · fd · fzf · zoxide | apt | companion CLIs |
 
-The sandbox now includes **Zellij**, **Neovim**, and **zsh + Starship** (plus the companion CLIs).
-On start, [`scripts/entrypoint.sh`](../scripts/entrypoint.sh) symlinks whatever config layers the
-repo has into `~/.config`, **skipping any that are absent**. Ghostty is host-only — the terminal
-itself isn't run inside the container.
+The sandbox includes **Neovim** and **zsh + Starship** (plus the companion CLIs). On start,
+[`scripts/entrypoint.sh`](../scripts/entrypoint.sh) symlinks whatever config layers the repo has into
+`~/.config`, **skipping any that are absent**. Rex is host-only — the terminal itself isn't run
+inside the container.
 
-> **Note:** the image carries the core in-terminal layers (Zellij, Neovim, zsh, Starship,
+> **Note:** the image carries the core in-terminal layers (Neovim, zsh, Starship,
 > ripgrep/fd/fzf/zoxide/atuin). The newer power-ups — **eza**/**bat** and the zsh plugins
 > (autosuggestions, syntax-highlighting, fzf-tab) — are **not** baked into the sandbox; install them
 > via `brew bundle` on a real machine.
@@ -57,8 +55,8 @@ soft — they warn, never fail.
 
 | Layer | Validator | Gate |
 |---|---|---|
-| Ghostty | `ghostty +show-config` | hard (host-only → usually skipped) |
-| Zellij | `zellij --config zellij/config.kdl setup --check` | hard |
+| Rex | `rex config check rex/init.lua` | hard (macOS-only → skipped in the container and CI) |
+| App settings | `plutil -lint` on `rex/settings.plist`, `vorssaint/settings.plist` | hard |
 | Neovim | `nvim --headless -u nvim/init.lua +qa` (timeout-guarded) | hard |
 | Shell | `zsh -n <file>` per `zsh/*.zsh`, `zsh/.zshrc` | hard |
 | Lua style | `stylua --check nvim/` | soft |
@@ -77,5 +75,4 @@ the gate.
 ## References
 
 - Neovim releases — `stable`, `nvim-linux-<arch>.tar.gz` · <https://github.com/neovim/neovim/releases>
-- Zellij releases — `zellij-<arch>-unknown-linux-musl.tar.gz` · <https://github.com/zellij-org/zellij/releases>
 - Starship install — <https://starship.rs/install.sh>

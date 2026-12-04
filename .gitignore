@@ -12,10 +12,6 @@
 .claude/.last-cleanup
 .claude/worktrees/
 
-# ── Zellij plugin binaries (fetched by install.sh) ─────────
-zellij/plugins/*.wasm
-# Zellij's Configuration UI rewrites config.kdl as a full dump and drops a .bak — never ours
-zellij/*.bak
 
 # ── Neovim / LazyVim generated state ────────────────────────
 nvim/lazy-lock.json.bak

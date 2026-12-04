@@ -12,7 +12,7 @@ can actually live in. Five docs, by intent:
 | **[composing-tools.md](composing-tools.md)** | **Pipe the CLIs together** — how `fd`/`rg`/`fzf` compose, and how a result crosses into Neovim, Claude Code, or lazygit and back. The joins, not the per-tool cards. |
 
 **Per-layer references** (one README per tool, with the per-setting rationale):
-[ghostty](../ghostty/README.md) · [zellij](../zellij/README.md) · [nvim](../nvim/README.md) ·
+[rex](../rex/README.md) · [nvim](../nvim/README.md) ·
 [zsh](../zsh/README.md) · [git](../git/README.md) · [claude](../claude/README.md) ·
 [fonts](../fonts/README.md) · [macos](../macos/README.md).
 
@@ -20,6 +20,10 @@ can actually live in. Five docs, by intent:
 > `claude --chrome`; see [chrome](../chrome/README.md).
 
 > **System:** macOS defaults via `make macos` (opt-in — not run by bootstrap/install); see
-> [macos](../macos/README.md).
+> [macos](../macos/README.md). Launcher, window switcher and layout, screenshots: see
+> [vorssaint](../vorssaint/README.md).
+
+> **Retired 2026-12-04:** Ghostty and Zellij, replaced by Rex. Why: [knowledge/rex.md](knowledge/rex.md);
+> every Zellij key and feature beside Rex's: [knowledge/rex-vs-zellij.md](knowledge/rex-vs-zellij.md).
 
 > New here? Start with [guide.md → First five minutes](guide.md#first-five-minutes).

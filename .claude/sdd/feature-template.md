@@ -31,7 +31,7 @@ One paragraph. The ergonomic / workflow / consistency rationale. Why this config
 - ...
 
 ## 5. Stack reflection
-Which tool owns this (Ghostty / Zellij / Neovim / zsh+Starship / Claude Code) and how it interacts with the others (e.g. Zellij keybinds must not collide with Ghostty's; nvim's leader must not clash with the multiplexer prefix). Call out the single most important invariant the config must protect (no keybinding collision, config still validates, etc.).
+Which tool owns this (Rex / Neovim / zsh+Starship / Claude Code) and how it interacts with the others (e.g. a Rex `cmd` key must not take one macOS or Vorssaint uses; an nvim map must not take a Ctrl key macOS reserves). Call out the single most important invariant the config must protect (no keybinding collision, config still validates, etc.).
 
 ## 6. <Implementation surface — e.g. "Config keys (what to set)" | "Keybindings" | "Plugin spec">
 Concrete listing of what this section produces — the exact config keys / KDL nodes / Lua spec / shell lines. Be exhaustive within the section's scope. Cite the upstream doc for any non-trivial choice (never invent a config key).
@@ -70,7 +70,7 @@ Ordering: <which tasks are strictly sequential, which can fan out, which run las
 
 ## 15. References
 - **Source hub/spec:** <mention-page>, §<sections cited>.
-- **Upstream docs:** <links to ghostty.org / zellij.dev / lazyvim.org / neovim.io / starship.rs / docs.claude.com>.
+- **Upstream docs:** <links to superlogical.com/rex/docs / lazyvim.org / neovim.io / starship.rs / docs.claude.com>.
 - **Related features:** <mention-pages>.
 
 ## Change log
@@ -84,5 +84,5 @@ Ordering: <which tasks are strictly sequential, which can fan out, which run las
 Write the §12 ACs in **EARS** form — *WHEN \<event\> THE SYSTEM SHALL \<behavior\>* (also WHILE /
 WHERE / IF–THEN). EARS only — do **not** mix in Gherkin's *Given/When/Then* (a different system).
 Each AC must be observable from outside the config and checkable by a fresh-context agent or a
-single command (e.g. *WHEN `ghostty +show-config` runs THE SYSTEM SHALL report no errors and list
-`keybind=ctrl+a>n`*). See `@.claude/rules/sdd.md`.
+single command (e.g. *WHEN `rex keymap` runs THE SYSTEM SHALL list the new binding with its `init.lua` line
+as the source*). See `@.claude/rules/sdd.md`.

@@ -31,7 +31,6 @@ linkcheck() {
 printf '\033[1mterminal-stack doctor\033[0m — checking %s\n' "$(uname -s) · $(pwd)"
 
 section "Tools — core (brew bundle)"
-tool "Zellij"   zellij   "brew bundle (or brew install zellij)"
 tool "Neovim"   nvim     "brew bundle"
 tool "zsh"      zsh      "ships with macOS"
 tool "Starship" starship "brew bundle"
@@ -51,16 +50,17 @@ tool "bat"    bat    "brew bundle"
 
 section "Tools — agent & terminal (casks)"
 if command -v claude >/dev/null 2>&1; then ok "Claude Code (claude)"; else bad "Claude Code" "brew bundle (cask claude-code), then run claude to log in"; fi
-if command -v ghostty >/dev/null 2>&1 || [ -d /Applications/Ghostty.app ]; then ok "Ghostty"; else soft "Ghostty" "host GUI app — brew bundle (cask), not needed in a sandbox"; fi
+if [ -d /Applications/Rex.app ]; then ok "Rex"; else soft "Rex" "host GUI app — brew bundle (cask rex-app), not needed in a sandbox"; fi
+if [ -d /Applications/Vorssaint.app ]; then ok "Vorssaint"; else soft "Vorssaint" "host GUI app — brew bundle (cask vorssaint)"; fi
 
 section "Tools — validators (optional)"
 tool "stylua" stylua "brew bundle" soft
 tool "shfmt"  shfmt  "brew bundle" soft
 
 section "Config symlinks (install.sh)"
-linkcheck "Ghostty config" "$CONFIG/ghostty/config"
-linkcheck "Zellij"         "$CONFIG/zellij"
+linkcheck "Rex"            "$CONFIG/rex"
 linkcheck "Neovim"         "$CONFIG/nvim"
+linkcheck "Vorssaint settings" "$CONFIG/vorssaint/settings.plist"
 linkcheck ".zshrc"         "$HOME/.zshrc"
 linkcheck "zsh role files" "$CONFIG/zsh/env.zsh"
 linkcheck "Starship"       "$CONFIG/starship.toml"
@@ -71,7 +71,6 @@ linkcheck "cc-worktree"    "$HOME/.local/bin/cc-worktree"
 section "Bundled assets"
 fontdir="$HOME/Library/Fonts"; [ "$(uname -s)" = Darwin ] || fontdir="${XDG_DATA_HOME:-$HOME/.local/share}/fonts"
 if [ -e "$fontdir/DankMono-Regular.otf" ]; then ok "Dank Mono font installed"; else soft "Dank Mono font" "run ./install.sh; or use JetBrainsMono Nerd Font"; fi
-if [ -e "$CONFIG/zellij/plugins/zellij-choose-tree.wasm" ]; then ok "zellij-choose-tree plugin"; else soft "zellij-choose-tree plugin" "fetched by ./install.sh; Ctrl+o f is a no-op without it"; fi
 case ":$PATH:" in
   *":$HOME/.local/bin:"*) ok "~/.local/bin on \$PATH" ;;
   *) bad "PATH" "~/.local/bin not on \$PATH — cc-worktree won't be found; add it in zsh/env.zsh" ;;

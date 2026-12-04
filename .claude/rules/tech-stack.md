@@ -1,7 +1,6 @@
 ---
 paths:
-  - "ghostty/**"
-  - "zellij/**"
+  - "rex/**"
   - "nvim/**"
   - "zsh/**"
   - "git/**"
@@ -22,8 +21,7 @@ config key — **never invent one** (`@.claude/rules/config.md`).
 
 | Layer | Tool | Config | Notes |
 |---|---|---|---|
-| **Terminal** | **Ghostty** | `ghostty/config` → `~/.config/ghostty/config` | A single file, **no extension**, `key = value` syntax (one directive per line; repeated keys like `keybind` accumulate). GPU-accelerated; hot-reloads config. Docs: ghostty.org. |
-| **Multiplexer** | **Zellij** | `zellij/config.kdl` (+ `layouts/*.kdl`) → `~/.config/zellij/` | Config and layouts are **KDL**. Owns the modal keys and pane/tab/session management. Nested apps (nvim, Claude Code) don't auto-lock — a manual key toggles Locked mode to hand the pane every key. Docs: zellij.dev. |
+| **Terminal + multiplexer** | **Rex** | `rex/init.lua` → `~/.config/rex/` | Native Mac app drawn with libghostty; a server keeps sessions. **Lua** for keys and actions; theme, font and notifications are GUI settings saved to `rex/settings.plist`. Binds `cmd` keys only, so every `ctrl` key reaches nvim and Claude Code. Closed source. Docs: superlogical.com/rex/docs. |
 | **Editor** | **Neovim + LazyVim** | `nvim/` → `~/.config/nvim/` | **Lua** config on the **lazy.nvim** plugin manager; LazyVim is the distro/preset on top. Entry `init.lua`; plugins as lazy.nvim specs under `lua/plugins/*.lua`, settings under `lua/config/`. Docs: lazyvim.org, neovim.io. |
 | **Shell** | **zsh + Starship** | `zsh/.zshrc`, `zsh/*.zsh`, `zsh/starship.toml` | zsh as the login shell; **Starship** the cross-shell prompt (`starship.toml`). Thin `.zshrc` sourcing role files (`env.zsh`, `aliases.zsh`, `prompt.zsh`). Docs: starship.rs. |
 | **Agent** | **Claude Code** | `.claude/` | Lives in a multiplexer pane; runs the SDD loop against Notion (`@.claude/commands/README.md`). The `.claude/` toolkit + rules are themselves config in this repo. |
@@ -36,7 +34,7 @@ The shell layer wires together a set of standard CLIs (installed via Homebrew):
 - **atuin** — shell history (searchable, optionally synced).
 - **fzf** — fuzzy finder; powers history/file pickers.
 - **fd** — fast `find` replacement; **ripgrep** (`rg`) — fast `grep`.
-- **lazygit** — TUI git client (often bound in nvim and/or a Zellij pane).
+- **lazygit** — TUI git client (often bound in nvim and/or a Rex pane).
 - **yazi** — TUI file manager.
 
 These are runtime dependencies the configs reference (aliases, fzf keybinds, nvim integrations), not
@@ -44,10 +42,10 @@ themselves configured by their own files in this repo unless a feature adds one.
 
 ## The keyboard-layer contract
 
-Ghostty, Zellij and Neovim own keyboard input and **must not collide**; the contract lives in
-`@.claude/rules/config.md`.
+Rex and Neovim own keyboard input, with macOS and Vorssaint above them; they **must not
+collide**. The contract lives in `@.claude/rules/config.md`.
 
 ## Platform
 
-Primary target is **macOS** (Homebrew, Ghostty). Most of the stack is cross-platform (Linux); where
+Primary target is **macOS** (Homebrew, Rex). Most of the stack is cross-platform (Linux); where
 a key or install step is macOS-specific, note it at the site.

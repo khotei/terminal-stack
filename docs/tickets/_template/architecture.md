@@ -9,7 +9,7 @@ behaviour (terminal, multiplexer, editor, shell, agent) and how a keypress trave
 
 ```mermaid
 graph LR
-  key([keypress]) --> ghostty --> zellij --> app[nvim / shell / Claude Code]
+  key([keypress]) --> rex --> app[nvim / shell / Claude Code]
 ```
 
 ## Structure

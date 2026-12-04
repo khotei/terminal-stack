@@ -1,6 +1,6 @@
 ---
 name: check
-description: Validate the stack's config files (Ghostty, Zellij, Neovim, zsh) and report failures
+description: Validate the stack's config files (Rex, Neovim, zsh) and report failures
 ---
 
 Run `bash scripts/check.sh` from the repo root and report its result concisely. The script is the

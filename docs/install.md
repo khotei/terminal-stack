@@ -2,8 +2,8 @@
 
 | Path | What it does |
 |---|---|
-| **Try first** — `make try` | The in-terminal layers (Zellij + Neovim + Starship) in a disposable Docker container. No Ghostty, nothing touched on your machine. See [`sandbox.md`](sandbox.md). |
-| **Commit** — `./bootstrap.sh` | The full stack incl. Ghostty + fonts. Installs Homebrew + the toolchain and symlinks the configs — **modifies your machine** (safely; see below). |
+| **Try first** — `make try` | The in-terminal layers (Neovim + zsh + Starship) in a disposable Docker container. No Rex, nothing touched on your machine. See [`sandbox.md`](sandbox.md). |
+| **Commit** — `./bootstrap.sh` | The full stack incl. Rex + fonts. Installs Homebrew + the toolchain and symlinks the configs — **modifies your machine** (safely; see below). |
 
 ## Fresh Mac — one command
 
@@ -15,7 +15,7 @@ is skipped. Feature: `F-META-005`.
   ./bootstrap.sh  ──  four stages, in order
       ①  Xcode CLT     git · compiler · make             (prep · skipped if present)
       ②  Homebrew      the package manager               (prep · skipped if present)
-      ③  brew bundle   the toolchain — Ghostty · Zellij · Neovim · Starship · CLIs · fonts
+      ③  brew bundle   the toolchain — Rex · Neovim · Starship · CLIs · fonts
       ④  install.sh    symlink configs → ~/.config · copy fonts
 ```
 
@@ -41,13 +41,13 @@ brew bundle          # 1. install the toolchain (see ./Brewfile)
 
 ## 1. `brew bundle` — the toolchain
 
-[`Brewfile`](../Brewfile) is organised in three sections: **The stack** (Ghostty, Zellij, Neovim,
+[`Brewfile`](../Brewfile) is organised in three sections: **The stack** (Rex, Neovim,
 Starship, **Claude Code**, the companion CLIs, validators, `gh`, Docker, Nerd Fonts), **Personal**
-(the GUI apps that drive the machine — Arc, Notion, Raycast, …), and **Development** (bun, fnm, …).
-Tools the stack **retires** (`intellij-idea` → Neovim, `warp` → Ghostty) are kept **commented** for
-reference, not installed. All names are verified against Homebrew.
+(the GUI apps that drive the machine — Chrome, Notion, Vorssaint, …), and **Development** (bun, fnm, …).
+All names are verified against Homebrew. Rex installs as `cask "rex-app"` — `brew "rex"` is an
+unrelated tool.
 
-> **Trim the Personal section first.** `brew bundle` pulls the GUI casks (Arc, Notion, Raycast, …) —
+> **Trim the Personal section first.** `brew bundle` pulls the GUI casks (Chrome, Notion, Vorssaint, …) —
 > on a work machine or one you've already set up, comment out what you don't want **before** running
 > it. Re-run `brew bundle` any time to pick up what you later uncomment.
 
@@ -60,9 +60,10 @@ brew bundle list         # list the deps
 > **Claude Code installs here.** `brew bundle` installs it via `cask "claude-code"`. It needs an
 > Anthropic account — run `claude` once after install and log in.
 
-> **Dank Mono** (Ghostty's primary font) isn't on Homebrew — it's **bundled under `fonts/`** and
-> installed by `install.sh` (step 2). Prefer a free font? Switch `ghostty/config`'s `font-family` to
-> `JetBrainsMono Nerd Font` (installed by the Brewfile). See [`fonts/README.md`](../fonts/README.md).
+> **The terminal font** is a Rex GUI setting (Settings › Terminal › Typography), not a file in the
+> repo: the Brewfile installs **Maple Mono NF** for it, and `make settings-restore` loads the saved
+> choice from `rex/settings.plist`. **Dank Mono**, a former terminal font, isn't on Homebrew — it stays **bundled
+> under `fonts/`** and installed by `install.sh` (step 2). See [`fonts/README.md`](../fonts/README.md).
 
 > **Node for the editor's TypeScript LSP.** Neovim's TS support (vtsls, installed by mason) needs a
 > Node runtime. The Brewfile installs **fnm**, `bootstrap.sh` installs a default LTS, and
@@ -75,8 +76,7 @@ brew bundle list         # list the deps
 
 | Repo | → | Installed |
 |---|---|---|
-| `ghostty/config` | → | `~/.config/ghostty/config` |
-| `zellij/` | → | `~/.config/zellij` |
+| `rex/` | → | `~/.config/rex` (`init.lua`: keys and Lua actions) |
 | `nvim/` | → | `~/.config/nvim` |
 | `zsh/.zshrc` · `zsh/*.zsh` · `zsh/starship.toml` | → | `~/.zshrc` · `~/.config/zsh/` · `~/.config/starship.toml` |
 | `git/config` | → | `~/.config/git/config` (additive; never touches `~/.gitconfig`) |
@@ -110,7 +110,9 @@ bottom. (More detail, and the plugin/MCP set, in [`claude/README.md`](../claude/
 never in the repo — it's public). See [`claude/README.md`](../claude/README.md) for the full set and
 the `${VAR}` + `~/.zshrc.local` pattern for future token-based servers.
 
-- Open a new terminal (zsh + Starship loads), then `zellij --layout dev` for the editor │ agent split.
+- Open Rex and run `make settings-restore` once (quit Rex first) — it loads the theme, font and
+  notifications from `rex/settings.plist`. Then `⌘N` for a session and `⌘D` for the editor │ agent
+  split ([guide](guide.md#first-five-minutes)).
 - First `nvim` launch installs the LazyVim plugins.
 - The shell keeps `$HOME` tidy — tool histories/caches go under `~/.local/state` · `~/.cache` (XDG),
   not scattered dotfiles; an existing `~/.zsh_history` is moved over once. See
@@ -151,7 +153,7 @@ anything that isn't). Then, if needed:
 |---|---|
 | Install stalls early on a fresh Mac | The **Xcode Command Line Tools** dialog is waiting — accept it, then re-run. |
 | `cc-worktree: command not found` | `~/.local/bin` must be on `$PATH` — `zsh/env.zsh` adds it, so **open a new shell**. (Using a different shell? Add `~/.local/bin` to its `$PATH`.) |
-| Icons show as boxes (□) | Fonts need a **terminal restart** to be picked up after `install.sh` copies them. Restart Ghostty. |
+| Icons show as boxes (□) | Fonts need a **terminal restart** to be picked up after `install.sh` copies them. Quit and reopen Rex (the sessions survive). |
 | Status line is blank | Check `jq` is installed (Brewfile), that `~/.claude/settings.json` is **valid JSON** (a syntax error silently disables it), and that you're using a **Nerd Font**. |
 | "Did install even do anything?" | `./install.sh --dry-run` shows what it would do, changing nothing. |
 | Re-running install | It's **idempotent** — anything already correct is reported `ok` and left alone. Safe to run again any time. |
@@ -160,7 +162,7 @@ anything that isn't). Then, if needed:
 
 There's no uninstall script — the install is just symlinks plus copied fonts, so reverting is manual:
 
-- **Remove the symlinks** `install.sh` created (`~/.config/ghostty/config`, `~/.config/zellij`,
+- **Remove the symlinks** `install.sh` created (`~/.config/rex`,
   `~/.config/nvim`, `~/.zshrc`, `~/.config/zsh/`, `~/.config/starship.toml`, `~/.claude/statusline.sh`,
   `~/.claude/settings.json`, `~/.claude/rules/`, `~/.local/bin/cc-worktree`).
 - **MCP servers** registered by `claude/mcp-setup.sh` live in `~/.claude.json` (per-machine, not in the
@@ -187,7 +189,7 @@ was deleted (e.g. you removed a `zsh/*.zsh` role file). It only ever touches sym
 this repo and are broken; a valid link, or any symlink pointing elsewhere, is left alone. Preview with
 `./install.sh --dry-run --prune`.
 
-> `nvim/` and `zellij/` are whole-directory symlinks, so files added *inside* them appear
+> `nvim/` and `rex/` are whole-directory symlinks, so files added *inside* them appear
 > automatically — no re-install. The per-file `zsh/*.zsh` and `claude/rules/*.md` links are where
 > `--prune` earns its keep — add a file there and re-run `./install.sh` to link it.
 
@@ -208,7 +210,7 @@ pin the new plugin versions.
 ## Experimenting without disturbing your setup
 
 The flip side of symlinks: editing a repo file changes your **live** setup the moment the tool
-re-reads it (the next `nvim` launch / `:Lazy sync`, a new shell, a Ghostty reload). Great for daily
+re-reads it (the next `nvim` launch / `:Lazy sync`, a new shell, `rex config reload`). Great for daily
 use, awkward for tinkering. Two ways to experiment safely:
 
 - **Docker sandbox — zero risk.** `make try` runs the in-terminal layers against a throwaway profile;

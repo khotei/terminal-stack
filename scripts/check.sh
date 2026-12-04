@@ -17,23 +17,26 @@ warn()  { printf '  \033[33m!\033[0m %s\n' "$1"; }
 head()  { printf '\n\033[1m%s\033[0m\n' "$1"; }
 have()  { command -v "$1" >/dev/null 2>&1; }
 
-# ── Ghostty (host-only; usually skipped in CI/container) ──────────────
-head "Ghostty"
-if [ -f ghostty/config ]; then
-  if have ghostty; then
-    if ghostty +show-config >/dev/null 2>&1; then pass "ghostty +show-config"; else fault "ghostty +show-config rejected the config"; fi
-  else skip "ghostty not installed — host-only GUI app, validate on a real machine"; fi
-else skip "no ghostty/config"; fi
+# ── Rex (macOS app; skipped in CI/container) ──────────────────────────
+# `rex` is on PATH only inside Rex, so fall back to the binary inside the app bundle.
+head "Rex"
+rex_bin=$(command -v rex 2>/dev/null || true)
+[ -z "$rex_bin" ] && [ -x "/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex" ] &&
+  rex_bin="/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex"
+if [ -f rex/init.lua ]; then
+  if [ -n "$rex_bin" ]; then
+    if "$rex_bin" config check rex/init.lua >/dev/null 2>&1; then pass "rex config check rex/init.lua"; else fault "rex config check rejected rex/init.lua"; fi
+  else skip "rex not installed — macOS app, validate on a real machine"; fi
+else skip "no rex/init.lua"; fi
 
-# ── Zellij ────────────────────────────────────────────────────────────
-head "Zellij"
-if [ -f zellij/config.kdl ]; then
-  if have zellij; then
-    # --config-dir points the theme lookup at zellij/themes/ too, so a broken
-    # theme file fails here instead of at session start.
-    if zellij --config zellij/config.kdl --config-dir zellij setup --check >/dev/null 2>&1; then pass "zellij setup --check"; else fault "zellij setup --check failed"; fi
-  else skip "zellij not installed"; fi
-else skip "no zellij/config.kdl"; fi
+# ── App settings (plists saved by scripts/app-settings.sh) ────────────
+head "App settings (plist)"
+for f in rex/settings.plist vorssaint/settings.plist; do
+  if [ ! -f "$f" ]; then skip "no $f"
+  elif have plutil; then plutil -lint -s "$f" && pass "plutil -lint $f" || fault "plutil -lint $f"
+  elif have python3; then python3 -c 'import plistlib,sys; plistlib.load(open(sys.argv[1],"rb"))' "$f" 2>/dev/null && pass "plist parses: $f" || fault "plist does not parse: $f"
+  else skip "no plutil/python3 for $f"; fi
+done
 
 # ── Neovim (full headless load; LazyVim bootstraps plugins — see docs/sandbox.md) ──
 # nvim/ is an out-of-tree config: `require("config.lazy")` only resolves when nvim/

@@ -4,8 +4,8 @@
 
 The body `/sdd:tasks` writes into each Tasks-DB row. It is what Claude Code sees when it picks up
 the task in a fresh `/sdd:implement` session — self-contained but tight. The Notion `Title`
-property is imperative, single-outcome, prefixed with the task number (e.g. *T07 — Bind `Alt+d` to
-toggle Zellij's Locked mode in `config.kdl`*).
+property is imperative, single-outcome, prefixed with the task number (e.g. *T07 — Bind `alt+cmd+left` to
+keep the zoom on focus moves in `rex/init.lua`*).
 
 ```markdown
 > **Feature:** <mention parent Feature page>
@@ -19,7 +19,7 @@ toggle Zellij's Locked mode in `config.kdl`*).
 One paragraph. Why this task exists in the feature's task chain. What it builds on (dependencies); what depends on it. Anchors the agent before it starts editing config.
 
 ## Goal
-One sentence. The single observable outcome. *"`ghostty +show-config` lists the new keybind with no errors"*, *"`zellij setup --check` passes after adding the plugin"*, *"opening nvim shows the new statusline"*. If you need a comma, you have two goals — split the task.
+One sentence. The single observable outcome. *"`rex keymap` lists the new binding with no errors"*, *"`rex config check rex/init.lua` passes after adding the action"*, *"opening nvim shows the new statusline"*. If you need a comma, you have two goals — split the task.
 
 ## What to do
 1. <Imperative step. Name the config file or surface it touches; include the exact key/KDL/Lua/shell line inline. Never invent a config key — cite the upstream doc.>
@@ -27,7 +27,7 @@ One sentence. The single observable outcome. *"`ghostty +show-config` lists the 
 3. ...
 
 ## Files to create
-- ghostty/config (or zellij/config.kdl, nvim/lua/…, zsh/.zshrc, …)
+- rex/init.lua (or nvim/lua/…, zsh/.zshrc, …)
 - ...
 (Or **Files to touch** if the task modifies existing files. List explicit paths; do not say "see folder X".)
 
@@ -35,13 +35,13 @@ One sentence. The single observable outcome. *"`ghostty +show-config` lists the 
 This checklist is the task's **contract** — commit it first (the failing `/check`, the not-yet-working keypress), *then* fill config until it passes. Verified by **running** it, not by eyeballing.
 - [ ] <AC verifiable by running a validator (`/check`), or by observing a keypress / visible behavior.>
 - [ ] <AC...>
-- [ ] Config still validates via `/check` (Ghostty/Zellij/nvim/zsh as applicable).
+- [ ] Config still validates via `/check` (Rex/nvim/zsh as applicable).
 - [ ] Cheatsheet / README row added if the change adds a keybinding or alias a user must know.
 - [ ] Spec change-log row added if implementation revealed a behaviour change.
 
 ## Notes & gotchas
-- <Anti-pattern to avoid (e.g. "don't bind `ctrl+a` in Ghostty — it's Zellij's prefix; pick a non-colliding key").>
-- <Subtle constraint from the hub / upstream doc the agent might miss (e.g. Ghostty needs a reload; nvim plugin needs `:Lazy sync`).>
+- <Anti-pattern to avoid (e.g. "don't bind `ctrl+space` in nvim — macOS takes it for the input-source switch; pick a non-colliding key").>
+- <Subtle constraint from the hub / upstream doc the agent might miss (e.g. Rex needs `rex config reload`; nvim plugin needs `:Lazy sync`).>
 - <Decision deferred to a later task + rationale.>
 ```
 

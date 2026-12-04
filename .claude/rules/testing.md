@@ -1,7 +1,6 @@
 ---
 paths:
-  - "ghostty/**"
-  - "zellij/**"
+  - "rex/**"
   - "nvim/**"
   - "zsh/**"
 ---
@@ -15,15 +14,15 @@ the equivalent of a green test. The validators and what each proves live in one 
 
 ## What a validator can't prove
 
-1. **The keypress actually does the thing.** `ghostty +show-config` proves the bind *parses*, not
-   that pressing it spawns a tab. For a behavior only a keypress can show, the verifier reproduces it
+1. **The keypress actually does the thing.** `rex config check` proves the bind *parses*, not
+   that pressing it splits a pane. For a behavior only a keypress can show, the verifier reproduces it
    and observes the result (`@.claude/agents/verifier.md`).
-2. **No collision across layers.** A bind can be valid in isolation yet shadow a Zellij mode key
-   or the editor leader. Collisions are caught by reading the keymap, not by a validator — see the
+2. **No collision across layers.** A Rex bind can be valid in isolation yet take a `cmd` key
+   macOS or Vorssaint already uses. Collisions are caught by reading the keymap, not by a validator — see the
    invariant in `@.claude/rules/config.md`.
-3. **A misspelt option name, in some tools.** `zellij setup --check` answers *Well defined* for an
-   unknown option (`rounded_cornrs`) while it does catch a syntax error or an unknown action; a
-   typo'd field in a plugin's Lua `opts` table is usually ignored the same way. Confirm the name against the
+3. **A misspelt option name, in some tools.** A typo'd field in a plugin's Lua `opts` table is
+   usually ignored silently; `rex config check` loads `init.lua` but an action bound to a name no
+   client has shows up only in `rex keymap`. Confirm the name against the
    installed version first (`@.claude/rules/config.md`).
 
 ## When to run it

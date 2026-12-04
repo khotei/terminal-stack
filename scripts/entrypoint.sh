@@ -16,11 +16,7 @@ link() { # link <src> <dest> — only if src exists
   echo "linked: ${1#"$REPO"/} → ${2#"$HOME"/}"
 }
 
-# Ghostty: host-only GUI; link the config so `+show-config` could validate it,
-# but the binary isn't in this image (documented).
-link "$REPO/ghostty/config"     "$CFG/ghostty/config"
-# Zellij / Neovim: link the directory only when it carries a real entry file.
-[ -f "$REPO/zellij/config.kdl" ] && link "$REPO/zellij" "$CFG/zellij"
+# Neovim: link the directory only when it carries a real entry file.
 [ -f "$REPO/nvim/init.lua" ]     && link "$REPO/nvim"   "$CFG/nvim"
 # Shell: repo .zshrc + Starship config + the role files (env/aliases/tools/prompt).
 link "$REPO/zsh/.zshrc"         "$HOME/.zshrc"

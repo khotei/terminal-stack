@@ -20,10 +20,10 @@ config, stay scoped, living spec, respect the repo rules, commit per `@.claude/r
    proceed. Move the task to `Status = In progress`.
 2. **Read the context.** The parent Feature spec (linked from the task), the upstream doc sections
    it cites, and the task's `Covers ACs:` list. Resolve open questions from the upstream docs +
-   existing config (`ghostty/`, `zellij/`, `nvim/`, `zsh/`) before asking the user. **Never invent a
+   existing config (`rex/`, `nvim/`, `zsh/`) before asking the user. **Never invent a
    config key** — if you can't cite it upstream, stop and ask.
 3. **Make the scoped config change**, then **validate it loads** via `/check`
-   (`@.claude/commands/check.md`) — `ghostty +show-config`, `zellij setup --check`,
+   (`@.claude/commands/check.md`) — `rex config check rex/init.lua`,
    `nvim --headless "+checkhealth"/luafile`, `zsh -n`, `stylua`/`shfmt` as applicable. A config that
    doesn't validate is not Done.
 4. **Stay scoped.** Implement only this task. File a **new Tasks-DB row** for any unrelated tweak or

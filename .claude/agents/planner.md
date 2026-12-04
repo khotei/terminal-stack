@@ -27,7 +27,7 @@ it (see `@.claude/sdd/plan-template.md`).
   file, you've left Plan; stop. Your output is the **Plan toggle** on the Notion feature page.
 - **You do not create task rows.** That's Phase 4 (`/sdd:tasks`). Your sequencing stops at an
   ordered list of steps, each of which *will become* one task.
-- **Cite the upstream doc for every config key.** Read the real config in `ghostty/`, `zellij/`,
+- **Cite the upstream doc for every config key.** Read the real config in `rex/`,
   `nvim/`, `zsh/` (Read/Grep) to ground the plan in what exists, and `WebFetch` the upstream docs to
   confirm each key. A key **not yet** found upstream is a **`proposal:`**, not a settled decision —
   flag it so it gets confirmed before Phase 4. **Never invent a config key.**

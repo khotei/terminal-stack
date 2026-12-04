@@ -9,7 +9,7 @@ local short = {
 }
 
 -- Slot numbers, not hex: lualine passes a number through as a cterm colour, so the bar
--- follows Ghostty's palette (plugins/colorscheme.lua). `auto` would read the scheme's
+-- follows Rex's palette (plugins/colorscheme.lua). `auto` would read the scheme's
 -- 24-bit colours and round them to fixed 256-colour cells that never flip.
 -- The mode block is the slot reversed — the text takes the terminal background.
 local function mode(slot)

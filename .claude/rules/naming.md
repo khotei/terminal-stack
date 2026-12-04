@@ -1,7 +1,7 @@
 ---
 paths:
-  - "ghostty/**"
-  - "zellij/**"
+  - "rex/**"
+  - "vorssaint/**"
   - "nvim/**"
   - "zsh/**"
   - "git/**"
@@ -24,9 +24,9 @@ file configures from its path alone.
 
 | Folder | Tool | Maps to (on install) | Primary file |
 |---|---|---|---|
-| `ghostty/` | Ghostty (terminal) | `~/.config/ghostty/` | `config` (no extension — `key = value`) |
-| `zellij/` | Zellij (multiplexer) | `~/.config/zellij/` | `config.kdl` (+ `layouts/*.kdl`, `plugins/`) |
+| `rex/` | Rex (terminal + multiplexer) | `~/.config/rex/` | `init.lua` (+ `settings.plist`, saved GUI settings) |
 | `nvim/` | Neovim / LazyVim (editor) | `~/.config/nvim/` | `init.lua` + `lua/**/*.lua` |
+| `vorssaint/` | Vorssaint (Mac utilities) | `~/.config/vorssaint/settings.plist` | `settings.plist` |
 | `zsh/` | zsh + Starship (shell) | `$HOME` / `~/.config` | `.zshrc`, `*.zsh`, `starship.toml` |
 | `.claude/` | Claude Code (agent) | repo-local | the SDD toolkit + rules |
 | `docs/` | reference guides / cheatsheets | repo-local | `*.md` |
@@ -36,10 +36,9 @@ file configures from its path alone.
 
 ## File naming
 
-- **Ghostty** uses a single `config` file with **no extension** (the program's expected name). Its
-  syntax is `key = value`, one directive per line; repeated keys (e.g. `keybind`) accumulate.
-- **Zellij** files are **KDL** with a `.kdl` extension — `config.kdl` for the main config, one file
-  per layout under `layouts/`.
+- **Rex** reads one Lua file, `init.lua` (keys and actions). Its theme, font and notifications are
+  GUI settings, saved to `settings.plist` by `make settings-save` (`rex/README.md`).
+- **Vorssaint** reads `settings.plist`, an export trimmed by `make settings-save`.
 - **Neovim** files are **Lua** (`.lua`), kebab-case, under `lua/` namespaced by plugin/area
   (LazyVim convention: `lua/plugins/<name>.lua`, `lua/config/*.lua`). The entrypoint is `init.lua`.
 - **zsh** files are kebab-case `.zsh` modules (`aliases.zsh`, `env.zsh`, `prompt.zsh`) sourced from
@@ -52,9 +51,7 @@ file configures from its path alone.
 
 - **kebab-case** for every multi-word filename we author (`git-prompt.zsh`, `dev-split.kdl`,
   `which-key.lua`). Single-word files stay single-word (`env.zsh`, `config`).
-- **Match the tool's expected name where it's fixed** — Ghostty's `config`, Zellij's `config.kdl`,
-  Neovim's `init.lua`, Starship's `starship.toml` are named by the tool, not by us; don't rename
+- **Match the tool's expected name where it's fixed** — Rex's and Neovim's `init.lua`, Starship's `starship.toml` are named by the tool, not by us; don't rename
   them.
-- **Keep the keymap in one place per tool.** Don't scatter Ghostty keybinds across files or Zellij
-  binds across layouts — a single owning file is the keybinding source of truth (see
+- **Keep the keymap in one place per tool.** Don't scatter Rex binds across files — a single owning file is the keybinding source of truth (see
   `@.claude/rules/comments.md` for the collision invariants).

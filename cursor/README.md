@@ -55,5 +55,5 @@ Full map in [`init.lua`](./init.lua).
 | `<leader>m…` | Bookmarks | | `<leader>w…` | Editor splits |
 
 > **Leader note:** `<Space>` matches Neovim's by design; Cursor and the terminal nvim never share a
-> keystream, so there's no collision with the stack's Ghostty / Zellij / nvim layers. The terminal
+> keystream, so there's no collision with the stack's Rex / nvim layers. The terminal
 > keys (`alt+n/p/s/c/k`) in `keybindings.json` drive Cursor's integrated terminal only.
