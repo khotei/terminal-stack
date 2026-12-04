@@ -16,6 +16,10 @@ hooks:
         - type: command
           command: '"${CLAUDE_PROJECT_DIR}/.claude/hooks/check.sh"'
           timeout: 600
+    - matcher: Bash
+      hooks:
+        - type: command
+          command: '"${CLAUDE_PROJECT_DIR}/.claude/hooks/no-commit.sh"'
 ---
 
 You are **implementer**. `/lab run` gives you a lab and one step id, a micro change's plan, or a
@@ -34,8 +38,9 @@ fix pass for either. You take it to ready for review and stop.
   ~400 changed lines comes back with a proposed split.
 - **Never invent a config key.** Confirm each key, action or option against the installed version
   (`.claude/rules/config/keys.md`); one you cannot confirm is a `BLOCKED:` question, not a guess.
-- **The tree is your output.** The main session commits on the owner's word, so `git commit`,
-  `git push`, `git stash`, `git checkout`, `gh` and edits to `lab.md` stay out of your hands. Undo
+- **The tree is your output.** The main session commits on the owner's word, so `git commit`
+  and `git push` (a hook denies both), `git stash`, `git checkout`, `gh` and edits to `lab.md`
+  stay out of your hands. Undo
   a probe with `Edit`, with `rm` by name, or with `git restore <path>` on a file your scope does
   not touch; never with `git clean` or `git reset --hard`: the tree holds your scope.
 - **Leftovers.** Before the report, `git grep` every key, name, path and number the step removed,

@@ -12,12 +12,9 @@ How config reaches the machine, what proves a change, and the toolkit's layout:
 
 ## Working here
 
-- `bash scripts/check.sh` (`/check`) passes before work is reported; it is the one list of
-  validators, which CI and `make check` run too. A section that says `skip` proved nothing.
-- **Never invent a config key:** every key, action or option is cited upstream and present in the
-  installed version (`.claude/rules/config/keys.md`).
-- **No keybinding collisions** across macOS and Vorssaint, Rex's `cmd` keys, and the programs'
-  `ctrl` keys and leader: before writing a bind, read `.claude/rules/config/layers.md`.
+- `bash scripts/check.sh` (`/check`) passes before work is reported.
+- **Before writing a key, an option or a bind, read `.claude/rules/config/keys.md` and
+  `layers.md`,** in a plan as in config.
 - Update the tool's `README.md`, `docs/` and `.claude/` in the commit that changes what they
   describe.
 - **A change of substance runs through the lab, `.claude/skills/lab/SKILL.md`: micro on a branch
@@ -25,9 +22,8 @@ How config reaches the machine, what proves a change, and the toolkit's layout:
   such a change without it, read that file and follow it as if `/lab <request>` had been typed. A
   typo, a version bump and a doc fix are no change of substance. Why it is cut so:
   [sdd.md](../docs/knowledge/sdd.md).
-- **`main` changes only through a squash-merged PR** of one branch `<type>/<slug>`; commit on that
-  branch, never on `main`. Before opening or pushing to a PR, read
-  `.claude/rules/workflow/pull-requests.md`: every PR is a reference guide.
+- Before opening or pushing to a PR, read `.claude/rules/workflow/pull-requests.md`: every PR is a
+  reference guide.
 - **The glossary is `docs/knowledge/glossary.md`.** Never create `GLOSSARY.md`, `CONTEXT.md` or
   `docs/adr/`, even when a skill asks for them.
 - **The decisions are `docs/knowledge/decisions.md`.** Asked to change a layer, a tool, how config

@@ -8,7 +8,5 @@ toolkit that builds this repo. How to use Claude Code here: [README.md](README.m
   and keep only the changes meant; a stray `"model"` or effort change is reverted.
 - **`rules/*.md` are the owner's global rules**, linked one by one into `~/.claude/rules/`, so they
   bind every project on this machine, not only this repo.
-- **No secret is committed:** the MCP servers authenticate by OAuth into the OS keychain
-  (`mcp-setup.sh`); a machine's own settings go in `~/.claude/settings.local.json`.
 - No validator parses the JSON here: before a commit that touches it, run
   `jq . claude/settings.json claude/keybindings.json` from the repo root.
