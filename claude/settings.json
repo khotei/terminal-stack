@@ -46,7 +46,7 @@
       "effortLevel": "medium"
     }
   },
-  "tui": "default",
+  "tui": "fullscreen",
   "voice": {
     "enabled": true,
     "mode": "hold"
