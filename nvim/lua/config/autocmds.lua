@@ -8,20 +8,17 @@
 -- a file window draws CursorLine as CursorLineFile (plugins/colorscheme.lua).
 local ours = "CursorLine:CursorLineFile"
 local function file_cursorline(win)
-  if vim.api.nvim_win_get_config(win).relative ~= "" then
-    return -- floats: pickers, previews, hovers
-  end
+  local float = vim.api.nvim_win_get_config(win).relative ~= "" -- pickers, previews, hovers
   local entries = vim.split(vim.wo[win].winhighlight, ",", { trimempty = true })
   local has = vim.list_contains(entries, ours)
-  if vim.bo[vim.api.nvim_win_get_buf(win)].buftype == "" then
+  if not float and vim.bo[vim.api.nvim_win_get_buf(win)].buftype == "" then
     vim.wo[win].cursorline = true
     if not has then
       table.insert(entries, ours)
       vim.wo[win].winhighlight = table.concat(entries, ",")
     end
   elseif has then
-    -- a terminal, help or a plugin's buffer in a window that was a file's, or split from
-    -- one (a split copies its options): take back ours, keep the rest
+    -- a new window copies the options of the file window it opened from: take back ours, keep the rest
     vim.wo[win].cursorline = false
     vim.wo[win].winhighlight = table.concat(
       vim.tbl_filter(function(e)
