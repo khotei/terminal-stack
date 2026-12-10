@@ -52,9 +52,8 @@ local groups = {
   -- fills `default` paints with slot 0/15 as black/white
   Visual = fill(8),
   VisualNOS = fill(8),
-  CursorLine = fill(8), -- list selection (pickers, explorer)
-  -- file windows' cursor line (config/autocmds.lua): 16 colours have no faint fill, and a fill hides the syntax
-  CursorLineFile = { underline = true },
+  -- Rex derives slots 232-255 from the theme, background to text: 234 is a faint fill in light and dark
+  CursorLine = { ctermbg = 234 },
   SnacksPickerListCursorLine = fill(8),
   Pmenu = fill(8),
   PmenuKind = fill(8),

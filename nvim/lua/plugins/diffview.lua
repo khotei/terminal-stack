@@ -82,18 +82,6 @@ return {
       { "<leader>gV", "<cmd>DiffviewFileHistory<cr>", desc = "Diff: repo history" },
       { "<leader>gF", "<cmd>DiffviewFileHistory %<cr>", desc = "Diff: current file history" },
     },
-    opts = {
-      default_args = { DiffviewOpen = { "--imply-local" } },
-      hooks = {
-        -- diffview resets winhighlight after BufWinEnter, dropping the cursor-line underline (config/autocmds.lua)
-        diff_buf_win_enter = function(_, winid)
-          local whl = vim.wo[winid].winhighlight
-          vim.wo[winid].cursorline = true
-          if not whl:find("CursorLine:CursorLineFile", 1, true) then
-            vim.wo[winid].winhighlight = (whl == "" and "" or whl .. ",") .. "CursorLine:CursorLineFile"
-          end
-        end,
-      },
-    },
+    opts = { default_args = { DiffviewOpen = { "--imply-local" } } },
   },
 }
