@@ -3,9 +3,7 @@
 -- https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/autocmds.lua
 -- Add any additional autocmds here.
 
--- Underline the line under the cursor in file windows only. `cursorline` stays off
--- globally, so a terminal or a plugin's window never gets the lists' grey CursorLine bar;
--- a file window draws CursorLine as CursorLineFile (plugins/colorscheme.lua).
+-- cursorline per file window, not in options.lua: a terminal or plugin window must not get the lists' CursorLine bar
 local ours = "CursorLine:CursorLineFile"
 local function file_cursorline(win)
   local float = vim.api.nvim_win_get_config(win).relative ~= "" -- pickers, previews, hovers
@@ -35,7 +33,7 @@ vim.api.nvim_create_autocmd({ "BufWinEnter", "FileType", "TermOpen" }, {
     file_cursorline(vim.api.nvim_get_current_win())
   end,
 })
--- this file loads on VeryLazy, after the windows of `nvim <file>` are open
+-- with no file argument this file loads on VeryLazy, after `-c`, stdin or a session (`nvim -S`) opened windows
 for _, win in ipairs(vim.api.nvim_list_wins()) do
   file_cursorline(win)
 end
