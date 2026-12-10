@@ -52,7 +52,10 @@ local groups = {
   -- fills `default` paints with slot 0/15 as black/white
   Visual = fill(8),
   VisualNOS = fill(8),
-  CursorLine = fill(8), -- list selection (pickers, explorer); the editor runs nocursorline
+  CursorLine = fill(8), -- list selection (pickers, explorer)
+  -- the line under the cursor in a file window (config/autocmds.lua): 16 colours have no
+  -- faint fill, and a fill would hide the syntax colours, so an underline in the text colour
+  CursorLineFile = { underline = true },
   SnacksPickerListCursorLine = fill(8),
   Pmenu = fill(8),
   PmenuKind = fill(8),
