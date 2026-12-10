@@ -6,6 +6,8 @@
     ],
     "defaultMode": "auto"
   },
+  "model": "opus",
+  "ultracode": true,
   "hooks": {
     "SessionStart": [
       {
@@ -42,10 +44,10 @@
   "language": "Русский",
   "modelSettings": {
     "claude-opus-5-5": {
-      "effortLevel": "high"
+      "effortLevel": "medium"
     }
   },
-  "tui": "default",
+  "tui": "fullscreen",
   "voice": {
     "enabled": true,
     "mode": "hold"
@@ -56,6 +58,5 @@
   "editorMode": "vim",
   "vimInsertModeRemaps": {
     "jk": "<Esc>"
-  },
-  "model": "claude-fable-5-2[1m]"
+  }
 }
