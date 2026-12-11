@@ -416,6 +416,9 @@ def check_doc(b: Book, d: Doc, r: Report, fragment: bool, final: bool, files):
             if v.get("kind") not in REVIEWED_KINDS:
                 continue
             s = st.get(v["id"], {})
+            if not s.get("written"):
+                r.e("review", f"{v['id']}: no author recorded in status.json (mark.py written), so a "
+                    "review by its own author cannot be ruled out")
             if not s.get("reviewed"):
                 r.e("review", f"{v['id']}: no reviewer recorded in status.json (mark.py reviewed)")
             elif s.get("written") and s["reviewed"].get("by") == s["written"].get("by"):

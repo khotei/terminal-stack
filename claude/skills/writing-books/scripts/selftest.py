@@ -328,6 +328,8 @@ def main() -> int:
     t.expect("defect: over budget", py("validate.py", d, "--fragment", "parts/ch-02.html"), 1, "budget")
     d = F("review", "status.json", '"reviewed": {\n        "by": "r1"', '"reviewed_": {\n        "by": "r1"')
     t.expect("defect: missing reviewer marker", py("validate.py", d, "--final"), 1, "no reviewer recorded")
+    d = F("author", "status.json", '"written": {\n        "by": "w1"', '"written_": {\n        "by": "w1"')
+    t.expect("defect: missing author marker", py("validate.py", d, "--final"), 1, "no author recorded")
     d = F("heading", "parts/ch-01.html", ">Trade-off</h2>", ">Tradeoffs</h2>")
     t.expect("defect: heading off the contract", py("validate.py", d, "--fragment", "parts/ch-01.html"), 1, "entry pages")
     d = F("status-sections", "parts/ch-02.html", 'data-pp="ifwe" id="p-retry-ifwe">If we had it',
