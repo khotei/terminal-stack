@@ -134,7 +134,8 @@ for the word. A change goes into the files, then `plan_check.py` runs again.
 ### 6. Pilot chapter
 
 Run `python3 $SKILL/scripts/plan_check.py <dir> --workflow-args`, then the workflow in pilot mode
-(below) on one chapter that has entry pages. Read the result yourself against
+(below) on one fragment file: a chapter with its entry pages, run through the whole cycle with
+one cold read on its pages. Read the result yourself against
 [review-checklists.md](references/review-checklists.md), then show the owner the assembled page
 and three sentences you would still change.
 
@@ -149,7 +150,7 @@ rewrites the pilot chapter with the rest.
 ```
 Workflow({ scriptPath: "$SKILL/assets/book.workflow.template.js",
            args: <the JSON of <dir>/build/workflow-args.json> })           # full run
-           args: { …the same, mode: "pilot", pilot: ["w2"] }                 # the pilot
+           args: { …the same, mode: "pilot", pilot: "ch-03.html" }          # the pilot
 ```
 
 Pass `args` as a JSON object, not a string. The script runs: writers in parallel, each group's

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pick pages for the cold read and extract them, so the reader sees the page and nothing else.
 
-  pick_cold_read.py <dir> [--n 3] [--seed S]
+  pick_cold_read.py <dir> [--n 3] [--seed S] [--only id,id]   # --only: a pilot's views
 
 Candidates are full entry pages (tier F); a book without them uses its chapters. The picks spread
 over the parts, chosen at random here (a workflow script has no randomness of its own). Each page
@@ -25,13 +25,18 @@ def main() -> int:
     ap.add_argument("dir")
     ap.add_argument("--n", type=int, default=3)
     ap.add_argument("--seed")
+    ap.add_argument("--only", help="comma-separated view ids to pick from (a pilot)")
     a = ap.parse_args()
     b = Book(a.dir)
     if not b.book_html.is_file():
         die("missing build/book.html; assemble first")
     vm = b.view_map()
-    cands = [v for v in b.views() if v.get("kind") == "entry" and v.get("tier") == "F"] or \
-            [v for v in b.views() if v.get("kind") == "chapter"]
+    only = set(a.only.split(",")) if a.only else None
+    views = [v for v in b.views() if only is None or v["id"] in only]
+    cands = [v for v in views if v.get("kind") == "entry" and v.get("tier") == "F"] or \
+            [v for v in views if v.get("kind") == "chapter"]
+    if not cands:
+        die("no page to pick: no full entry page or chapter among the views")
     part_of = lambda v: vm.get(v.get("chapter"), v).get("part", "")  # noqa: E731
     rng = random.Random(a.seed)
     by_part = {}

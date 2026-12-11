@@ -176,9 +176,10 @@ def workflow_args(b: Book) -> dict:
     writers, cur = [], None
     for f in files:
         if cur is None or (cur["words"] + f["words"] > per_author and cur["files"]):
-            cur = {"key": f"w{len(writers) + 1}", "files": [], "views": [], "words": 0}
+            cur = {"key": f"w{len(writers) + 1}", "files": [], "views": [], "words": 0, "parts": []}
             writers.append(cur)
         cur["files"].append(f["file"])
+        cur["parts"].append(f)
         cur["views"] += f["views"]
         cur["words"] += f["words"]
     total = sum(w["words"] for w in writers)

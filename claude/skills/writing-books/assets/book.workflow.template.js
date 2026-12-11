@@ -11,7 +11,7 @@ export const meta = {
   ],
 }
 
-// args: build/workflow-args.json, plus optional { mode: 'pilot', pilot: ['w1'] } for the pilot chapter.
+// args: build/workflow-args.json, plus optional { mode: 'pilot', pilot: 'ch-03.html' } for the pilot.
 const A = args || {}
 if (!A.book_dir || !Array.isArray(A.writers) || !A.writers.length) throw new Error('pass build/workflow-args.json as args')
 const DIR = A.book_dir
@@ -19,12 +19,24 @@ const SCRIPTS = A.skill_dir + '/scripts'
 const REFS = A.skill_dir + '/references'
 const PILOT = A.mode === 'pilot'
 const cmd = (script, rest) => `python3 ${SCRIPTS}/${script} ${DIR}${rest ? ' ' + rest : ''}`
-// the pilot defaults to the first author who holds a chapter
-const pilotKeys = A.pilot || [(A.writers.find((w) => w.views.some((v) => /^ch-/.test(v))) || A.writers[0]).key]
-const writers = PILOT ? A.writers.filter((w) => pilotKeys.includes(w.key)) : A.writers
+// The pilot is one fragment file: one chapter with its entry pages, so the owner judges the style
+// on a few thousand words, not on a whole author's share. Default: the first file that holds a
+// chapter and an entry page, else the first that holds a chapter.
+const parts = A.writers.flatMap((w) => (w.parts || []).map((p) => ({ ...p, writer: w.key })))
+const isCh = (v) => /^ch-/.test(v)
+const pilotPart = PILOT
+  ? (A.pilot ? parts.find((p) => p.file === A.pilot.replace(/^parts\//, ''))
+    : parts.find((p) => p.views.some(isCh) && p.views.some((v) => !isCh(v))) || parts.find((p) => p.views.some(isCh)))
+  : null
+if (PILOT && !pilotPart) throw new Error(`pilot: no fragment file ${A.pilot || 'with a chapter'} in args.writers[].parts; rerun plan_check.py --workflow-args`)
+const writers = PILOT
+  ? [{ key: pilotPart.writer, files: [pilotPart.file], views: pilotPart.views, words: pilotPart.words }]
+  : A.writers
 const groups = PILOT
   ? [{ key: 'r1', writers: writers.map((w) => w.key) }]
   : A.reviewers
+// the pilot runs the full cycle at small scale: one cold read on its own pages
+const COLD = PILOT ? `--n 1 --only ${pilotPart.views.join(',')}` : '--n ' + (A.cold_read || 3)
 
 // ---------------------------------------------------------------- the three blocks of every brief
 
@@ -165,17 +177,17 @@ const assembly = await must(`Assemble and check a finished book in ${DIR}.
 1. Run ${cmd('assemble.py', PILOT ? '--allow-missing' : '')}, then ${cmd('validate.py', PILOT ? '--allow-missing' : '--final')} and ${cmd('check_quotes.py')}.
 2. Fix in ${DIR}/parts/ only mechanical problems: a link to the wrong id (find the intended target in registry.json), a duplicate id, a marker id, a data-src range past a file's end (look the code up at the pinned commit). Rewrite no prose except to split a sentence over the limit. A finding you cannot fix mechanically stays open: report it. Never run mark.py: a missing author or review record means a stage did not run, and filling it in would make the imprint claim a check that never happened.
 3. Re-run until validate and check_quotes exit 0.
-4. ${PILOT ? 'Skip the cold-read pick (pilot run).' : `Run ${cmd('pick_cold_read.py', '--n ' + (A.cold_read || 3))} and return its picks (id and path).`}
+4. Run ${cmd('pick_cold_read.py', COLD)} and return its picks (id and path).
 ${CONTRACT}
 ${SAFETY}`, { label: 'assemble', phase: 'Assemble', schema: ASSEMBLY_SCHEMA },
-  (r) => exitsOk('validate_exit', 'quotes_exit')(r) || (!PILOT && !r.picks.length ? 'no cold-read picks returned' : ''))
+  (r) => exitsOk('validate_exit', 'quotes_exit')(r) || (!r.picks.length ? 'no cold-read picks returned' : ''))
 
 // ---------------------------------------------------------------- cold read: a reader who has seen nothing but the page
 
 phase('Cold read')
 const IDEA_SCHEMA = { type: 'object', properties: { idea: { type: 'string' }, unclear: { type: 'array', items: { type: 'string' } } }, required: ['idea', 'unclear'] }
 const VERDICT_SCHEMA = { type: 'object', properties: { matched: { type: 'boolean' }, rewritten: { type: 'array', items: { type: 'string' } }, validate_exit: { type: 'number' } }, required: ['matched', 'rewritten', 'validate_exit'] }
-const coldRead = PILOT ? [] : await pipeline(assembly.picks,
+const coldRead = await pipeline(assembly.picks,
   (p) => must(`Read one page of a book and say what it teaches. The page is the HTML file ${p.path}. Read that file only: no other file, no web page, no search; change no file. Write, in one sentence, the idea a reader takes from it, and list each passage you could not follow (quote its first words).`,
     { label: 'read:' + p.id, phase: 'Cold read', schema: IDEA_SCHEMA }),
   (read, p) => must(`A cold reader read page ${p.id} of the book in ${DIR} without sources or notes and understood: "${read.idea}". Passages they could not follow: ${JSON.stringify(read.unclear)}.
