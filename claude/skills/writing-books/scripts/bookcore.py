@@ -50,6 +50,10 @@ def die(msg: str, code: int = 2) -> None:
 
 # ---------------------------------------------------------------- the book folder
 
+# attributes whose text a reader sees or hears: a tooltip, a caption, a screen reader
+READER_ATTRS = ("title", "alt", "aria-label", "placeholder", "data-title")
+
+
 class Book:
     """A book folder made by init_book.py: book.json, contract.json, terms.json, registry.json,
     status.json, parts/, notes/, sources/, build/."""
@@ -205,6 +209,7 @@ class Doc(HTMLParser):
         self.exercises = []                  # (id, view, line)
         self.bad_tags = []                   # (tag, line) for fragments
         self.placeholders = []               # (text, line)
+        self.attr_text = []                  # (view, line, "tag[attr]", text): words a reader meets in attributes
         self.file = ""
 
     def feed_file(self, path: Path, fragment: bool = False) -> None:
@@ -254,6 +259,8 @@ class Doc(HTMLParser):
                 self.emoji.append((view, line, f"{tag}[{k}]"))
             if "{{" in v:
                 self.placeholders.append((v, line))
+            if k in READER_ATTRS and v.strip():
+                self.attr_text.append((view, line, f"{tag}[{k}]", v))
         cls = attrs.get("class", "").split()
         if "id" in attrs:
             self.ids.append((attrs["id"], view, line))

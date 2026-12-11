@@ -358,6 +358,12 @@ def check_doc(b: Book, d: Doc, r: Report, fragment: bool, final: bool, files, pa
             for canon_word, f, rx in rules:
                 for m in rx.finditer(t):
                     r.e("synonyms", f"'{m.group(0)}' where terms.json says '{canon_word}' (view {v}, line {l})")
+    for v, l, where, t in d.attr_text:
+        if v in gen:
+            continue
+        for canon_word, f, rx in rules:
+            for m in rx.finditer(t):
+                r.e("synonyms", f"'{m.group(0)}' in {where} where terms.json says '{canon_word}' (view {v}, line {l})")
 
     # budget
     for v, n in d.words.items():
