@@ -163,11 +163,12 @@ if (missing.length) throw new Error(`no review for group(s) ${missing.map((g) =>
 
 const assembly = await must(`Assemble and check a finished book in ${DIR}.
 1. Run ${cmd('assemble.py', PILOT ? '--allow-missing' : '')}, then ${cmd('validate.py', PILOT ? '--allow-missing' : '--final')} and ${cmd('check_quotes.py')}.
-2. Fix in ${DIR}/parts/ only mechanical problems: a link to the wrong id (find the intended target in registry.json), a duplicate id, a marker id, a data-src range past a file's end (look the code up at the pinned commit). Rewrite no prose except to split a sentence over the limit. A finding you cannot fix mechanically stays open: report it.
+2. Fix in ${DIR}/parts/ only mechanical problems: a link to the wrong id (find the intended target in registry.json), a duplicate id, a marker id, a data-src range past a file's end (look the code up at the pinned commit). Rewrite no prose except to split a sentence over the limit. A finding you cannot fix mechanically stays open: report it. Never run mark.py: a missing author or review record means a stage did not run, and filling it in would make the imprint claim a check that never happened.
 3. Re-run until validate and check_quotes exit 0.
 4. ${PILOT ? 'Skip the cold-read pick (pilot run).' : `Run ${cmd('pick_cold_read.py', '--n ' + (A.cold_read || 3))} and return its picks (id and path).`}
 ${CONTRACT}
-${SAFETY}`, { label: 'assemble', phase: 'Assemble', schema: ASSEMBLY_SCHEMA }, exitsOk('validate_exit', 'quotes_exit'))
+${SAFETY}`, { label: 'assemble', phase: 'Assemble', schema: ASSEMBLY_SCHEMA },
+  (r) => exitsOk('validate_exit', 'quotes_exit')(r) || (!PILOT && !r.picks.length ? 'no cold-read picks returned' : ''))
 
 // ---------------------------------------------------------------- cold read: a reader who has seen nothing but the page
 
@@ -175,7 +176,7 @@ phase('Cold read')
 const IDEA_SCHEMA = { type: 'object', properties: { idea: { type: 'string' }, unclear: { type: 'array', items: { type: 'string' } } }, required: ['idea', 'unclear'] }
 const VERDICT_SCHEMA = { type: 'object', properties: { matched: { type: 'boolean' }, rewritten: { type: 'array', items: { type: 'string' } }, validate_exit: { type: 'number' } }, required: ['matched', 'rewritten', 'validate_exit'] }
 const coldRead = PILOT ? [] : await pipeline(assembly.picks,
-  (p) => must(`Read one page of a book and say what it teaches. The page is the HTML file ${p.path}. Read that file only: no other file, no web page, no search. Write, in one sentence, the idea a reader takes from it, and list each passage you could not follow (quote its first words).`,
+  (p) => must(`Read one page of a book and say what it teaches. The page is the HTML file ${p.path}. Read that file only: no other file, no web page, no search; change no file. Write, in one sentence, the idea a reader takes from it, and list each passage you could not follow (quote its first words).`,
     { label: 'read:' + p.id, phase: 'Cold read', schema: IDEA_SCHEMA }),
   (read, p) => must(`A cold reader read page ${p.id} of the book in ${DIR} without sources or notes and understood: "${read.idea}". Passages they could not follow: ${JSON.stringify(read.unclear)}.
 Compare with the author's idea for ${p.id} in ${DIR}/notes/ (the "idea:" line under its heading). If the reader's idea is the author's idea, record a match. If not, rewrite in the fragment the passages that carry the idea (the Idea section and the first paragraph after it on an entry page, the opening paragraph on a chapter) and the unclear passages, so a reader gets the author's idea; then run validate.py --fragment on that file until it exits 0.
@@ -204,6 +205,7 @@ const final = await must(`Finish the book in ${DIR}.
 2. ${A.checks && A.checks.smoke === false ? 'Smoke is off for this book: return smoke_exit 0.' : `Run node ${SCRIPTS}/smoke.mjs ${DIR}/build/book.html. A failure in a view is fixed in that view's fragment (a wide table goes into <div class="table-wrap">, a wide diagram gets a smaller viewBox); re-run until it exits 0. If no Chrome is found, return smoke_exit 2 and say so in open.`}
 3. Run ${cmd('wordcount.py')} and ${cmd('check_quotes.py')}: report the totals, every view over its budget's tolerance, and the count of unverified quotes and callouts.
 ${CONTRACT}
-${SAFETY}`, { label: 'finish', phase: 'Finish', schema: FINAL_SCHEMA }, exitsOk('validate_exit'))
+${SAFETY}`, { label: 'finish', phase: 'Finish', schema: FINAL_SCHEMA },
+  (r) => exitsOk('validate_exit')(r) || ([0, 2].includes(r.smoke_exit) ? '' : `smoke_exit ${r.smoke_exit}`))
 
 return { mode: PILOT ? 'pilot' : 'full', groups: results.map((r) => ({ group: r.group, fixed: r.review.fixed.length, open: r.review.open })), assembly, coldRead, final }
