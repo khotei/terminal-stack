@@ -39,6 +39,9 @@ def main() -> int:
         if at.get("data-unverified"):
             unverified.append(f"{sid or '?'}: «{text[:60]}» ({where})")
             continue
+        if not norm_text(text):
+            errors.append(f"{sid or '?'}: an empty quote proves nothing; quote the words ({where})")
+            continue
         if sid not in index:
             errors.append(f"data-source '{sid}' is not in sources/index.json ({where})")
             continue
