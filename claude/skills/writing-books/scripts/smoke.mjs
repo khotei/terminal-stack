@@ -7,7 +7,8 @@
 // search returns results; a tapped glossary term shows its tooltip; the theme button cycles
 // system → light → dark; at 400 px every view fits without horizontal scroll and the drawer opens.
 // Needs Node 22+ (global WebSocket) and Chrome or Chromium: --chrome, $CHROME, or a usual path.
-// Talks the DevTools protocol directly, so it installs nothing.
+// Talks the DevTools protocol directly, so it installs nothing. Exit 2 means only "no Chrome found",
+// so a caller may accept it as a skipped run; a missing page is a failure (exit 1).
 import { spawn } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -16,7 +17,7 @@ import { pathToFileURL } from 'node:url'
 
 const argv = process.argv.slice(2)
 const book = argv.find((a) => !a.startsWith('--') && argv[argv.indexOf(a) - 1] !== '--chrome')
-if (!book || !existsSync(book)) { console.error('usage: node smoke.mjs <book.html> [--chrome PATH]'); process.exit(2) }
+if (!book || !existsSync(book)) { console.error(`smoke: no page at ${book || '(none given)'}; usage: node smoke.mjs <book.html> [--chrome PATH]`); process.exit(1) }
 const chrome = (argv.includes('--chrome') && argv[argv.indexOf('--chrome') + 1]) || process.env.CHROME || [
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   '/Applications/Chromium.app/Contents/MacOS/Chromium',
