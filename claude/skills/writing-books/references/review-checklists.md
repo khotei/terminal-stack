@@ -77,6 +77,11 @@ follow. A second agent compares that idea with the author's `idea:` line in the 
   the paragraph after it, a chapter's opening) and the unclear passages, validate, then
   `--matched no` with the reader's idea as the note.
 
+A limit of the platform: a subagent gets the working folder's `CLAUDE.md` and rules, so the cold
+reader is not quite cold when the book sits inside a repository whose `CLAUDE.md` explains the
+subject. Run the book from a folder without one, or treat a match on such a book as weaker
+evidence.
+
 The picker is a script because the reader must not choose: the assembler who chose the pages in
 the reference run had read the contract, and two of three pages had no idea line to compare with.
 
