@@ -313,6 +313,11 @@ def main() -> int:
     t.expect("wordcount", py("wordcount.py", b), 0, "Total")
     t.expect("standalone target", py("assemble.py", b, "--target", "standalone", "--out", root / "standalone.html"), 0, "wrote")
 
+    pilot = defect(b, root, "pilot", lambda d: [(d / "parts" / f).unlink() for f in ("front.html", "ch-01.html")])
+    t.expect("pilot: assemble one chapter", py("assemble.py", pilot, "--allow-missing"), 0, "wrote")
+    t.expect("pilot: validate the views present", py("validate.py", pilot, "--allow-missing"), 0, "clean")
+    t.expect("pilot: the full check still wants every view", py("validate.py", pilot), 1, "not in the book")
+
     # planted defects: each refused by the script that owns the check
     F = lambda name, rel, old, new: defect(b, root, name, lambda d: sub(d, rel, old, new))  # noqa: E731
     d = F("unknown-class", "parts/ch-01.html", "<p>A price rule", '<p class="chapter-claim">A price rule')

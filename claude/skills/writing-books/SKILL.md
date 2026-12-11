@@ -180,7 +180,7 @@ Run them; read one only to change it. Each takes the book folder first and print
 |---|---|---|
 | `init_book.py` | creates the folder and its JSON files | the folder already has a book |
 | `plan_check.py` | checks the plan; `--workflow-args` splits authors and reviewers | an id, idea, goal, budget sum or outline title is wrong |
-| `validate.py` | `--fragment` for an author; plain for the page; `--final` adds the review record | any finding is an error |
+| `validate.py` | `--fragment` for an author; plain for the page; `--allow-missing` for a pilot page; `--final` adds the review record | any finding is an error |
 | `assemble.py` | fragments into the shell; code from the pinned commit; glossary, sources, imprint | a fragment, a code range or a placeholder is wrong |
 | `check_quotes.py` | finds each quote in its cached source | a quote is not found and not marked unverified |
 | `wordcount.py` | the one prose-word counter, against the budget | never; it reports |

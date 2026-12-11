@@ -4,6 +4,7 @@
   validate.py <dir> --fragment parts/ch-03.html [more …]   # an author, before handing back
   validate.py <dir>                                        # the assembled build/book.html
   validate.py <dir> --final                                # plus every view reviewed by a non-author
+  validate.py <dir> --allow-missing                        # a pilot: only the fragments assembled
 
 Configured by the book's contract.json (classes, data attributes, ids, sections, statuses, limits,
 forbidden patterns), terms.json (forbidden synonyms), registry.json (views, sections, exercises,
@@ -91,7 +92,9 @@ def notes_check(b: Book, files, r: Report):
                 r.e("notes", f"{p.name}: no heading naming {i} with an `idea:` line under it")
 
 
-def check_doc(b: Book, d: Doc, r: Report, fragment: bool, final: bool, files):
+def check_doc(b: Book, d: Doc, r: Report, fragment: bool, final: bool, files, partial: bool = False):
+    """`partial`: a pilot page built with assemble.py --allow-missing; views of the files not yet
+    written are not expected, and links to them are checked against the registry."""
     c = b.contract
     vm = b.view_map()
     gen = {v for v, a in d.views.items() if a.get("data-generated") or a.get("data-shell")}
@@ -114,7 +117,7 @@ def check_doc(b: Book, d: Doc, r: Report, fragment: bool, final: bool, files):
         if v in counts:
             r.e("ids", f"{v} is both a view and an element id")
     targets = set(counts) | set(d.views) | {"home", "catalog"}
-    if fragment:
+    if fragment or partial:
         targets |= b.all_ids()
 
     # links
@@ -210,7 +213,7 @@ def check_doc(b: Book, d: Doc, r: Report, fragment: bool, final: bool, files):
             if val is not None and str(attrs.get(k, "")).strip() != str(val).strip():
                 r.e("views vs registry", f"{v}: {k}=\"{attrs.get(k, '')}\", registry says \"{val}\"")
     expect = [v for v in b.views() if v.get("kind") not in ("line", "generated")]
-    if fragment:
+    if fragment or partial:
         expect = [v for v in expect if b.file_of(v) in files]
     for v in expect:
         if v["id"] not in present:
@@ -218,7 +221,7 @@ def check_doc(b: Book, d: Doc, r: Report, fragment: bool, final: bool, files):
                 + ("fragment" if fragment else "book"))
     lines_present = {a.get("id") for a, _, _ in d.lines}
     for v in b.views():
-        if v.get("kind") == "line" and (not fragment or b.file_of(v) in files) and v["id"] not in lines_present:
+        if v.get("kind") == "line" and (not (fragment or partial) or b.file_of(v) in files) and v["id"] not in lines_present:
             r.e("views vs registry", f"{v['id']}: registry entry line has no <div class=\"entry-line\" id=\"{v['id']}\">")
     for a, v, l in d.lines:
         reg = vm.get(a.get("id", ""))
@@ -431,6 +434,8 @@ def main() -> int:
     ap.add_argument("--fragment", nargs="+", metavar="FILE", help="check fragments, before assembly")
     ap.add_argument("--book", help="an assembled page other than build/book.html")
     ap.add_argument("--final", action="store_true", help="also require a non-author review of every view")
+    ap.add_argument("--allow-missing", action="store_true",
+                    help="a pilot page: expect only the views of fragments present in parts/")
     ap.add_argument("--all", action="store_true", help="print every finding, not the first 30 per check")
     args = ap.parse_args()
     b = Book(args.dir)
@@ -449,7 +454,8 @@ def main() -> int:
         if not book.is_file():
             die(f"missing {book}; run assemble.py first")
         d = parse([book])
-        check_doc(b, d, r, fragment=False, final=args.final, files=b.files())
+        files = [f for f in b.files() if (b.parts / f).is_file()] if args.allow_missing else b.files()
+        check_doc(b, d, r, fragment=False, final=args.final, files=files, partial=args.allow_missing)
         if args.final:
             notes_check(b, b.files(), r)
     total = sum(n for v, n in d.words.items() if v in b.view_map())

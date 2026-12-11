@@ -162,7 +162,7 @@ const missing = groups.filter((g, i) => !results[i])
 if (missing.length) throw new Error(`no review for group(s) ${missing.map((g) => g.key).join(', ')}; nothing is assembled`)
 
 const assembly = await must(`Assemble and check a finished book in ${DIR}.
-1. Run ${cmd('assemble.py', PILOT ? '--allow-missing' : '')}, then ${cmd('validate.py', PILOT ? '' : '--final')} and ${cmd('check_quotes.py')}.
+1. Run ${cmd('assemble.py', PILOT ? '--allow-missing' : '')}, then ${cmd('validate.py', PILOT ? '--allow-missing' : '--final')} and ${cmd('check_quotes.py')}.
 2. Fix in ${DIR}/parts/ only mechanical problems: a link to the wrong id (find the intended target in registry.json), a duplicate id, a marker id, a data-src range past a file's end (look the code up at the pinned commit). Rewrite no prose except to split a sentence over the limit. A finding you cannot fix mechanically stays open: report it.
 3. Re-run until validate and check_quotes exit 0.
 4. ${PILOT ? 'Skip the cold-read pick (pilot run).' : `Run ${cmd('pick_cold_read.py', '--n ' + (A.cold_read || 3))} and return its picks (id and path).`}
@@ -200,7 +200,7 @@ const FINAL_SCHEMA = {
   required: ['book', 'validate_exit', 'smoke_exit', 'words_total', 'words_core', 'over_budget', 'unverified_count', 'fixed', 'open'],
 }
 const final = await must(`Finish the book in ${DIR}.
-1. Run ${cmd('assemble.py', PILOT ? '--allow-missing' : '')} (the imprint now carries the review and cold-read records), then ${cmd('validate.py', PILOT ? '' : '--final')}; fix mechanical findings as before until it exits 0.
+1. Run ${cmd('assemble.py', PILOT ? '--allow-missing' : '')} (the imprint now carries the review and cold-read records), then ${cmd('validate.py', PILOT ? '--allow-missing' : '--final')}; fix mechanical findings as before until it exits 0.
 2. ${A.checks && A.checks.smoke === false ? 'Smoke is off for this book: return smoke_exit 0.' : `Run node ${SCRIPTS}/smoke.mjs ${DIR}/build/book.html. A failure in a view is fixed in that view's fragment (a wide table goes into <div class="table-wrap">, a wide diagram gets a smaller viewBox); re-run until it exits 0. If no Chrome is found, return smoke_exit 2 and say so in open.`}
 3. Run ${cmd('wordcount.py')} and ${cmd('check_quotes.py')}: report the totals, every view over its budget's tolerance, and the count of unverified quotes and callouts.
 ${CONTRACT}
