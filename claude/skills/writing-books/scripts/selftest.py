@@ -351,6 +351,10 @@ def main() -> int:
     t.expect("defect: unknown placeholder", py("assemble.py", d), 1, "unknown placeholder")
     d = F("quote", "parts/ch-01.html", "make them interchangeable.</q>", "make them swappable.</q>")
     t.expect("defect: quote not in its source", py("check_quotes.py", d), 1, "not in the cached text")
+    d = defect(b, root, "translit", lambda d: (
+        jedit(d, "terms.json", lambda j: j["terms"].append({"term": "Заказ", "translit": "zakaz", "meaning": "An order."})),
+        sub(d, "parts/ch-02.html", "<p>The bank does not answer", '<p>An <a href="#g-zakaz">order</a> waits. The bank does not answer')))
+    t.expect("a link to a transliterated term passes", py("validate.py", d, "--fragment", "parts/ch-02.html"), 0, "clean")
     d = F("plan-budget", "book.json", '"total": ', '"total": 9')
     t.expect("defect: plan budget does not sum", py("plan_check.py", d), 1, "budget total")
     d = defect(b, root, "plan-goals", lambda d: jedit(d, "registry.json", lambda r: r["views"][3]["exercises"][0].update(

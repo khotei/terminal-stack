@@ -150,7 +150,7 @@ class Book:
             for x in v.get("exercises", []):
                 ids.add(x["id"])
         for t in self.terms.get("terms", []):
-            ids.add(t.get("slug") or slug(t["term"], self.contract["ids"]["glossary_prefix"]))
+            ids.add(self.term_slug(t))
         return ids
 
     def term_slug(self, t: dict) -> str:
