@@ -174,7 +174,8 @@ the unverified count; the cold-read verdicts; what this run taught, as a propose
 
 ## Scripts
 
-Run them; read one only to change it. Each takes the book folder first and prints `--help`.
+Run them; read one only to change it. The Python scripts print `--help`; all but `selftest.py`
+take the book folder first, and `smoke.mjs` takes the page, `build/book.html`.
 
 | Script | Does | Exit 1 when |
 |---|---|---|
