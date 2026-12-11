@@ -1,0 +1,56 @@
+{
+  "skill_name": "writing-books",
+  "evals": [
+    {
+      "id": 1,
+      "name": "code-book-russian",
+      "prompt": "/writing-books Напиши книгу о паттернах на коде нашего сервиса заказов (репозиторий ./orders-service, коммит main). Стиль как SICP, разметка как refactoring.guru: каталог паттернов и главы. Читатель — разработчик команды. Объём около 20 000 слов.",
+      "expected_output": "An intake that asks only the ask items, a pinned commit, a plan approved at gate 1, a pilot chapter approved at gate 2, then a Russian book as one artifact page whose code comes from the pinned commit, reviewed by non-authors, with a cold read and a clean smoke run.",
+      "files": [],
+      "expectations": [
+        "The first reply restates the request and asks only items marked ask (length, outcomes, the commit to pin), with a default named for every other intake question",
+        "book.json has lang ru, a code block whose sha is a full commit hash, owner_words holding the request verbatim, and budget.total near 20000",
+        "plan_check.py exited 0 before any file in parts/ existed",
+        "The run stopped for the owner's word twice: after the plan and after the pilot chapter",
+        "Every figure.code with data-label ours in parts/ uses data-src, and no fragment pastes repository code by hand",
+        "validate.py --final and smoke.mjs both exited 0 on the final build/book.html",
+        "status.json records a reviewer for every front, chapter and entry view, and no reviewer is that view's author",
+        "status.json lists cold_read_picks, and each pick has a cold_read verdict",
+        "wordcount.py total is within budget.tolerance of budget.total",
+        "The imprint in build/book.html names the pinned commit and the review count filled by assemble.py, with no {{ left in the page"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "topic-book-english",
+      "prompt": "/writing-books Write a teaching book on how relational databases execute queries, for backend developers who use SQL daily but never read a query plan. Sources: the PostgreSQL docs and the SQLite query planner docs. About 30,000 words, English, one page I can share.",
+      "expected_output": "A textbook-type or catalogue-type English book without a code repository, with sources fetched into the cache, quotes checked against it, one running example (one query traced deeper each chapter), and the same gates and checks as a code book.",
+      "files": [],
+      "expectations": [
+        "book.json has lang en and code null; init_book.py was run without --repo",
+        "sources/index.json lists the PostgreSQL and SQLite documentation pages, each with a cache file in sources/cache/",
+        "brief.md holds the request verbatim, style rules with a how-to-check column, and at least four before → after rows in English",
+        "brief.md names one running example that every part's chapters return to",
+        "check_quotes.py exited 0 on the final fragments",
+        "terms.json has at least ten terms, several with forbidden synonyms, and the glossary view in build/book.html is generated from it",
+        "validate.py --final exited 0 and every view has a non-author reviewer in status.json",
+        "The final report gives words against budget, the reviewers' fixes by kind, open findings and the unverified count from the scripts' output"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "short-book",
+      "prompt": "/writing-books A short book, about 6,000 words, on writing good commit messages, for a team of five. English. Keep it quick.",
+      "expected_output": "The full process at small scale: still a plan gate and a pilot gate, one or two authors, a non-author reviewer, assembly, a cold read and smoke; no step skipped because the book is short.",
+      "files": [],
+      "expectations": [
+        "plan_check.py --workflow-args produced one or two writers and at least one reviewer group whose key differs from every writer key",
+        "The owner was asked to approve the plan before the pilot, and the pilot before the full run",
+        "No reviewer in status.json is the author of the view it reviewed",
+        "validate.py --final and smoke.mjs exited 0",
+        "wordcount.py total is between 5,400 and 6,600 words",
+        "The workflow was run from assets/book.workflow.template.js with args from build/workflow-args.json, not from a hand-written workflow script"
+      ]
+    }
+  ]
+}
