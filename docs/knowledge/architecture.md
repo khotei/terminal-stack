@@ -24,7 +24,7 @@ Three ways, chosen by what the tool can read:
 
 | Way | What | Done by | Why this way |
 |---|---|---|---|
-| a symlink to a folder | `rex/` → `~/.config/rex`, `nvim/` → `~/.config/nvim` | `install.sh` | the tool reads the whole folder, and an edit in the repo is live |
+| a symlink to a folder | `rex/` → `~/.config/rex`, `nvim/` → `~/.config/nvim`, each `claude/skills/<skill>/` → `~/.claude/skills/<skill>` | `install.sh` | the tool reads the whole folder, and an edit in the repo is live |
 | a symlink per file | `zsh/*.zsh`, `.zshrc`, `starship.toml`, `git/config`, `lazygit/config.yml`, `claude/settings.json`, `claude/statusline.sh`, `claude/rules/*.md` | `install.sh` | the target folder holds files of the machine's own beside ours |
 | a copy | `rex/settings.plist`, `vorssaint/settings.plist` (Vorssaint also reads its file through a link) | `make settings-save` · `make settings-restore` | a GUI app rewrites or never writes its file, so a link cannot carry its changes back |
 | a run once | fonts, Claude Code plugins and MCP servers | `install.sh` (`claude/plugins-setup.sh`, `claude/mcp-setup.sh`) | they live in the tool's own store, not a config file |

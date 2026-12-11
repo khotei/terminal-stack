@@ -83,10 +83,11 @@ prune_one() { # remove $1 iff it's OUR symlink (into $REPO) whose target is gone
 prune() {
   echo "• Prune (stale links → configs removed from the repo)"
   for p in "${MANAGED[@]}"; do prune_one "$p"; done
-  # the per-file zsh, lazygit + claude/rules dirs are dynamic — sweep them for our dangling links
+  # the per-file zsh, lazygit, claude/rules + claude/skills dirs are dynamic — sweep them for our dangling links
   [ -d "$CONFIG/zsh" ] && for p in "$CONFIG"/zsh/*; do [ -L "$p" ] && prune_one "$p"; done
   [ -d "$CONFIG/lazygit" ] && for p in "$CONFIG"/lazygit/*; do [ -L "$p" ] && prune_one "$p"; done
   [ -d "$HOME/.claude/rules" ] && for p in "$HOME"/.claude/rules/*; do [ -L "$p" ] && prune_one "$p"; done
+  [ -d "$HOME/.claude/skills" ] && for p in "$HOME"/.claude/skills/*; do [ -L "$p" ] && prune_one "$p"; done
   return 0
 }
 
@@ -148,6 +149,8 @@ echo "• Claude Code"; link "$REPO/claude/statusline.sh" "$HOME/.claude/statusl
                       link "$REPO/claude/cc-worktree.sh" "$HOME/.local/bin/cc-worktree"
                       # each rule links on its own (like zsh/*.zsh) so machine-local rules can coexist
                       for f in "$REPO"/claude/rules/*.md; do link "$f" "$HOME/.claude/rules/$(basename "$f")"; done
+                      # each skill links as a folder (SKILL.md beside its scripts), so machine-local skills coexist
+                      for d in "$REPO"/claude/skills/*/; do [ -d "$d" ] && link "${d%/}" "$HOME/.claude/skills/$(basename "$d")"; done
 
 install_fonts
 install_claude_plugins
