@@ -41,10 +41,13 @@ nothing.
 make check-local ─┐
 make check ───────┤ (the Linux sandbox image, docs/sandbox.md)
 CI ───────────────┼──▶ bash scripts/check.sh ──▶ Rex · plists · Neovim · zsh -n · bash -n ·
-/check · the hook ┘                              provenance ids · instruction sizes · style (soft)
+/check · the hook ┘                              skill scripts · provenance ids · instruction sizes ·
+                                                 style (soft)
 ```
 
-A section whose tool is not installed says `skip`, which proves nothing on that machine. What no
+A section whose tool is not installed says `skip`, which proves nothing on that machine. Skill
+scripts are parsed, and a skill's `scripts/selftest.py` runs whole: it builds a sample and plants
+the defects its scripts must refuse. What no
 validator can show (a keypress, a collision across layers):
 [validation.md](../../.claude/rules/config/validation.md).
 

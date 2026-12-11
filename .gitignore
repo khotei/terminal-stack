@@ -22,3 +22,6 @@ nvim/spell/
 *.local
 .env
 zsh/.zshrc.local
+
+# ── Python bytecode (a linked skill writes it beside its scripts) ──
+__pycache__/

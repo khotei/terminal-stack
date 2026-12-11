@@ -80,6 +80,40 @@ done < <(git ls-files --cached --others --exclude-standard -- '*.sh' 2>/dev/null
   find . -name '*.sh' -not -path './.git/*' -not -path './.claude/worktrees/*')
 [ "$sh_count" -gt 0 ] || skip "no shell scripts"
 
+# ── Skill scripts (syntax of every script; a skill's selftest.py when it has one) ──
+head "Skill scripts"
+skill_py=$(ls claude/skills/*/scripts/*.py 2>/dev/null || true)
+skill_js=$(ls claude/skills/*/scripts/*.mjs 2>/dev/null || true)
+skill_wf=$(ls claude/skills/*/assets/*.workflow.template.js 2>/dev/null || true)
+if [ -z "$skill_py$skill_js$skill_wf" ]; then skip "no skill scripts"
+else
+  if [ -n "$skill_py" ]; then
+    if have python3; then
+      for f in $skill_py; do
+        if python3 -c 'import ast,sys; ast.parse(open(sys.argv[1]).read(), sys.argv[1])' "$f" 2>/dev/null; then pass "python3 parses $f"; else fault "python3 cannot parse $f"; fi
+      done
+      for t in claude/skills/*/scripts/selftest.py; do
+        [ -f "$t" ] || continue
+        if out=$(PYTHONDONTWRITEBYTECODE=1 python3 "$t" 2>&1); then pass "$t: $(printf '%s\n' "$out" | tail -1)"
+        else fault "$t failed"; printf '%s\n' "$out" | grep -v '^  ok ' | tail -15 | sed 's/^/      /'; fi
+      done
+    else skip "python3 not installed"; fi
+  fi
+  if [ -n "$skill_js$skill_wf" ]; then
+    if have node; then
+      for f in $skill_js; do
+        if node --check "$f" 2>/dev/null; then pass "node --check $f"; else fault "node --check $f — syntax error"; fi
+      done
+      # a workflow script is the body of an async function after its `export const meta`, as the Workflow tool runs it
+      for f in $skill_wf; do
+        if node -e 'const s = require("fs").readFileSync(process.argv[1], "utf8").replace(/^export const meta/m, "const meta");
+          new (Object.getPrototypeOf(async function () {}).constructor)("args", "agent", "parallel", "pipeline", "phase", "log", "budget", "workflow", s)' "$f" 2>/dev/null
+        then pass "workflow script parses: $f"; else fault "workflow script does not parse: $f"; fi
+      done
+    else skip "node not installed"; fi
+  fi
+fi
+
 # ── Provenance ids (requirement and step ids belong in docs/tickets/) ──
 # -w, not \b: git grep -E on macOS ignores \b, so the check would never fail.
 head "Provenance ids"

@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "ids": {
+    "chapter": "^ch-\\d\\d$",
+    "section": "^{chapter}-s\\d+(-[a-z0-9]+)*$",
+    "exercise": "^ex-\\d\\d-\\d+$",
+    "entry_prefix": "p-",
+    "glossary_prefix": "g-",
+    "marker": "^m-{view}-\\d+$"
+  },
+  "kinds": ["front", "chapter", "entry", "back"],
+  "families": {},
+  "statuses": {},
+  "tiers": {
+    "F": { "words": 1100, "min": 900, "max": 1300 },
+    "S": { "words": 300, "min": 200, "max": 400 },
+    "L": { "words": 80, "min": 40, "max": 150 }
+  },
+  "sections": ["question", "base", "idea", "without", "ifwe", "ours", "tradeoff", "alternatives", "revisit", "mistakes", "relations", "takeaway", "source"],
+  "tier_sections": {
+    "F": { "required": ["question", "base", "idea", "tradeoff", "alternatives", "revisit", "mistakes", "relations", "takeaway", "source"], "one_of": [["without", "ifwe"]] },
+    "S": { "required": ["question", "idea", "tradeoff", "relations"], "one_of": [["ours", "ifwe"]] }
+  },
+  "pairs": { "without": "ours" },
+  "status_sections": {},
+  "chapter": { "required_blocks": ["remember", "exercises"], "min_diagrams": 1 },
+  "entry": { "min_diagrams": 1 },
+  "classes": [
+    "view", "lede", "pp", "pp-question", "pp-solution", "entry-card", "entry-line",
+    "code", "diagram", "pair", "callout", "gotcha", "unverified", "note", "sn", "sn-body", "term",
+    "tradeoff", "relations", "table-wrap", "remember", "exercises", "ex-kind", "ex-ref", "imprint",
+    "language-*"
+  ],
+  "svg_classes": ["d-box", "d-fill", "d-accent", "d-muted", "d-warn", "d-arrow", "d-dash", "d-head", "d-num"],
+  "attributes": [
+    "data-view", "data-kind", "data-part", "data-part-title", "data-num", "data-title", "data-core",
+    "data-chapter", "data-gloss", "data-family", "data-status", "data-status-note", "data-tier",
+    "data-intent", "data-pp", "data-label", "data-src", "data-checked", "data-g", "data-source",
+    "data-original", "data-unverified"
+  ],
+  "code_labels": ["ours", "sketch", "base"],
+  "limits": { "sentence_max": 35, "sentence_avg": 20 },
+  "forbidden": [
+    { "name": "dates", "regex": "\\b(19|20)\\d\\d-\\d\\d", "except_kinds": ["front"] },
+    { "name": "PR or issue numbers", "regex": "(?<![\\w&/])#\\d{2,6}\\b" },
+    { "name": "commit hashes", "regex": "\\b(?=[0-9a-f]*\\d)(?=[0-9a-f]*[a-f])[0-9a-f]{10,40}\\b", "except_kinds": ["front"] }
+  ]
+}
