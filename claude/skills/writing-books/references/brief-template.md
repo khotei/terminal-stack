@@ -8,9 +8,9 @@ book's language, taken from real sentences.
 ## Contents
 
 - How to fill it
-- The skeleton: §0 The task · §1 Reader and goal · §2 Sources and the order of truth · §3 Style ·
-  §4 Sentences and words · §5 Anatomy · §6 The entry page · §7 Diagrams · §8 Exercises ·
-  §9 Words and terms · §10 Code and facts · §11 What the book must convey · §12 Process ·
+- The skeleton: §0 The task · §1 Reader and goal · §2 Sources and the order of truth · §3 Style
+  (3.3 shared material) · §4 Sentences and words · §5 Anatomy · §6 The entry page · §7 Diagrams ·
+  §8 Exercises · §9 Words and terms · §10 Code and facts · §11 What the book must convey · §12 Process ·
   §13 Acceptance checks · §14 Open questions · §15 What to drop from the sources
 - Why each part is there
 
@@ -110,6 +110,21 @@ Rules:
 | S10 | Asides, history and sources go into side notes, not into the main line. | The main line reads without the side notes. |
 | S11 | Short sentences, present tense, ⟨"we" for shared work, the polite form for the reader⟩. | Average ≤ 20 words; none over 35 (validate.py refuses them). |
 | S12 | A chapter ends with exercises tied to its sections and a "⟨Remember⟩" of 3–5 claims with reasons. | Present in every chapter (validate.py refuses a chapter without them). |
+
+### 3.3 Shared material (word for word; authors copy it, never invent their own)
+
+- **The running example (S7):** ⟨one concrete case in the book's subject, in two or three
+  sentences: who does what, from where to where⟩. Each part's section on it is titled
+  "⟨Our example …⟩".
+- **The version without the idea (S4):** ⟨the plainest working version of the subject, in two
+  or three sentences⟩. Its pains, numbered so chapters can cite "pain 2":
+  1. ⟨pain, as a scenario or a number⟩
+  2. …
+  Each chapter removes one or more of them and says which.
+- **The frame (S8):** three questions every chapter answers: ⟨question 1⟩, ⟨question 2⟩,
+  ⟨question 3⟩.
+- **The neutral domain for base examples:** ⟨one small domain outside the subject, such as an
+  online shop: order, parcel, payment⟩, used by every base example so they connect.
 
 ## 4. Sentences and words: the checklist
 
@@ -239,5 +254,6 @@ duplicate homes of one idea, superseded facts.⟩
 | §0 verbatim request | Agents took requirements from the first source, not a retelling, and kept the owner's words in view while writing. |
 | §2 ranking, "checked, never remembered" | Reviewers in the reference run corrected facts an author recalled wrongly: an order of two events, a count of decisions, a file path, a quotation. |
 | §3.2 "how to check" | Reviewers could apply each rule by search and count, and did: 41 fixes on 64,000 words. |
+| §3.3 shared material | Authors who copy one running example, one naive version and one frame write one book, not eight; the reference brief held all three, but only inside its rules and open questions, where a new brief could miss them. |
 | §4.2 before → after | Canonical examples teach a rule better than a list of edge cases. |
 | §12 notes with ideas | A detailed plan and a check that the text follows it improve coherence in model-written long text (DOC, arXiv 2212.10077); the cold read compares against these ideas. |
