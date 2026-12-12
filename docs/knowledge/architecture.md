@@ -24,7 +24,7 @@ Three ways, chosen by what the tool can read:
 
 | Way | What | Done by | Why this way |
 |---|---|---|---|
-| a symlink to a folder | `rex/` → `~/.config/rex`, `nvim/` → `~/.config/nvim` | `install.sh` | the tool reads the whole folder, and an edit in the repo is live |
+| a symlink to a folder | `rex/` → `~/.config/rex`, `nvim/` → `~/.config/nvim`, each `claude/skills/<skill>/` → `~/.claude/skills/<skill>` | `install.sh` | the tool reads the whole folder, and an edit in the repo is live |
 | a symlink per file | `zsh/*.zsh`, `.zshrc`, `starship.toml`, `git/config`, `lazygit/config.yml`, `claude/settings.json`, `claude/statusline.sh`, `claude/rules/*.md` | `install.sh` | the target folder holds files of the machine's own beside ours |
 | a copy | `rex/settings.plist`, `vorssaint/settings.plist` (Vorssaint also reads its file through a link) | `make settings-save` · `make settings-restore` | a GUI app rewrites or never writes its file, so a link cannot carry its changes back |
 | a run once | fonts, Claude Code plugins and MCP servers | `install.sh` (`claude/plugins-setup.sh`, `claude/mcp-setup.sh`) | they live in the tool's own store, not a config file |
@@ -41,10 +41,13 @@ nothing.
 make check-local ─┐
 make check ───────┤ (the Linux sandbox image, docs/sandbox.md)
 CI ───────────────┼──▶ bash scripts/check.sh ──▶ Rex · plists · Neovim · zsh -n · bash -n ·
-/check · the hook ┘                              provenance ids · instruction sizes · style (soft)
+/check · the hook ┘                              skill scripts · provenance ids · instruction sizes ·
+                                                 style (soft)
 ```
 
-A section whose tool is not installed says `skip`, which proves nothing on that machine. What no
+A section whose tool is not installed says `skip`, which proves nothing on that machine. Skill
+scripts are parsed, and a skill's `scripts/selftest.py` runs whole: it builds a sample and plants
+the defects its scripts must refuse. What no
 validator can show (a keypress, a collision across layers):
 [validation.md](../../.claude/rules/config/validation.md).
 

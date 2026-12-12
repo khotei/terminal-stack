@@ -15,7 +15,8 @@ and slash command, the fast recipes, the parallel-agent workflow, and this repo'
 
 - **Files:** [`settings.json`](./settings.json) → `~/.claude/settings.json`,
   [`statusline.sh`](./statusline.sh) → `~/.claude/statusline.sh`,
-  [`rules/*.md`](./rules/) → `~/.claude/rules/`, [`cc-worktree.sh`](./cc-worktree.sh) → a `$PATH` dir,
+  [`rules/*.md`](./rules/) → `~/.claude/rules/`, [`skills/*/`](./skills/) → `~/.claude/skills/`,
+  [`cc-worktree.sh`](./cc-worktree.sh) → a `$PATH` dir,
   [`mcp-setup.sh`](./mcp-setup.sh) · [`plugins-setup.sh`](./plugins-setup.sh) → run once (by `install.sh`)
 - **Validate:** `bash -n` (shell syntax) + valid JSON (`jq`) + a mock-input status-line render — run by `/check` + CI
 - **Feature:** `F-AGENT-001` … `F-AGENT-004` · **Upstream:** <https://code.claude.com/docs/en>
@@ -472,6 +473,18 @@ The first rule shipped is [`communication-style.md`](./rules/communication-style
   file on its own (like `zsh/*.zsh`), so machine-local rules you keep directly in `~/.claude/rules/`
   coexist, and `./install.sh --prune` only ever removes *our* stale links. Keep each rule focused;
   prefer a new file over growing one past ~200 lines (the upstream size guidance).
+
+### Global skills — `skills/`
+
+Each folder in [`skills/`](./skills/) links whole to `~/.claude/skills/<folder>`, Claude Code's
+**personal skills**, available in every project ([skills](https://code.claude.com/docs/en/skills)).
+A skill folder holds its `SKILL.md` beside its `references/`, `scripts/` and `assets/`, so it links
+as one folder; skills you keep directly in `~/.claude/skills/` coexist.
+
+- [`writing-books`](./skills/writing-books/SKILL.md) — `/writing-books <topic>`: a long teaching
+  book written by parallel authors, reviewed by non-authors, assembled and validated by scripts,
+  published as one page. It starts only by hand (`disable-model-invocation`).
+- A skill's `scripts/selftest.py`, when it has one, runs in `scripts/check.sh`.
 
 ---
 

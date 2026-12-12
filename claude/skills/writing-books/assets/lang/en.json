@@ -1,0 +1,39 @@
+{
+  "ui": {
+    "home": "Home", "book": "Book", "contents": "Contents", "path": "Path", "pager": "Neighbouring pages",
+    "on_this_page": "On this page", "search_placeholder": "Entry, term, chapter", "search_label": "Search the book",
+    "catalog": "Catalogue", "catalog_short": "Catalogue", "catalog_lede": "Every entry of the book by family, with its name, intent, status and home chapter.",
+    "status_title": "Status", "no_family": "No family", "core_only": "Core route only", "core_route": "core route",
+    "chapter_entries": "Entries of chapter {n}",
+    "n_chapters": { "one": "chapter", "other": "chapters" },
+    "n_pages": { "one": "entry page", "other": "entry pages" },
+    "n_entries": { "one": "catalogue entry", "other": "catalogue entries" },
+    "continue": "Continue", "continue_hint": "Where you stopped", "start": "Start", "start_hint": "How to read the book, and the example every chapter returns to",
+    "reference": "Reference", "catalog_hint": "By family and status", "words": "Words", "glossary_hint": "One concept, one word",
+    "legend": "A star marks the chapters of the core route. The other chapters are reference, reached from links and the catalogue.",
+    "part": "Part {n}", "chapter": "Chapter {n}", "reference_chapter": "reference chapter", "minutes": "≈ {n} min read",
+    "backlinks": "Also mentioned in", "anchor": "Link to this section", "missing_entry": "Entry page not found",
+    "figure": "Fig. {n}", "note": "Note {n}", "exercise": "Exercise {n}", "prev": "Back", "next": "Read next",
+    "to_catalog": "To the catalogue", "read": "Read", "mark_read": "Mark as read",
+    "matrix": "Families and statuses", "matrix_hint": "A number opens the cards of that family with that status.",
+    "family": "Family", "total": "Total", "status": "Status", "all_statuses": "all statuses", "cards": "Cards",
+    "all_families": "all families", "shown": "Showing {n} of {m}", "nothing_matches": "No entry matches these filters.",
+    "t_entry": "Entry", "t_term": "Term", "t_chapter": "Chapter", "t_section": "Section",
+    "no_results": "Nothing found. Try the original name or part of a word.",
+    "to_glossary": "To the glossary", "no_definition": "No definition in the glossary.",
+    "theme_system": "System", "theme_light": "Light", "theme_dark": "Dark", "theme_aria": "Theme: {theme}. Press to change"
+  },
+  "views": { "glossary": "Glossary", "sources": "Sources" },
+  "glossary_fields": { "area": "area", "not": "not to confuse with", "source": "source" },
+  "imprint": { "reviewed": "{n} of {m} views reviewed by non-authors", "cold_read": "cold read: {n} pages, {ok} matched the authors' idea", "pending": "not yet run" },
+  "statuses": { "applied": "applied", "partial": "partial", "should": "worth applying", "can": "possible", "not": "not applied" },
+  "tiers": { "F": "full page", "S": "short page", "L": "line in a chapter" },
+  "code_labels": { "ours": "our code", "sketch": "sketch", "base": "base example" },
+  "callouts": { "gotcha": "Common mistake", "unverified": "Unverified", "note": "Note" },
+  "headings": {
+    "question": "Question", "base": "Base example", "idea": "Idea", "without": "Without it here", "ifwe": "If we had it",
+    "ours": "Here", "tradeoff": "Trade-off", "alternatives": "Alternatives and why not", "revisit": "When to revisit",
+    "mistakes": "Common mistakes", "relations": "Relations", "takeaway": "Takeaway", "source": "Source"
+  },
+  "chapter_blocks": { "remember": "Remember", "exercises": "Exercises" }
+}

@@ -1,0 +1,1246 @@
+<title>{{title}}</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="{{fonts_href}}">
+<style>
+/* Layout: a printed textbook in three columns: book tree, text column with a margin for side notes, page contents.
+   Ink: one accent on cool paper; status slots st-1..st-5 follow contract.json's status order and always carry a word.
+   A book overrides any token through book.json "theme" (assemble.py appends it after this block). */
+:root {
+  --bg: #f4f5f8;
+  --bg-head: #f4f5f8;
+  --surface: #ffffff;
+  --surface-2: #eaecf1;
+  --fg: #1a1c25;
+  --fg-2: #3c4050;
+  --muted: #646a7d;
+  --line: #d6d9e2;
+  --line-strong: #b9bdca;
+  --accent: #5a2970;
+  --accent-ink: #4a1f5d;
+  --accent-soft: #f0e8f4;
+  --on-accent: #ffffff;
+  --warn: #a8321f;
+  --warn-soft: #fbece8;
+  --grid-dot: #d3d6df;
+  --code-bg: #eef0f4;
+  --code-kw: #6b2d84;
+  --code-str: #2c6e34;
+  --code-com: #737a8c;
+  --code-num: #9a4a12;
+  --code-ty: #1c5a85;
+  --code-fn: #1a1c25;
+  --code-add: #e3f1e5;
+  --code-del: #f8e5e3;
+  --st-1: #1d6b45;
+  --st-1-bg: #e4f2ea;
+  --st-2: #7f5a00;
+  --st-2-bg: #f6eed6;
+  --st-3: #a33c14;
+  --st-3-bg: #f9e8df;
+  --st-4: #24559a;
+  --st-4-bg: #e4ecf8;
+  --st-5: #555b6c;
+  --st-5-bg: #e8e9ee;
+  --shadow: 0 6px 24px rgba(20, 20, 40, .12);
+
+  --font-body: "Literata", "PT Serif", Georgia, "Times New Roman", serif;
+  --font-ui: "IBM Plex Sans Condensed", "Roboto Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --fs-xs: .75rem;
+  --fs-sm: .8125rem;
+  --fs-ui: .9375rem;
+  --fs-body: 1.0625rem;
+  --fs-h3: 1.1875rem;
+  --fs-h2: 1.5rem;
+  --fs-h1: 2.25rem;
+  --fs-hero: 3.25rem;
+
+  --measure: 68ch;
+  --side: 272px;
+  --toc: 216px;
+  --mcol: 200px;
+  --head-h: 56px;
+  --radius: 3px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13141a; --bg-head: #13141a; --surface: #1b1d25; --surface-2: #242731; --fg: #e3e4eb; --fg-2: #c3c6d2;
+    --muted: #9095a6; --line: #2f3340; --line-strong: #474c5c; --accent: #c99be0; --accent-ink: #dcb8ee; --accent-soft: #2c2235;
+    --on-accent: #1a1022; --warn: #ff8f7c; --warn-soft: #3a211e; --grid-dot: #2c303c; --code-bg: #1e2029; --code-kw: #d2a6ea;
+    --code-str: #9fd38e; --code-com: #868c9e; --code-num: #f0a56e; --code-ty: #84c3ee; --code-fn: #e3e4eb; --code-add: #1d3324;
+    --code-del: #3b2220; --st-1: #79d4a0; --st-1-bg: #1b3326; --st-2: #e8c063; --st-2-bg: #362d14;
+    --st-3: #f39a6a; --st-3-bg: #3b2418; --st-4: #8cb7f2; --st-4-bg: #1c2a40; --st-5: #a6abbb; --st-5-bg: #2a2d37;
+    --shadow: 0 6px 24px rgba(0, 0, 0, .5);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13141a; --bg-head: #13141a; --surface: #1b1d25; --surface-2: #242731; --fg: #e3e4eb; --fg-2: #c3c6d2;
+  --muted: #9095a6; --line: #2f3340; --line-strong: #474c5c; --accent: #c99be0; --accent-ink: #dcb8ee; --accent-soft: #2c2235;
+  --on-accent: #1a1022; --warn: #ff8f7c; --warn-soft: #3a211e; --grid-dot: #2c303c; --code-bg: #1e2029; --code-kw: #d2a6ea;
+  --code-str: #9fd38e; --code-com: #868c9e; --code-num: #f0a56e; --code-ty: #84c3ee; --code-fn: #e3e4eb; --code-add: #1d3324;
+  --code-del: #3b2220; --st-1: #79d4a0; --st-1-bg: #1b3326; --st-2: #e8c063; --st-2-bg: #362d14;
+  --st-3: #f39a6a; --st-3-bg: #3b2418; --st-4: #8cb7f2; --st-4-bg: #1c2a40; --st-5: #a6abbb; --st-5-bg: #2a2d37;
+  --shadow: 0 6px 24px rgba(0, 0, 0, .5);
+  color-scheme: dark;
+}
+
+/* ---------- base ---------- */
+[hidden] { display: none !important; }
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: var(--fs-body); line-height: 1.65;
+  font-optical-sizing: auto; text-rendering: optimizeLegibility;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 35; background: var(--bg-head);
+}
+a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: 1px; }
+a:hover { color: var(--accent-ink); text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[id] { scroll-margin-top: calc(var(--head-h) + env(safe-area-inset-top, 0px) + 16px); }
+h1, h2, h3, h4 { font-family: var(--font-ui); line-height: 1.2; text-wrap: balance; color: var(--fg); }
+h1 { font-size: var(--fs-h1); font-weight: 700; letter-spacing: -.01em; margin: 0 0 .5rem; }
+h2 { font-size: var(--fs-h2); font-weight: 600; margin: 2.5rem 0 .75rem; }
+h3 { font-size: var(--fs-h3); font-weight: 600; margin: 1.75rem 0 .5rem; }
+p, ul, ol, dl { margin: 0 0 1rem; }
+ul, ol { padding-left: 1.4em; }
+li + li { margin-top: .3rem; }
+code, kbd, samp { font-family: var(--font-mono); font-size: .86em; }
+:not(pre) > code { background: var(--code-bg); padding: .08em .3em; border-radius: 2px; overflow-wrap: anywhere; }
+strong { font-weight: 600; }
+button { font: inherit; color: inherit; }
+img, svg { max-width: 100%; }
+dfn { font-style: normal; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+
+/* ---------- top bar ---------- */
+.topbar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30; height: var(--head-h);
+  display: flex; align-items: center; gap: 12px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  background: var(--bg-head); border-bottom: 1px solid var(--line);
+  font-family: var(--font-ui); font-size: var(--fs-ui);
+}
+.brand { display: flex; align-items: baseline; gap: 10px; color: var(--fg); text-decoration: none; white-space: nowrap; min-width: 0; }
+.brand:hover { color: var(--fg); text-decoration: none; }
+.brand-mark { width: 22px; height: 22px; color: var(--accent); align-self: center; flex: none; }
+.brand-name { font-weight: 700; font-size: 1.0625rem; letter-spacing: .01em; overflow: hidden; text-overflow: ellipsis; }
+.icon-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; min-width: 36px; padding: 0 10px;
+  border: 1px solid var(--line); background: var(--surface); border-radius: var(--radius); cursor: pointer; color: var(--fg-2);
+  font-family: var(--font-ui); font-size: var(--fs-sm); white-space: nowrap; text-decoration: none;
+}
+.icon-btn:hover { border-color: var(--line-strong); color: var(--fg); text-decoration: none; }
+.icon-btn svg { width: 18px; height: 18px; flex: none; }
+.menu-btn { display: none; }
+.search { position: relative; flex: 1 1 260px; max-width: 420px; margin-left: auto; min-width: 0; }
+.search input {
+  width: 100%; height: 36px; padding: 0 10px 0 34px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface); color: var(--fg); font-family: var(--font-ui); font-size: var(--fs-ui);
+}
+.search input::placeholder { color: var(--muted); }
+.search > svg { position: absolute; left: 10px; top: 9px; width: 18px; height: 18px; color: var(--muted); pointer-events: none; }
+.search-results {
+  position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 50; list-style: none; margin: 0; padding: 6px;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); box-shadow: var(--shadow);
+  max-height: min(70vh, 480px); overflow: auto; min-width: min(380px, calc(100vw - 32px));
+}
+.search-results li + li { margin-top: 0; }
+.search-results a { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; padding: 7px 8px; color: var(--fg); text-decoration: none; border-radius: 2px; }
+.search-results a.active, .search-results a:hover { background: var(--accent-soft); }
+.sr-type { grid-row: span 2; font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding-top: 2px; width: 64px; }
+.sr-label { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.sr-sub { color: var(--muted); font-size: var(--fs-sm); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sr-empty { padding: 8px; color: var(--muted); }
+.top-catalog .lbl, .theme-btn .lbl { display: inline; }
+
+/* ---------- shell grid ---------- */
+.shell {
+  display: grid; grid-template-columns: var(--side) minmax(0, 1fr) var(--toc); column-gap: 40px;
+  max-width: 1640px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 72px;
+}
+.sidebar {
+  position: sticky; top: calc(var(--head-h) + env(safe-area-inset-top, 0px)); align-self: start;
+  max-height: calc(100vh - var(--head-h) - env(safe-area-inset-top, 0px)); overflow: auto; overscroll-behavior: contain;
+  padding-block: 24px 40px; font-family: var(--font-ui); font-size: var(--fs-ui); min-width: 0;
+}
+main { min-width: 0; padding-block: 20px 0; }
+.toc-rail {
+  position: sticky; top: calc(var(--head-h) + env(safe-area-inset-top, 0px)); align-self: start;
+  max-height: calc(100vh - var(--head-h) - env(safe-area-inset-top, 0px)); overflow: auto;
+  padding-block: 28px 40px; font-family: var(--font-ui); font-size: var(--fs-sm); min-width: 0;
+}
+.views { max-width: var(--measure); }
+.scrim { display: none; }
+
+/* ---------- sidebar tree ---------- */
+.nav-top, .nav-bottom { list-style: none; padding: 0; margin: 0 0 14px; }
+.nav-top li + li, .nav-bottom li + li { margin-top: 0; }
+.nav-link { display: flex; align-items: baseline; gap: 8px; padding: 4px 8px; color: var(--fg-2); text-decoration: none; border-radius: 2px; min-width: 0; }
+.nav-link:hover { background: var(--surface-2); color: var(--fg); text-decoration: none; }
+.nav-link[aria-current="page"] { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+.nav-link .t { min-width: 0; overflow-wrap: anywhere; }
+.nav-link .n { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 1.6em; text-align: right; flex: none; }
+.nav-link .star { color: var(--accent); font-size: .8em; flex: none; }
+.nav-link.is-read::after, .pcard.is-read .pc-name::after {
+  content: ""; flex: none; width: 9px; height: 5px; margin-left: auto; border: solid var(--st-1); border-width: 0 0 2px 2px;
+  transform: translateY(-3px) rotate(-45deg);
+}
+.core-filter { display: flex; align-items: center; gap: 8px; padding: 8px; margin: 0 0 12px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--fg-2); font-size: var(--fs-sm); cursor: pointer; }
+.core-filter input { accent-color: var(--accent); margin: 0; }
+.nav-part { margin: 0 0 14px; }
+.nav-part-title { margin: 0 0 4px; padding: 0 8px; font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 600; }
+.nav-part ol { list-style: none; padding: 0; margin: 0; }
+.nav-part li + li { margin-top: 0; }
+.nav-row { display: flex; align-items: flex-start; }
+.nav-row .nav-link { flex: 1; }
+.nav-toggle { flex: none; width: 28px; height: 28px; border: 0; background: none; cursor: pointer; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; border-radius: 2px; }
+.nav-toggle:hover { background: var(--surface-2); color: var(--fg); }
+.nav-toggle svg { width: 14px; height: 14px; transition: transform .15s; }
+.nav-toggle[aria-expanded="true"] svg { transform: rotate(90deg); }
+.nav-pats { padding-left: 28px !important; margin: 2px 0 6px !important; border-left: 1px solid var(--line); margin-left: 20px !important; }
+.nav-pats .nav-link { font-size: var(--fs-sm); padding-block: 3px; }
+.core-only .nav-ch[data-core="0"] { display: none; }
+.core-only .nav-part:not(:has(.nav-ch[data-core="1"])) { display: none; }
+
+/* ---------- toc ---------- */
+.toc-title { margin: 0 0 8px; font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 600; }
+.toc-list { list-style: none; padding: 0; margin: 0; border-left: 1px solid var(--line); }
+.toc-list li + li { margin-top: 0; }
+.toc-list a { display: block; padding: 3px 0 3px 12px; margin-left: -1px; border-left: 2px solid transparent; color: var(--fg-2); text-decoration: none; line-height: 1.35; }
+.toc-list a:hover { color: var(--fg); }
+.toc-list a.l3 { padding-left: 24px; color: var(--muted); }
+.toc-list a.active { border-left-color: var(--accent); color: var(--accent-ink); }
+.toc-m { display: none; margin: 0 0 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); font-family: var(--font-ui); font-size: var(--fs-sm); }
+.toc-m summary { padding: 8px 12px; cursor: pointer; font-weight: 600; color: var(--fg-2); }
+.toc-m .toc-list { margin: 0 12px 12px; }
+
+/* ---------- crumbs & pager ---------- */
+.crumbs { font-family: var(--font-ui); font-size: var(--fs-sm); color: var(--muted); margin: 0 0 18px; }
+.crumbs ol { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 4px 0; }
+.crumbs li + li { margin-top: 0; }
+.crumbs li + li::before { content: "›"; margin: 0 8px; color: var(--line-strong); }
+.crumbs a { color: var(--fg-2); text-decoration: none; }
+.crumbs a:hover { color: var(--accent); text-decoration: underline; }
+.pager { max-width: var(--measure); margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); font-family: var(--font-ui); }
+.pager-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pager a.pg { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); text-decoration: none; color: var(--fg); background: var(--surface); min-width: 0; }
+.pager a.pg:hover { border-color: var(--accent); }
+.pager a.pg.next { text-align: right; grid-column: 2; }
+.pager .pg-k { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+.pager .pg-t { font-weight: 600; overflow-wrap: anywhere; }
+.pager-aux { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+.read-btn[aria-pressed="true"] { border-color: var(--st-1); color: var(--st-1); background: var(--st-1-bg); }
+
+/* ---------- views: shared text devices ---------- */
+.view > h1 { margin-top: 0; }
+.eyebrow { font-family: var(--font-ui); font-size: var(--fs-sm); text-transform: uppercase; letter-spacing: .09em; color: var(--accent); font-weight: 600; margin: 0 0 6px; }
+.ch-opener { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 20px; align-items: end; margin: 0 0 8px; }
+.ch-numeral { font-family: var(--font-ui); font-weight: 700; font-size: 4.5rem; line-height: .82; color: var(--accent); font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.ch-opener h1 { margin: 0; }
+.vmeta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-family: var(--font-ui); font-size: var(--fs-sm); color: var(--muted); margin: 10px 0 28px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.vmeta .core-tag { color: var(--accent); font-weight: 600; }
+.lede { font-size: 1.125rem; color: var(--fg-2); }
+.hanchor { margin-left: .35em; font-weight: 400; color: var(--line-strong); text-decoration: none; opacity: 0; transition: opacity .12s; }
+h2:hover .hanchor, h3:hover .hanchor, .hanchor:focus { opacity: 1; }
+.target-flash { animation: flash 1.6s ease-out; }
+@keyframes flash { from { background: var(--accent-soft); } to { background: transparent; } }
+
+/* side notes: margin on wide screens, tap-to-open elsewhere */
+.sn-mark {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 1.35em; height: 1.35em; padding: 0 .25em; margin: 0 .1em;
+  vertical-align: .35em; font-family: var(--font-ui); font-size: .68em; font-weight: 600; line-height: 1;
+  color: var(--accent); background: var(--accent-soft); border: 0; border-radius: 2px; cursor: pointer;
+}
+.sn-body { display: none; }
+.sn.open .sn-body {
+  display: block; margin: .5rem 0 .75rem; padding: 10px 12px; background: var(--surface-2); border-radius: var(--radius);
+  font-family: var(--font-ui); font-size: var(--fs-sm); line-height: 1.5; color: var(--fg-2);
+}
+.sn-num { font-weight: 700; color: var(--accent); margin-right: .45em; }
+
+/* glossary terms */
+dfn.term { border-bottom: 1px dotted var(--accent); cursor: help; }
+dfn.term:hover, dfn.term:focus { background: var(--accent-soft); }
+.tip {
+  position: fixed; z-index: 60; max-width: min(360px, calc(100vw - 32px)); padding: 12px 14px;
+  background: var(--surface); color: var(--fg); border: 1px solid var(--line-strong); border-radius: var(--radius); box-shadow: var(--shadow);
+  font-family: var(--font-ui); font-size: var(--fs-sm); line-height: 1.45;
+}
+.tip strong { display: block; font-size: var(--fs-ui); margin-bottom: 4px; }
+.tip p { margin: 0 0 8px; color: var(--fg-2); }
+.tip a { font-weight: 600; }
+
+/* callouts */
+.callout { margin: 1.5rem 0; padding: 12px 16px; background: var(--surface-2); border-radius: var(--radius); font-size: .97em; }
+.callout::before { display: block; margin-bottom: 4px; font-family: var(--font-ui); font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--fg-2); }
+.callout > :last-child { margin-bottom: 0; }
+.callout.gotcha { background: var(--warn-soft); }
+.callout.gotcha::before { color: var(--warn); }
+.callout.unverified { background: transparent; border: 1px dashed var(--line-strong); }
+.callout.unverified::before { color: var(--muted); }
+.callout.note::before { color: var(--accent); }
+.callout[data-label]::before { content: attr(data-label); }
+q[data-unverified]::after, blockquote[data-unverified]::after { content: " · " attr(data-unverified-label); font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--muted); }
+
+/* code */
+figure { margin: 1.5rem 0; min-width: 0; }
+figure.code { border: 1px solid var(--line); border-radius: var(--radius); background: var(--code-bg); overflow: hidden; }
+figure.code figcaption {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 6px 12px; border-bottom: 1px solid var(--line);
+  background: var(--surface); font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--muted); min-width: 0;
+}
+figure.code figcaption a { overflow-wrap: anywhere; }
+.code-label { font-family: var(--font-ui); font-size: var(--fs-xs); font-weight: 600; text-transform: uppercase; letter-spacing: .07em; padding: 1px 6px; border-radius: 2px; }
+.code-label-ours { color: var(--st-1); background: var(--st-1-bg); }
+.code-label-sketch { color: var(--st-3); background: var(--st-3-bg); }
+.code-label-base { color: var(--st-4); background: var(--st-4-bg); }
+pre { margin: 0; padding: 14px 16px; overflow-x: auto; font-family: var(--font-mono); font-size: .8125rem; line-height: 1.6; tab-size: 2; color: var(--fg); }
+:not(figure) > pre { background: var(--code-bg); border-radius: var(--radius); margin: 1.25rem 0; }
+pre code { font-size: inherit; background: none; padding: 0; }
+.t-kw { color: var(--code-kw); }
+.t-str { color: var(--code-str); }
+.t-com { color: var(--code-com); font-style: italic; }
+.t-num { color: var(--code-num); }
+.t-ty { color: var(--code-ty); }
+.t-fn { color: var(--code-fn); font-weight: 600; }
+.ln { display: inline-block; min-width: 100%; }
+.ln.add { background: var(--code-add); }
+.ln.del { background: var(--code-del); }
+.ln.hunk { color: var(--muted); }
+
+/* diagrams */
+figure.diagram { border: 1px solid var(--line); border-radius: var(--radius); background-color: var(--surface);
+  background-image: radial-gradient(var(--grid-dot) .9px, transparent .9px); background-size: 16px 16px; }
+.dscroll { overflow-x: auto; padding: 16px; }
+.diagram svg { display: block; width: 100%; height: auto; margin: 0 auto; color: var(--fg); font-family: var(--font-ui); font-size: 12px; }
+.diagram svg text { fill: currentColor; stroke: none; }
+.diagram svg .d-box { fill: var(--surface); stroke: currentColor; stroke-width: 1.25; }
+.diagram svg .d-fill { fill: var(--surface-2); }
+.diagram svg .d-accent { color: var(--accent); }
+.diagram svg .d-box.d-accent { fill: var(--accent-soft); }
+.diagram svg .d-muted { color: var(--muted); }
+.diagram svg .d-warn { color: var(--warn); }
+.diagram svg .d-arrow { fill: none; stroke: currentColor; stroke-width: 1.25; }
+.diagram svg .d-dash { stroke-dasharray: 4 3; }
+.diagram svg .d-head { fill: currentColor; stroke: none; }
+.diagram svg .d-num circle { fill: var(--accent); stroke: none; }
+.diagram svg .d-num text { fill: var(--on-accent); font-weight: 700; }
+.diagram figcaption { padding: 10px 16px 12px; border-top: 1px solid var(--line); background: var(--surface); font-size: .92em; font-style: italic; color: var(--fg-2); }
+.fig-num { font-style: normal; font-family: var(--font-ui); font-weight: 600; color: var(--accent); margin-right: .5em; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; margin: 1.5rem 0; }
+.pair > figure { margin: 0; }
+
+/* tables */
+.table-wrap { overflow-x: auto; margin: 1.5rem 0; border: 1px solid var(--line); border-radius: var(--radius); }
+table { border-collapse: collapse; width: 100%; font-size: .94em; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-ui); font-weight: 600; background: var(--surface-2); }
+tr:last-child td { border-bottom: 0; }
+
+/* chapter end */
+.remember { margin: 3rem 0 0; padding: 18px 20px 6px; background: var(--accent-soft); border-radius: var(--radius); }
+.remember h2 { margin-top: 0; color: var(--accent-ink); }
+.exercises > ol { list-style: none; padding: 0; }
+.exercises li { padding: 14px 0; border-top: 1px solid var(--line); margin: 0; }
+.ex-num { display: block; font-family: var(--font-ui); font-size: var(--fs-sm); font-weight: 700; color: var(--accent); }
+.ex-kind { font-family: var(--font-ui); font-size: var(--fs-xs); font-weight: 600; text-transform: uppercase; letter-spacing: .07em; padding: 1px 6px; margin-right: .4em; background: var(--surface-2); color: var(--fg-2); border-radius: 2px; }
+.ex-ref { font-family: var(--font-ui); font-size: var(--fs-sm); color: var(--muted); white-space: nowrap; }
+details { margin: .5rem 0 0; }
+details > summary { cursor: pointer; font-family: var(--font-ui); font-size: var(--fs-sm); font-weight: 600; color: var(--accent); }
+details[open] > summary { margin-bottom: .5rem; }
+.exercises details > :not(summary) { font-size: .96em; }
+
+/* entry page */
+.pmeta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 4px 0 26px; padding-bottom: 14px; border-bottom: 1px solid var(--line); font-family: var(--font-ui); font-size: var(--fs-sm); color: var(--muted); }
+.pmeta .glyph { width: 22px; height: 22px; color: var(--accent); }
+.pmeta-gloss { color: var(--fg-2); font-size: var(--fs-ui); }
+.pmeta .sep { color: var(--line-strong); }
+h2.pp { display: flex; align-items: center; gap: 10px; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+h2.pp[data-pp="question"] { border-top: 0; padding-top: 0; margin-top: 0; }
+.pp-ico { flex: none; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; color: var(--accent); background: var(--accent-soft); border-radius: 2px; }
+.pp-ico svg { width: 16px; height: 16px; }
+.pp-question { font-size: 1.25rem; line-height: 1.45; font-style: italic; color: var(--fg); }
+.pp-question strong { font-weight: 600; }
+.pp-solution { padding: 12px 16px; border: 1px solid var(--accent); border-radius: var(--radius); background: var(--surface); }
+.tradeoff { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 14px; margin: 1rem 0 1.5rem; }
+.tradeoff > div { min-width: 0; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-top-width: 3px; border-radius: var(--radius); font-size: .95em; }
+.tradeoff > div:nth-child(1) { border-top-color: var(--st-1); }
+.tradeoff > div:nth-child(2) { border-top-color: var(--st-3); }
+.tradeoff > div:nth-child(3) { border-top-color: var(--st-4); }
+.tradeoff h3 { margin: 0 0 6px; font-size: var(--fs-ui); text-transform: uppercase; letter-spacing: .07em; }
+.tradeoff ul { padding-left: 1.1em; margin: 0; }
+ul.relations { list-style: none; padding: 0; }
+ul.relations li { padding: 8px 0; border-bottom: 1px solid var(--line); margin: 0; }
+ul.relations li > a:first-child { display: inline-block; font-family: var(--font-ui); font-weight: 600; padding: 1px 8px; margin-right: 4px; border: 1px solid var(--line-strong); border-radius: 2px; text-decoration: none; }
+ul.relations li > a:first-child:hover { border-color: var(--accent); }
+.backlinks { margin-top: 2.5rem; font-family: var(--font-ui); font-size: var(--fs-sm); color: var(--muted); }
+.backlinks h2 { font-size: var(--fs-ui); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0 0 6px; }
+.backlinks ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.backlinks li + li { margin-top: 0; }
+.backlinks a { display: inline-block; padding: 2px 8px; border: 1px solid var(--line); border-radius: 2px; text-decoration: none; color: var(--fg-2); }
+
+/* status badge: the word, plus a shape per status */
+.badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 1px 8px 1px 6px; border-radius: 2px; white-space: nowrap;
+  font-family: var(--font-ui); font-size: var(--fs-xs); font-weight: 600; letter-spacing: .02em; line-height: 1.6;
+}
+.badge-mark { width: 9px; height: 9px; border: 1.5px solid currentColor; border-radius: 50%; flex: none; }
+.st-1 { color: var(--st-1); background: var(--st-1-bg); }
+.st-1 .badge-mark { background: currentColor; }
+.st-2 { color: var(--st-2); background: var(--st-2-bg); }
+.st-2 .badge-mark { background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+.st-3 { color: var(--st-3); background: var(--st-3-bg); }
+.st-3 .badge-mark { background: radial-gradient(currentColor 28%, transparent 34%); }
+.st-4 { color: var(--st-4); background: var(--st-4-bg); }
+.st-5 { color: var(--st-5); background: var(--st-5-bg); }
+.st-5 .badge-mark { background: linear-gradient(135deg, transparent 42%, currentColor 42% 58%, transparent 58%); }
+.glyph { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* entry card in a chapter, and an entry line */
+a.entry-card {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 14px; align-items: start; margin: 1.25rem 0; padding: 12px 14px;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--fg); text-decoration: none;
+}
+a.entry-card:hover { border-color: var(--accent); color: var(--fg); }
+a.entry-card .glyph { color: var(--accent); margin-top: 2px; }
+.pc-body { display: flex; flex-direction: column; min-width: 0; }
+.pc-name { font-family: var(--font-ui); font-weight: 700; font-size: 1.0625rem; }
+.pc-gloss { font-family: var(--font-ui); color: var(--muted); font-size: var(--fs-sm); }
+.pc-intent { font-size: .93em; color: var(--fg-2); margin-top: 4px; }
+a.entry-card.is-missing { border-style: dashed; color: var(--warn); }
+.entry-line { margin: 1.25rem 0; padding: 12px 14px; border: 1px dashed var(--line-strong); border-radius: var(--radius); }
+.entry-line > :last-child { margin-bottom: 0; }
+.pl-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-bottom: 6px; font-family: var(--font-ui); }
+.pl-head .glyph { width: 20px; height: 20px; color: var(--accent); }
+.pl-name { font-size: 1.0625rem; }
+.pl-gloss { color: var(--muted); font-size: var(--fs-sm); }
+
+/* ---------- home ---------- */
+.home-hero { padding: 24px 0 28px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+.home-hero h1 { font-size: var(--fs-hero); line-height: 1.02; letter-spacing: -.02em; margin: 0 0 14px; }
+.home-hero h1 span { color: var(--accent); }
+.home-stats { font-family: var(--font-ui); font-size: var(--fs-sm); color: var(--muted); margin: 0; font-variant-numeric: tabular-nums; }
+.home-entries { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 12px; margin: 0 0 32px; }
+.home-card { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); text-decoration: none; color: var(--fg); min-width: 0; }
+.home-card:hover { border-color: var(--accent); color: var(--fg); }
+.home-card .k { font-family: var(--font-ui); font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .08em; color: var(--accent); font-weight: 600; }
+.home-card .t { font-family: var(--font-ui); font-weight: 700; font-size: 1.125rem; }
+.home-card .d { font-size: var(--fs-sm); color: var(--muted); }
+.home-card.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.home-card.primary .k, .entry.primary .d { color: var(--on-accent); opacity: .85; }
+.home-part { margin: 0 0 22px; }
+.home-part h3 { margin: 0 0 6px; font-size: var(--fs-ui); text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+.home-part ol { list-style: none; padding: 0; margin: 0; }
+.home-part li { margin: 0; border-top: 1px solid var(--line); }
+.home-part li a { display: grid; grid-template-columns: 2.2em minmax(0, 1fr) auto; gap: 10px; padding: 7px 0; color: var(--fg); text-decoration: none; }
+.home-part li a:hover .ht { color: var(--accent); }
+.home-part .hn { font-family: var(--font-ui); color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+.home-part .hc { font-family: var(--font-ui); font-size: var(--fs-sm); color: var(--accent); white-space: nowrap; }
+.legend { font-family: var(--font-ui); font-size: var(--fs-sm); color: var(--muted); }
+
+/* ---------- catalog ---------- */
+.cat-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 0; margin: 0 0 16px; border-block: 1px solid var(--line); font-family: var(--font-ui); font-size: var(--fs-sm); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { padding: 3px 10px; border: 1px solid var(--line); border-radius: 2px; background: var(--surface); cursor: pointer; font-family: var(--font-ui); font-size: var(--fs-sm); color: var(--fg-2); }
+.chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+.cat-filters select { font-family: var(--font-ui); font-size: var(--fs-sm); padding: 4px 6px; border: 1px solid var(--line); border-radius: 2px; background: var(--surface); color: var(--fg); max-width: 100%; }
+.cat-filters label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.cat-filters input[type="checkbox"] { accent-color: var(--accent); margin: 0; }
+.cat-count { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+.matrix td, .matrix th { text-align: center; padding: 6px 8px; }
+.matrix th:first-child, .matrix td:first-child { text-align: left; }
+.matrix button { min-width: 2.2em; padding: 2px 6px; border: 1px solid transparent; background: none; cursor: pointer; font-family: var(--font-ui); font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 600; border-radius: 2px; }
+.matrix button:hover { border-color: var(--accent); }
+.matrix .zero { color: var(--line-strong); }
+.matrix .tot { color: var(--muted); font-family: var(--font-ui); }
+.cat-family { margin-top: 2.5rem; }
+.cat-family > h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; }
+.cat-family > h2 .glyph { color: var(--accent); }
+.cat-family > p { color: var(--muted); margin: 0 0 14px; }
+.cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 12px; }
+.pcard { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; min-width: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--fg); text-decoration: none; }
+.pcard:hover { border-color: var(--accent); color: var(--fg); }
+.pcard .glyph { color: var(--accent); margin-bottom: 4px; }
+.pcard .pc-name { display: flex; align-items: baseline; gap: 6px; overflow-wrap: anywhere; }
+.pcard .pc-intent { flex: 1; }
+.pc-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; font-family: var(--font-ui); font-size: var(--fs-xs); color: var(--muted); }
+.cat-empty { color: var(--muted); font-style: italic; }
+
+/* glossary and sources (generated back matter) */
+.g-meta { display: block; font-family: var(--font-ui); font-size: var(--fs-sm); color: var(--muted); margin-top: 2px; }
+.imprint { font-family: var(--font-ui); font-size: var(--fs-sm); color: var(--fg-2); border-top: 1px solid var(--line); padding-top: 12px; }
+.view[data-view="glossary"] dt { font-family: var(--font-ui); font-weight: 700; font-size: 1.0625rem; margin-top: 1.25rem; }
+.view[data-view="glossary"] dd { margin: 4px 0 0; }
+
+/* ---------- wide: margin notes ---------- */
+@media (min-width: 1440px) {
+  .views { max-width: calc(var(--measure) + var(--mcol) + 32px); padding-right: calc(var(--mcol) + 32px); }
+  .pager { max-width: calc(var(--measure)); }
+  .sn-mark { cursor: default; pointer-events: none; }
+  .sn .sn-body, .sn.open .sn-body {
+    display: block; float: right; clear: right; width: var(--mcol); margin: .3rem calc(-1 * (var(--mcol) + 32px)) .8rem 0; padding: 0;
+    background: none; font-family: var(--font-ui); font-size: var(--fs-sm); line-height: 1.45; color: var(--muted);
+  }
+  .pair { clear: right; }
+}
+/* ---------- medium: no right rail ---------- */
+@media (max-width: 1199px) {
+  .shell { grid-template-columns: var(--side) minmax(0, 1fr); }
+  .toc-rail { display: none; }
+  .toc-m:not([hidden]) { display: block; }
+}
+/* ---------- narrow: drawer ---------- */
+@media (max-width: 959px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .menu-btn { display: inline-flex; }
+  .sidebar {
+    position: fixed; top: 0; bottom: 0; left: 0; z-index: 45; width: min(320px, 86vw); max-height: none;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 16px); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 24px);
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: 16px;
+    background: var(--surface); border-right: 1px solid var(--line); box-shadow: var(--shadow);
+    transform: translateX(-104%); transition: transform .2s ease; visibility: hidden;
+  }
+  body.nav-open .sidebar { transform: none; visibility: visible; }
+  body.nav-open .scrim { display: block; position: fixed; inset: 0; z-index: 44; background: var(--fg); opacity: .35; }
+}
+@media (max-width: 640px) {
+  :root { --fs-h1: 1.875rem; --fs-h2: 1.3125rem; --fs-hero: 2.375rem; }
+  .brand-name { display: none; }
+  .top-catalog .lbl, .theme-btn .lbl { display: none; }
+  .ch-numeral { font-size: 3.25rem; }
+  .pager-row { grid-template-columns: 1fr; }
+  .pager a.pg.next { grid-column: 1; }
+  .cat-count { margin-left: 0; }
+}
+</style>
+</style>
+{{theme_style}}
+
+<header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-controls="sidebar" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <a class="brand" href="#home">
+    <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5h7a1.5 1.5 0 0 1 1.5 1.5v14a2 2 0 0 0-2-2H4zM20 4.5h-7.5"/><path d="M15 9h5M15 13h5M15 17h3"/></svg>
+    <span class="brand-name" id="brand-name"></span>
+  </a>
+  <div class="search" role="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+    <input id="search-input" type="search" autocomplete="off" spellcheck="false" aria-controls="search-results" aria-expanded="false">
+    <ul class="search-results" id="search-results" role="listbox" hidden></ul>
+  </div>
+  <a class="icon-btn top-catalog" id="top-catalog" href="#catalog" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>
+    <span class="lbl" id="top-catalog-lbl"></span>
+  </a>
+  <button class="icon-btn theme-btn" id="theme-btn" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg>
+    <span class="lbl" id="theme-lbl"></span>
+  </button>
+</header>
+
+<div class="shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="scrim" id="scrim"></div>
+  <main id="main">
+    <nav class="crumbs" id="crumbs"></nav>
+    <details class="toc-m" id="toc-m" hidden><summary id="toc-m-title"></summary><ol class="toc-list" id="toc-m-list"></ol></details>
+    <div class="views" id="views">
+
+<section class="view" data-view="home" data-kind="home" data-shell="1">
+  <header class="home-hero">
+    <p class="eyebrow" id="home-eyebrow"></p>
+    <h1 id="home-title"></h1>
+    <p class="lede" id="home-lede"></p>
+    <p class="home-stats" id="home-stats"></p>
+  </header>
+  <div class="home-entries" id="home-entries"></div>
+  <h2 id="home-contents"></h2>
+  <p class="legend" id="home-legend"></p>
+  <div id="home-toc"></div>
+</section>
+
+<!--VIEWS-->
+
+<section class="view" data-view="catalog" data-kind="catalog" data-shell="1">
+  <h1 id="cat-title"></h1>
+  <p class="lede" id="cat-lede"></p>
+  <div id="cat-root"></div>
+</section>
+
+    </div>
+    <nav class="pager" id="pager"></nav>
+  </main>
+  <aside class="toc-rail" id="toc-rail">
+    <p class="toc-title" id="toc-title"></p>
+    <ol class="toc-list" id="toc-list"></ol>
+  </aside>
+</div>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+
+<script type="application/json" id="book-config">{{config_json}}</script>
+<script>
+(() => {
+  'use strict';
+
+  /* ---------- configuration: book.json + contract.json, put here by assemble.py ---------- */
+  const CFG = JSON.parse(document.getElementById('book-config').textContent);
+  const U = CFG.ui;                                   // every visible string, in the book's language
+  const fmt = (s, o) => String(s).replace(/\{(\w+)\}/g, (_, k) => (o[k] == null ? '' : o[k]));
+  const PR = new Intl.PluralRules(CFG.lang || 'en');
+  const plural = (n, forms) => `${n} ${forms[PR.select(n)] || forms.other}`;
+  const STATUS_ORDER = Object.keys(CFG.statuses || {});
+  const STATUS = CFG.statuses || {};
+  const slot = (st) => STATUS_ORDER.indexOf(st) + 1;   // colour slot st-1..st-5 by contract order
+  const TIER = CFG.tiers || {};
+  const FAMILY_ORDER = Object.keys(CFG.families || {});
+  const FAMILY = CFG.families || {};
+  const CODE_LABEL = CFG.code_labels || {};
+  const CALLOUT = CFG.callouts || {};
+  const SHELL_VIEWS = ['home', 'catalog', 'glossary', 'sources'];
+
+  const G = (d) => `<svg class="glyph" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  /* generic glyphs, given to families in contract order unless a family names its own "glyph" path */
+  const GLYPHS = [
+    '<rect x="4" y="4" width="16" height="4"/><rect x="4" y="10" width="16" height="4"/><rect x="4" y="16" width="16" height="4"/>',
+    '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>',
+    '<path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><path d="M12 12l7.8-4.5M12 12v9M12 12L4.2 7.5"/>',
+    '<rect x="3" y="8.5" width="18" height="7" rx="3.5"/><path d="M7 12h9M13.5 9.8L16 12l-2.5 2.2"/>',
+    '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><path d="M10 6.5h7.5V14M6.5 10v7.5H14"/>',
+    '<ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/>',
+    '<circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/><path d="M7.2 12h2.6M14.2 12h2.6M5 4v5.8M19 14.2V20"/>',
+    '<path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 9.6 4.2 4.2 0 0 0 7 18z"/>',
+    '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8" r="1.5"/>',
+    '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 14l2 2 4-4"/>'
+  ];
+  const GLYPH = {};
+  FAMILY_ORDER.forEach((f, i) => { GLYPH[f] = G(FAMILY[f].glyph || GLYPHS[i % GLYPHS.length]); });
+  const GLYPH_NONE = G('<rect x="5" y="5" width="14" height="14"/>');
+  const I = (d) => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  /* icons of the default entry-page sections; a section key without an icon gets none */
+  const PP_ICON = {
+    question: I('<circle cx="8" cy="8" r="6.5"/><path d="M6.2 6.2a1.9 1.9 0 1 1 2.6 1.8c-.5.2-.8.6-.8 1.1v.6"/><circle cx="8" cy="11.6" r=".5" fill="currentColor"/>'),
+    base: I('<rect x="2.5" y="4.5" width="11" height="8.5"/><path d="M2.5 7.5h11M6.5 4.5v3"/>'),
+    idea: I('<path d="M8 1.5v3M8 11.5v3M1.5 8h3M11.5 8h3M3.4 3.4l2 2M10.6 10.6l2 2M3.4 12.6l2-2M10.6 5.4l2-2"/>'),
+    without: I('<circle cx="8" cy="8" r="6"/><path d="M3.8 12.2l8.4-8.4"/>'),
+    ifwe: I('<rect x="2.5" y="2.5" width="11" height="11" stroke-dasharray="2 2"/><path d="M6 8h4M8 6v4"/>'),
+    ours: I('<path d="M5.5 4L2 8l3.5 4M10.5 4L14 8l-3.5 4"/>'),
+    tradeoff: I('<path d="M8 2v12M4.5 14h7M2.5 5h11M4.5 5L2.5 9.5h4zM11.5 5l-2 4.5h4z"/>'),
+    alternatives: I('<path d="M8 14V9M8 9L3.5 3.5M8 9l4.5-5.5M3.5 3.5v2.5M3.5 3.5H6M12.5 3.5H10M12.5 3.5V6"/>'),
+    revisit: I('<path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5v3h-3"/>'),
+    mistakes: I('<path d="M8 2l6.5 12h-13z"/><path d="M8 6.5v3.5"/><circle cx="8" cy="12" r=".5" fill="currentColor"/>'),
+    relations: I('<circle cx="4" cy="8" r="2"/><circle cx="12" cy="4" r="2"/><circle cx="12" cy="12" r="2"/><path d="M5.8 7.1l4.4-2.2M5.8 8.9l4.4 2.2"/>'),
+    takeaway: I('<path d="M3.5 14V2.5M3.5 3h8l-1.5 3 1.5 3h-8"/>'),
+    source: I('<path d="M2.5 3.5h4A1.5 1.5 0 0 1 8 5v8.5A1.5 1.5 0 0 0 6.5 12h-4zM13.5 3.5h-4A1.5 1.5 0 0 0 8 5v8.5A1.5 1.5 0 0 1 9.5 12h4z"/>')
+  };
+  const CARET = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 3.5L10.5 8 6 12.5"/></svg>';
+
+  /* ---------- helpers ---------- */
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const norm = (s) => String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim();
+  const KEY = (CFG.storage_key || 'book') + ':';
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(KEY + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } }
+  };
+  const textOf = (el) => { const c = el.cloneNode(true); $$('.hanchor, .pp-ico, .sn, .fig-num', c).forEach((x) => x.remove()); return c.textContent.replace(/\s+/g, ' ').trim(); };
+  const badge = (p) => p.status && STATUS[p.status]
+    ? `<span class="badge st-${slot(p.status)}" title="${esc(U.status_title)}"><span class="badge-mark" aria-hidden="true"></span>${esc(STATUS[p.status])}${p.note ? ' (' + esc(p.note) + ')' : ''}</span>`
+    : '';
+  const glyph = (f) => GLYPH[f] || GLYPH_NONE;
+  const famName = (f) => (FAMILY[f] ? FAMILY[f].label : f || U.no_family);
+
+  /* ---------- static labels ---------- */
+  const setText = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t || ''; };
+  document.documentElement.lang = CFG.lang || 'en';
+  setText('brand-name', CFG.title);
+  $('#menu-btn').setAttribute('aria-label', U.contents);
+  $('#search-input').placeholder = U.search_placeholder; $('#search-input').setAttribute('aria-label', U.search_label);
+  $('#top-catalog').setAttribute('aria-label', U.catalog); setText('top-catalog-lbl', U.catalog_short);
+  $('#sidebar').setAttribute('aria-label', U.book); $('#crumbs').setAttribute('aria-label', U.path);
+  $('#pager').setAttribute('aria-label', U.pager); $('#toc-rail').setAttribute('aria-label', U.on_this_page);
+  setText('toc-title', U.on_this_page); setText('toc-m-title', U.on_this_page);
+  setText('home-eyebrow', CFG.home && CFG.home.eyebrow); setText('home-title', CFG.title);
+  setText('home-lede', CFG.home && CFG.home.lede); setText('home-contents', U.contents);
+  setText('cat-title', U.catalog); setText('cat-lede', U.catalog_lede);
+
+  /* ---------- collect views ---------- */
+  const viewsRoot = $('#views');
+  const homes = $$('section.view[data-view="home"]', viewsRoot);
+  if (homes.length > 1) homes.filter((h) => h.dataset.shell).forEach((h) => h.remove());
+  const catalogEl = $('section.view[data-view="catalog"]', viewsRoot);
+  $('section.view[data-view="home"]', viewsRoot).dataset.title = U.home;
+  catalogEl.dataset.title = U.catalog;
+  const sections = $$('section.view[data-view]', viewsRoot);
+  const V = new Map();
+  sections.forEach((s) => { V.set(s.dataset.view, s); s.hidden = true; });
+
+  /* ---------- model ---------- */
+  const parts = []; const partByKey = new Map();
+  const chapters = []; const chapById = new Map();
+  const entries = []; const entById = new Map();
+  let lastChapter = null;
+  const rec = (el, kind, chId) => ({
+    id: kind === 'page' ? el.dataset.view : el.id, kind, el, chapter: chId || '',
+    title: el.dataset.title || (kind === 'page' && $('h1', el) ? textOf($('h1', el)) : el.id),
+    gloss: el.dataset.gloss || '', family: el.dataset.family || '', status: el.dataset.status || '',
+    note: el.dataset.statusNote || '', tier: el.dataset.tier || (kind === 'line' ? 'L' : ''), intent: el.dataset.intent || ''
+  });
+  for (const s of sections) {
+    const kind = s.dataset.kind;
+    if (kind === 'chapter') {
+      const pk = s.dataset.part || '';
+      let p = partByKey.get(pk);
+      if (!p) { p = { key: pk, title: s.dataset.partTitle || '', chapters: [] }; partByKey.set(pk, p); parts.push(p); }
+      const h1 = $('h1', s);
+      const c = { id: s.dataset.view, num: s.dataset.num || '', title: s.dataset.title || (h1 ? textOf(h1) : s.dataset.view), core: s.dataset.core === '1', part: p, el: s, pages: [] };
+      p.chapters.push(c); chapters.push(c); chapById.set(c.id, c); lastChapter = c;
+    } else if (kind === 'entry') {
+      const p = rec(s, 'page', s.dataset.chapter || (lastChapter && lastChapter.id));
+      entries.push(p); entById.set(p.id, p);
+    }
+  }
+  entries.forEach((p) => { const c = chapById.get(p.chapter); if (c) c.pages.push(p); });
+  $$('.entry-line[id]', viewsRoot).forEach((el) => {
+    const v = el.closest('section.view');
+    const chId = v ? (v.dataset.kind === 'chapter' ? v.dataset.view : v.dataset.chapter || '') : '';
+    const p = rec(el, 'line', chId);
+    entries.push(p); entById.set(p.id, p);
+  });
+  const hasCatalog = entries.length > 0;
+  if (!hasCatalog) { V.delete('catalog'); catalogEl.remove(); } else $('#top-catalog').hidden = false;
+
+  const order = ['home'];
+  for (const s of sections) { const id = s.dataset.view; if (!SHELL_VIEWS.includes(id) && V.has(id)) order.push(id); }
+  ['glossary', 'sources'].forEach((id) => { if (V.has(id)) order.push(id); });
+
+  const viewTitle = (id) => {
+    const s = V.get(id); if (!s) return id;
+    const c = chapById.get(id); if (c) return `${c.num}. ${c.title}`;
+    const p = entById.get(id); if (p) return p.title;
+    return s.dataset.title || (($('h1', s) && textOf($('h1', s))) || id);
+  };
+  const isCore = (id) => {
+    const c = chapById.get(id); if (c) return c.core;
+    const p = entById.get(id); if (p) { const pc = chapById.get(p.chapter); return !!(pc && pc.core); }
+    return true;
+  };
+  const hasCore = chapters.some((c) => c.core);
+
+  /* backlinks: which views link to each target */
+  const backlinks = new Map();
+  $$('a[href^="#"]', viewsRoot).forEach((a) => {
+    const t = a.getAttribute('href').slice(1); const v = a.closest('section.view'); if (!v || !t) return;
+    const from = v.dataset.view; if (from === t) return;
+    if (!backlinks.has(t)) backlinks.set(t, new Set());
+    backlinks.get(t).add(from);
+  });
+
+  /* ---------- per-viewer state (browser storage, optional) ---------- */
+  const readSet = new Set(store.get('read', []));
+  let coreOnly = hasCore && !!store.get('coreOnly', false);
+  let current = null;
+
+  /* ---------- sidebar ---------- */
+  const sidebar = $('#sidebar');
+  const navLink = (id, inner) => `<a class="nav-link" href="#${id}" data-nav="${id}">${inner}</a>`;
+  function buildSidebar() {
+    let h = '<ul class="nav-top">';
+    h += `<li>${navLink('home', `<span class="t">${esc(U.home)}</span>`)}</li>`;
+    for (const s of sections) if (s.dataset.kind === 'front' && V.has(s.dataset.view)) h += `<li>${navLink(s.dataset.view, `<span class="t">${esc(viewTitle(s.dataset.view))}</span>`)}</li>`;
+    if (hasCatalog) h += `<li>${navLink('catalog', `<span class="t">${esc(U.catalog)}</span>`)}</li>`;
+    h += '</ul>';
+    if (hasCore) h += `<label class="core-filter"><input type="checkbox" id="core-only"> ${esc(U.core_only)}</label>`;
+    for (const p of parts) {
+      h += `<div class="nav-part"><p class="nav-part-title">${esc(p.key ? p.key + '. ' : '')}${esc(p.title)}</p><ol>`;
+      for (const c of p.chapters) {
+        const sub = c.pages.length
+          ? `<button class="nav-toggle" type="button" aria-expanded="false" aria-label="${esc(fmt(U.chapter_entries, { n: c.num }))}" data-toggle="${c.id}">${CARET}</button>` : '';
+        h += `<li class="nav-ch" data-core="${c.core ? 1 : 0}" data-ch="${c.id}"><div class="nav-row">${navLink(c.id, `<span class="n">${esc(c.num)}</span><span class="t">${esc(c.title)}</span>${c.core ? `<span class="star" title="${esc(U.core_route)}" aria-label="${esc(U.core_route)}">★</span>` : ''}`)}${sub}</div>`;
+        if (c.pages.length) h += `<ol class="nav-pats" id="navp-${c.id}" hidden>${c.pages.map((pp) => `<li>${navLink(pp.id, `<span class="t">${esc(pp.title)}</span>`)}</li>`).join('')}</ol>`;
+        h += '</li>';
+      }
+      h += '</ol></div>';
+    }
+    h += '<ul class="nav-bottom">';
+    for (const s of sections) if (s.dataset.kind === 'back' && V.has(s.dataset.view)) h += `<li>${navLink(s.dataset.view, `<span class="t">${esc(viewTitle(s.dataset.view))}</span>`)}</li>`;
+    h += '</ul>';
+    sidebar.innerHTML = h;
+    sidebar.addEventListener('click', (e) => {
+      const t = e.target.closest('[data-toggle]');
+      if (t) { const ol = $('#navp-' + t.dataset.toggle); const open = ol.hidden; ol.hidden = !open; t.setAttribute('aria-expanded', String(open)); }
+    });
+    const cb = $('#core-only', sidebar);
+    if (cb) { cb.checked = coreOnly; cb.addEventListener('change', () => setCoreOnly(cb.checked)); }
+    applyCoreOnly();
+    refreshRead();
+  }
+  function setCoreOnly(v) { coreOnly = v; store.set('coreOnly', v); applyCoreOnly(); if (catalogBuilt) renderCatalog(); }
+  function applyCoreOnly() {
+    sidebar.classList.toggle('core-only', coreOnly);
+    const a = $('#core-only'); if (a) a.checked = coreOnly;
+    const b = $('#cat-core'); if (b) b.checked = coreOnly;
+  }
+  function refreshRead() {
+    $$('[data-nav]', sidebar).forEach((a) => a.classList.toggle('is-read', readSet.has(a.dataset.nav)));
+    $$('.pcard[data-id]').forEach((a) => a.classList.toggle('is-read', readSet.has(a.dataset.id)));
+  }
+  function markSidebar(id) {
+    $$('[aria-current]', sidebar).forEach((a) => a.removeAttribute('aria-current'));
+    const a = $(`[data-nav="${CSS.escape(id)}"]`, sidebar); if (a) a.setAttribute('aria-current', 'page');
+    const p = entById.get(id);
+    const chId = chapById.has(id) ? id : (p && p.kind === 'page' ? p.chapter : null);
+    if (chId) {
+      const ol = $('#navp-' + chId); const t = $(`[data-toggle="${CSS.escape(chId)}"]`, sidebar);
+      if (ol && ol.hidden) { ol.hidden = false; if (t) t.setAttribute('aria-expanded', 'true'); }
+    }
+    if (a && window.matchMedia('(min-width: 960px)').matches) {
+      const r = a.getBoundingClientRect(), sr = sidebar.getBoundingClientRect();
+      if (r.top < sr.top || r.bottom > sr.bottom) a.scrollIntoView({ block: 'center' });
+    }
+  }
+
+  /* ---------- home ---------- */
+  function buildHome() {
+    const home = V.get('home'); if (!home || !home.dataset.shell) return;
+    const pages = entries.filter((p) => p.kind === 'page').length;
+    const bits = [plural(chapters.length, U.n_chapters)];
+    if (hasCatalog) bits.push(plural(pages, U.n_pages), plural(entries.length, U.n_entries));
+    $('#home-stats').textContent = bits.join(' · ');
+    const fronts = sections.filter((s) => s.dataset.kind === 'front').map((s) => s.dataset.view);
+    const first = fronts[0] || (chapters[0] && chapters[0].id);
+    let e = '';
+    const last = store.get('last', null);
+    if (last && V.has(last) && last !== 'home' && last !== first) e += `<a class="home-card primary" href="#${last}"><span class="k">${esc(U.continue)}</span><span class="t">${esc(viewTitle(last))}</span><span class="d">${esc(U.continue_hint)}</span></a>`;
+    if (first) e += `<a class="home-card${e ? '' : ' primary'}" href="#${first}"><span class="k">${esc(U.start)}</span><span class="t">${esc(viewTitle(first))}</span><span class="d">${esc(U.start_hint)}</span></a>`;
+    if (hasCatalog) e += `<a class="home-card" href="#catalog"><span class="k">${esc(U.reference)}</span><span class="t">${esc(U.catalog)}</span><span class="d">${esc(U.catalog_hint)}</span></a>`;
+    if (V.has('glossary')) e += `<a class="home-card" href="#glossary"><span class="k">${esc(U.words)}</span><span class="t">${esc(viewTitle('glossary'))}</span><span class="d">${esc(U.glossary_hint)}</span></a>`;
+    $('#home-entries').innerHTML = e;
+    $('#home-legend').textContent = hasCore ? U.legend : '';
+    let t = '';
+    for (const p of parts) {
+      t += `<div class="home-part"><h3>${esc(p.key ? fmt(U.part, { n: p.key }) + '. ' : '')}${esc(p.title)}</h3><ol>`;
+      for (const c of p.chapters) t += `<li><a href="#${c.id}"><span class="hn">${esc(c.num)}</span><span class="ht">${esc(c.title)}</span><span class="hc">${c.core ? '★' : ''}</span></a></li>`;
+      t += '</ol></div>';
+    }
+    $('#home-toc').innerHTML = t;
+  }
+
+  /* ---------- highlighter (TS/JS, diff, plain) ---------- */
+  const KW = new Set(('abstract as asserts async await break case catch class const continue declare default def delete do elif else enum except export extends false fn finally for from func function get if impl implements import in infer instanceof interface keyof lambda let match mut namespace new null of package pass private protected pub public readonly return satisfies select self set static struct super switch this throw true try type typeof undefined unique use var void where while with yield').split(' '));
+  const TS_RE = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|#[^\n]*(?=\n|$))|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\[\s\S]|[^`\\])*`)|(\b\d[\d_]*(?:\.\d+)?n?\b)|([A-Za-z_$][\w$]*)/g;
+  function hlCode(src, hashComments) {
+    let out = '', last = 0, m;
+    TS_RE.lastIndex = 0;
+    while ((m = TS_RE.exec(src))) {
+      const [tok, com, str, num, id] = m;
+      if (com && com[0] === '#' && !hashComments) { TS_RE.lastIndex = m.index + 1; continue; }
+      out += esc(src.slice(last, m.index)); last = TS_RE.lastIndex;
+      if (com) out += `<span class="t-com">${esc(tok)}</span>`;
+      else if (str) out += `<span class="t-str">${esc(tok)}</span>`;
+      else if (num) out += `<span class="t-num">${esc(tok)}</span>`;
+      else if (id) {
+        if (KW.has(id)) out += `<span class="t-kw">${esc(id)}</span>`;
+        else if (/^[A-Z]/.test(id)) out += `<span class="t-ty">${esc(id)}</span>`;
+        else if (src[TS_RE.lastIndex] === '(') out += `<span class="t-fn">${esc(id)}</span>`;
+        else out += esc(id);
+      }
+    }
+    return out + esc(src.slice(last));
+  }
+  function hlPlain(src) {
+    return src.split('\n').map((l) => /^\s*(#|--|;)/.test(l) ? `<span class="t-com">${esc(l)}</span>` : esc(l)).join('\n');
+  }
+  function hlDiff(src) {
+    return src.split('\n').map((l) => {
+      if (l.startsWith('@@')) return `<span class="ln hunk">${esc(l)}</span>`;
+      const c = l[0];
+      if (c === '+' || c === '-') return `<span class="ln ${c === '+' ? 'add' : 'del'}">${esc(c)}${hlCode(l.slice(1), false)}</span>`;
+      return hlCode(l, false);
+    }).join('\n');
+  }
+  function highlight(code) {
+    if (code.dataset.hl) return; code.dataset.hl = '1';
+    const cls = code.className || ''; const src = code.textContent;
+    if (/language-diff/.test(cls)) code.innerHTML = hlDiff(src);
+    else if (/language-(ts|tsx|typescript|js|jsx|javascript|json|go|rust|java|kotlin|swift|c|cpp|csharp)\b/.test(cls)) code.innerHTML = hlCode(src, false);
+    else if (/language-(py|python|rb|ruby|sh|bash|zsh|yaml|toml)\b/.test(cls)) code.innerHTML = hlCode(src, true);
+    else if (/language-/.test(cls)) code.innerHTML = hlPlain(src);
+  }
+
+  /* ---------- decorating a view on first show ---------- */
+  const decorated = new Set();
+  function proseWords(s) {
+    let n = 0;
+    const w = document.createTreeWalker(s, NodeFilter.SHOW_TEXT, { acceptNode: (t) => t.parentElement.closest('pre, svg, code') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+    while (w.nextNode()) { const m = w.currentNode.nodeValue.match(/[\p{L}\p{N}]+/gu); if (m) n += m.length; }
+    return n;
+  }
+  function decorate(id) {
+    if (decorated.has(id)) return; decorated.add(id);
+    const s = V.get(id); const c = chapById.get(id); const p = entById.get(id);
+    if (c) {
+      let h1 = $('h1', s);
+      if (!h1) { h1 = document.createElement('h1'); h1.textContent = c.title; s.prepend(h1); }
+      const op = document.createElement('div'); op.className = 'ch-opener';
+      op.innerHTML = `<span class="ch-numeral" aria-hidden="true">${esc(c.num)}</span><div><p class="eyebrow">${esc(fmt(U.chapter, { n: c.num }))}${c.part.key ? ' · ' + esc(fmt(U.part, { n: c.part.key })) : ''}</p></div>`;
+      h1.before(op); $('div', op).append(h1);
+      const meta = document.createElement('div'); meta.className = 'vmeta';
+      const mins = Math.max(1, Math.round(proseWords(s) / (CFG.reading_wpm || 170)));
+      meta.innerHTML = `<span>${esc(c.part.title)}</span>${hasCore ? (c.core ? `<span class="core-tag">★ ${esc(U.core_route)}</span>` : `<span>${esc(U.reference_chapter)}</span>`) : ''}<span>${esc(fmt(U.minutes, { n: mins }))}</span>${c.pages.length ? `<span>${esc(plural(c.pages.length, U.n_pages))}</span>` : ''}`;
+      op.after(meta);
+    } else if (p && p.kind === 'page') {
+      let h1 = $('h1', s);
+      if (!h1) { h1 = document.createElement('h1'); h1.textContent = p.title; s.prepend(h1); }
+      const ch = chapById.get(p.chapter);
+      const meta = document.createElement('div'); meta.className = 'pmeta';
+      const bits = [];
+      if (p.gloss) bits.push(`<span class="pmeta-gloss">${esc(p.gloss)}</span>`);
+      if (FAMILY[p.family]) bits.push(`<span>${esc(famName(p.family))}</span>`);
+      if (p.status) bits.push(badge(p));
+      if (TIER[p.tier]) bits.push(`<span>${esc(TIER[p.tier])}</span>`);
+      if (ch) bits.push(`<a href="#${ch.id}">${esc(fmt(U.chapter, { n: ch.num }))}. ${esc(ch.title)}</a>`);
+      meta.innerHTML = glyph(p.family) + bits.join('<span class="sep" aria-hidden="true">·</span>');
+      h1.after(meta);
+      $$('h2.pp[data-pp]', s).forEach((h) => { if (PP_ICON[h.dataset.pp]) h.insertAdjacentHTML('afterbegin', `<span class="pp-ico">${PP_ICON[h.dataset.pp]}</span>`); });
+      const refs = [...(backlinks.get(id) || [])].filter((v) => V.has(v));
+      if (refs.length) {
+        const b = document.createElement('div'); b.className = 'backlinks';
+        b.innerHTML = `<h2>${esc(U.backlinks)}</h2><ul>${refs.map((v) => `<li><a href="#${v}">${esc(viewTitle(v))}</a></li>`).join('')}</ul>`;
+        s.append(b);
+      }
+    } else if (!$('h1', s) && s.dataset.title) {
+      s.insertAdjacentHTML('afterbegin', `<h1>${esc(s.dataset.title)}</h1>`);
+    }
+    $$('h2[id], h3[id]', s).forEach((h) => { if (!$('.hanchor', h)) h.insertAdjacentHTML('beforeend', `<a class="hanchor" href="#${h.id}" aria-label="${esc(U.anchor)}">#</a>`); });
+    $$('a.entry-card', s).forEach((a) => {
+      const tid = (a.getAttribute('href') || '').slice(1); const pp = entById.get(tid);
+      if (!pp) { a.classList.add('is-missing'); a.title = U.missing_entry; return; }
+      const name = a.textContent.trim() || pp.title;
+      a.innerHTML = `${glyph(pp.family)}<span class="pc-body"><span class="pc-name">${esc(name)}</span>${pp.gloss ? `<span class="pc-gloss">${esc(pp.gloss)}</span>` : ''}${pp.intent ? `<span class="pc-intent">${esc(pp.intent)}</span>` : ''}</span>${badge(pp)}`;
+    });
+    $$('.entry-line[id]', s).forEach((el) => {
+      const pp = entById.get(el.id); if (!pp || $('.pl-head', el)) return;
+      el.insertAdjacentHTML('afterbegin', `<div class="pl-head">${glyph(pp.family)}<strong class="pl-name">${esc(pp.title)}</strong>${pp.gloss ? `<span class="pl-gloss">${esc(pp.gloss)}</span>` : ''}${badge(pp)}</div>`);
+    });
+    $$('figure.code', s).forEach((f) => {
+      const lab = f.dataset.label; if (!lab || $('.code-label', f)) return;
+      const chip = `<span class="code-label code-label-${esc(lab)}">${esc(CODE_LABEL[lab] || lab)}</span>`;
+      const cap = $('figcaption', f);
+      if (cap) cap.insertAdjacentHTML('afterbegin', chip); else f.insertAdjacentHTML('afterbegin', `<figcaption>${chip}</figcaption>`);
+    });
+    $$('.callout', s).forEach((el) => { const k = ['gotcha', 'unverified', 'note'].find((x) => el.classList.contains(x)); if (k && CALLOUT[k]) el.dataset.label = CALLOUT[k]; });
+    $$('q[data-unverified], blockquote[data-unverified]', s).forEach((el) => { el.dataset.unverifiedLabel = CALLOUT.unverified || ''; });
+    $$('pre code', s).forEach(highlight);
+    let fig = 0;
+    $$('figure.diagram', s).forEach((f) => {
+      const svg = $('svg', f); if (!svg) return;
+      if (!svg.parentElement.classList.contains('dscroll')) { const w = document.createElement('div'); w.className = 'dscroll'; svg.before(w); w.append(svg); }
+      const vb = svg.viewBox && svg.viewBox.baseVal;
+      if (vb && vb.width) { svg.style.maxWidth = vb.width + 'px'; svg.style.minWidth = Math.min(vb.width, 560) + 'px'; }
+      fig += 1;
+      const cap = $('figcaption', f);
+      if (cap && c && !$('.fig-num', cap)) cap.insertAdjacentHTML('afterbegin', `<span class="fig-num">${esc(fmt(U.figure, { n: c.num + '.' + fig }))}</span>`);
+    });
+    let sn = 0;
+    $$('.sn', s).forEach((el) => {
+      if ($('.sn-mark', el)) return; sn += 1;
+      const body = $('.sn-body', el); if (!body) return;
+      if (!body.id) body.id = `${id}-sn-${sn}`;
+      el.insertAdjacentHTML('afterbegin', `<button class="sn-mark" type="button" aria-expanded="false" aria-controls="${body.id}" aria-label="${esc(fmt(U.note, { n: sn }))}">${sn}</button>`);
+      body.insertAdjacentHTML('afterbegin', `<span class="sn-num">${sn}</span>`);
+    });
+    $$('dfn.term[data-g]', s).forEach((d) => { if (!d.hasAttribute('tabindex')) d.tabIndex = 0; });
+    $$('.exercises li[id^="ex-"]', s).forEach((li) => {
+      if ($('.ex-num', li)) return;
+      const m = li.id.match(/^ex-(\d+)-(\d+)$/);
+      if (m) li.insertAdjacentHTML('afterbegin', `<span class="ex-num">${esc(fmt(U.exercise, { n: +m[1] + '.' + m[2] }))}</span>`);
+    });
+    if (id === 'catalog') renderCatalog();
+  }
+
+  /* ---------- TOC, crumbs, pager ---------- */
+  const tocList = $('#toc-list'), tocM = $('#toc-m'), tocMList = $('#toc-m-list'), tocRail = $('#toc-rail');
+  let tocHeads = [];
+  function buildToc(s) {
+    tocHeads = $$('h2[id], h3[id]', s).filter((h) => !h.closest('details, .backlinks'));
+    const html = tocHeads.map((h) => `<li><a class="${h.tagName === 'H3' ? 'l3' : 'l2'}" href="#${h.id}">${esc(textOf(h))}</a></li>`).join('');
+    tocList.innerHTML = html; tocMList.innerHTML = html;
+    const few = tocHeads.length < 2;
+    tocRail.style.visibility = few ? 'hidden' : '';
+    tocM.hidden = few; tocM.open = false;
+    spy();
+  }
+  function spy() {
+    if (!tocHeads.length) return;
+    const y = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--head-h')) || 56) + 40;
+    let cur = tocHeads[0];
+    for (const h of tocHeads) { if (h.getBoundingClientRect().top - y <= 0) cur = h; else break; }
+    $$('a', tocList).forEach((a) => a.classList.toggle('active', a.getAttribute('href') === '#' + cur.id));
+  }
+  let spyQueued = false;
+  window.addEventListener('scroll', () => { if (spyQueued) return; spyQueued = true; requestAnimationFrame(() => { spyQueued = false; spy(); }); }, { passive: true });
+
+  function buildCrumbs(id) {
+    const el = $('#crumbs');
+    if (id === 'home') { el.hidden = true; return; }
+    el.hidden = false;
+    const items = [`<li><a href="#home">${esc(U.book)}</a></li>`];
+    const c = chapById.get(id); const p = entById.get(id);
+    const chap = c || (p && chapById.get(p.chapter));
+    if (chap) {
+      if (chap.part.title) items.push(`<li>${esc(fmt(U.part, { n: chap.part.key }))}. ${esc(chap.part.title)}</li>`);
+      const label = `${esc(fmt(U.chapter, { n: chap.num }))}. ${esc(chap.title)}`;
+      items.push(c ? `<li aria-current="page">${label}</li>` : `<li><a href="#${chap.id}">${label}</a></li>`);
+    } else if (p && hasCatalog) items.push(`<li><a href="#catalog">${esc(U.catalog)}</a></li>`);
+    if (p) items.push(`<li aria-current="page">${esc(p.title)}</li>`);
+    if (!c && !p) items.push(`<li aria-current="page">${esc(viewTitle(id))}</li>`);
+    el.innerHTML = `<ol>${items.join('')}</ol>`;
+  }
+  function buildPager(id) {
+    const el = $('#pager'); const i = order.indexOf(id);
+    const prev = i > 0 ? order[i - 1] : null; const next = i >= 0 && i < order.length - 1 ? order[i + 1] : null;
+    let h = '<div class="pager-row">';
+    if (prev) h += `<a class="pg prev" href="#${prev}" rel="prev"><span class="pg-k">${esc(U.prev)}</span><span class="pg-t">${esc(viewTitle(prev))}</span></a>`;
+    if (next) h += `<a class="pg next" href="#${next}" rel="next"><span class="pg-k">${esc(U.next)}</span><span class="pg-t">${esc(viewTitle(next))}</span></a>`;
+    h += '</div><div class="pager-aux">';
+    if (entById.has(id) && hasCatalog) h += `<a class="icon-btn" href="#catalog">${esc(U.to_catalog)}</a>`;
+    if (id !== 'home' && id !== 'catalog') h += `<button class="icon-btn read-btn" type="button" aria-pressed="${readSet.has(id)}">${esc(readSet.has(id) ? U.read : U.mark_read)}</button>`;
+    h += '</div>';
+    el.innerHTML = h;
+    const rb = $('.read-btn', el);
+    if (rb) rb.addEventListener('click', () => {
+      if (readSet.has(id)) readSet.delete(id); else readSet.add(id);
+      store.set('read', [...readSet]);
+      rb.setAttribute('aria-pressed', String(readSet.has(id))); rb.textContent = readSet.has(id) ? U.read : U.mark_read;
+      refreshRead();
+    });
+  }
+
+  /* ---------- routing: plain #name only (an artifact page drops #/path hashes) ---------- */
+  function route() {
+    let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) { h = location.hash.slice(1); }
+    let viewId = null, target = null;
+    if (!h) viewId = 'home';
+    else if (V.has(h)) viewId = h;
+    else {
+      const el = document.getElementById(h);
+      const v = el && el.closest('section.view[data-view]');
+      if (v && V.has(v.dataset.view)) { viewId = v.dataset.view; target = el; }
+    }
+    show(viewId || 'home', target);
+  }
+  function show(id, target) {
+    const s = V.get(id);
+    if (current !== id) {
+      if (current && V.get(current)) V.get(current).hidden = true;
+      decorate(id);
+      s.hidden = false; current = id;
+      buildCrumbs(id); buildPager(id); markSidebar(id); buildToc(s);
+      document.title = id === 'home' ? CFG.title : `${viewTitle(id)} · ${CFG.title}`;
+      if (id !== 'home' && id !== 'catalog') store.set('last', id);
+    }
+    hideTip(); closeNav();
+    requestAnimationFrame(() => {
+      if (target) {
+        const d = target.closest('details'); if (d) d.open = true;
+        const snp = target.closest('.sn'); if (snp) snp.classList.add('open');
+        target.scrollIntoView({ block: 'start' });
+        target.classList.remove('target-flash'); void target.offsetWidth; target.classList.add('target-flash');
+      } else window.scrollTo(0, 0);
+      spy();
+    });
+  }
+  window.addEventListener('hashchange', route);
+
+  /* ---------- catalog ---------- */
+  let catalogBuilt = false;
+  const catState = { status: '', family: '' };
+  function renderCatalog() {
+    const rootEl = $('#cat-root'); if (!rootEl) return;
+    const allFams = FAMILY_ORDER.filter((f) => entries.some((p) => p.family === f))
+      .concat([...new Set(entries.map((p) => p.family))].filter((f) => !FAMILY_ORDER.includes(f)));
+    if (!catalogBuilt) {
+      catalogBuilt = true;
+      let mx = '';
+      if (STATUS_ORDER.length) {
+        mx = `<h2 id="cat-matrix">${esc(U.matrix)}</h2><p>${esc(U.matrix_hint)}</p><div class="table-wrap"><table class="matrix"><thead><tr><th scope="col">${esc(U.family)}</th>` + STATUS_ORDER.map((st) => `<th scope="col"><span class="badge st-${slot(st)}"><span class="badge-mark" aria-hidden="true"></span>${esc(STATUS[st])}</span></th>`).join('') + `<th scope="col">${esc(U.total)}</th></tr></thead><tbody>`;
+        for (const f of allFams) {
+          const ps = entries.filter((p) => p.family === f);
+          mx += `<tr><th scope="row">${esc(famName(f))}</th>` + STATUS_ORDER.map((st) => {
+            const n = ps.filter((p) => p.status === st).length;
+            return `<td>${n ? `<button type="button" data-mf="${esc(f)}" data-ms="${esc(st)}" aria-label="${esc(famName(f))}, ${esc(STATUS[st])}: ${n}">${n}</button>` : '<span class="zero">0</span>'}</td>`;
+          }).join('') + `<td class="tot">${ps.length}</td></tr>`;
+        }
+        mx += '</tbody></table></div>';
+      }
+      const chips = STATUS_ORDER.length ? `<div class="chips" role="group" aria-label="${esc(U.status)}"><button type="button" class="chip" data-st="">${esc(U.all_statuses)}</button>${STATUS_ORDER.map((st) => `<button type="button" class="chip" data-st="${esc(st)}">${esc(STATUS[st])}</button>`).join('')}</div>` : '';
+      rootEl.innerHTML = mx + `<h2 id="cat-cards">${esc(U.cards)}</h2>` +
+        `<div class="cat-filters" id="cat-filters">${chips}` +
+        `<select id="cat-family" aria-label="${esc(U.family)}"><option value="">${esc(U.all_families)}</option>${allFams.map((f) => `<option value="${esc(f)}">${esc(famName(f))}</option>`).join('')}</select>` +
+        `${hasCore ? `<label><input type="checkbox" id="cat-core"> ${esc(U.core_route)}</label>` : ''}<span class="cat-count" id="cat-count"></span></div><div id="cat-groups"></div>`;
+      rootEl.addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-st]');
+        if (chip) { catState.status = chip.dataset.st; renderCatalog(); return; }
+        const mb = e.target.closest('[data-mf]');
+        if (mb) { catState.family = mb.dataset.mf; catState.status = mb.dataset.ms; renderCatalog(); $('#cat-cards').scrollIntoView({ block: 'start' }); }
+      });
+      $('#cat-family').addEventListener('change', (e) => { catState.family = e.target.value; renderCatalog(); });
+      const cc = $('#cat-core'); if (cc) cc.addEventListener('change', (e) => setCoreOnly(e.target.checked));
+    }
+    $$('#cat-filters [data-st]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.st === catState.status)));
+    $('#cat-family').value = catState.family; const cc = $('#cat-core'); if (cc) cc.checked = coreOnly;
+    const shown = entries.filter((p) => (!catState.status || p.status === catState.status) && (!catState.family || p.family === catState.family) && (!coreOnly || isCore(p.kind === 'page' ? p.id : p.chapter)));
+    $('#cat-count').textContent = fmt(U.shown, { n: shown.length, m: entries.length });
+    let h = '';
+    for (const f of allFams) {
+      const ps = shown.filter((p) => p.family === f); if (!ps.length) continue;
+      h += `<section class="cat-family" aria-labelledby="cat-f-${esc(f)}"><h2 id="cat-f-${esc(f)}">${glyph(f)}${esc(famName(f))}</h2>${FAMILY[f] && FAMILY[f].about ? `<p>${esc(FAMILY[f].about)}</p>` : ''}<div class="cat-grid">`;
+      for (const p of ps) {
+        const ch = chapById.get(p.chapter);
+        h += `<a class="pcard" href="#${esc(p.id)}" data-id="${esc(p.id)}">${glyph(f)}<span class="pc-name">${esc(p.title)}</span>${p.gloss ? `<span class="pc-gloss">${esc(p.gloss)}</span>` : ''}<span class="pc-intent">${esc(p.intent)}</span><span class="pc-foot">${badge(p)}<span>${esc(TIER[p.tier] || p.tier)}</span>${ch ? `<span>${esc(fmt(U.chapter, { n: ch.num }))}</span>` : ''}</span></a>`;
+      }
+      h += '</div></section>';
+    }
+    $('#cat-groups').innerHTML = h || `<p class="cat-empty">${esc(U.nothing_matches)}</p>`;
+    refreshRead();
+    if (current === 'catalog') buildToc(V.get('catalog'));
+  }
+
+  /* ---------- search ---------- */
+  const sInput = $('#search-input'), sList = $('#search-results');
+  const index = [];
+  function buildIndex() {
+    entries.forEach((p) => index.push({ type: U.t_entry, label: p.title, sub: p.gloss, href: p.id, key: norm(p.title + ' ' + p.gloss), rank: 0 }));
+    const gl = V.get('glossary');
+    if (gl) $$('dt[id]', gl).forEach((el) => {
+      const label = textOf(el); const def = glossDef(el);
+      index.push({ type: U.t_term, label, sub: def ? def.text : '', href: el.id, key: norm(label), rank: 1 });
+    });
+    sections.filter((s) => s.dataset.kind === 'front' && V.has(s.dataset.view)).forEach((s) => index.push({ type: U.t_chapter, label: viewTitle(s.dataset.view), sub: '', href: s.dataset.view, key: norm(viewTitle(s.dataset.view)), rank: 2 }));
+    chapters.forEach((c) => index.push({ type: U.t_chapter, label: `${c.num}. ${c.title}`, sub: c.part.title, href: c.id, key: norm(c.title), rank: 2 }));
+    $$('h2[id], h3[id]', viewsRoot).forEach((h) => {
+      if (h.classList.contains('pp') || /-(remember|exercises)$/.test(h.id)) return;
+      const v = h.closest('section.view'); if (!v || v.dataset.shell || !V.has(v.dataset.view)) return;
+      const label = textOf(h);
+      index.push({ type: U.t_section, label, sub: viewTitle(v.dataset.view), href: h.id, key: norm(label), rank: 3 });
+    });
+  }
+  let sActive = -1, sItems = [];
+  function search(q) {
+    const nq = norm(q);
+    if (!nq) { sList.hidden = true; sInput.setAttribute('aria-expanded', 'false'); return; }
+    const toks = nq.split(' ');
+    sItems = index.filter((e) => toks.every((t) => e.key.includes(t)))
+      .map((e) => ({ e, score: (e.key.startsWith(nq) ? 0 : e.key.includes(' ' + toks[0]) ? 1 : 2) * 10 + e.rank }))
+      .sort((a, b) => a.score - b.score || a.e.label.length - b.e.label.length).slice(0, 14).map((x) => x.e);
+    sActive = sItems.length ? 0 : -1;
+    sList.innerHTML = sItems.length
+      ? sItems.map((e, i) => `<li role="option" aria-selected="${i === sActive}"><a href="#${esc(e.href)}" class="${i === sActive ? 'active' : ''}"><span class="sr-type">${esc(e.type)}</span><span class="sr-label">${esc(e.label)}</span><span class="sr-sub">${esc(e.sub || '')}</span></a></li>`).join('')
+      : `<li class="sr-empty">${esc(U.no_results)}</li>`;
+    sList.hidden = false; sInput.setAttribute('aria-expanded', 'true');
+  }
+  function moveActive(d) {
+    if (!sItems.length) return;
+    sActive = (sActive + d + sItems.length) % sItems.length;
+    $$('a', sList).forEach((a, i) => { a.classList.toggle('active', i === sActive); a.parentElement.setAttribute('aria-selected', String(i === sActive)); if (i === sActive) a.scrollIntoView({ block: 'nearest' }); });
+  }
+  sInput.addEventListener('input', () => search(sInput.value));
+  sInput.addEventListener('focus', () => { if (sInput.value) search(sInput.value); });
+  sInput.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); moveActive(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); moveActive(-1); }
+    else if (e.key === 'Enter') { if (sActive >= 0) { e.preventDefault(); location.hash = sItems[sActive].href; closeSearch(); } }
+    else if (e.key === 'Escape') { closeSearch(); sInput.blur(); }
+  });
+  sList.addEventListener('click', (e) => { if (e.target.closest('a')) closeSearch(); });
+  function closeSearch() { sList.hidden = true; sInput.setAttribute('aria-expanded', 'false'); }
+  document.addEventListener('click', (e) => { if (!e.target.closest('.search')) closeSearch(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); sInput.focus(); }
+    if (e.key === 'Escape') { hideTip(); closeNav(); }
+  });
+
+  /* ---------- glossary tooltips ---------- */
+  const tip = $('#tip');
+  let tipFor = null, tipPinned = false, tipTimer = null;
+  function glossDef(el) {
+    if (!el) return null;
+    let dd = null;
+    if (el.tagName === 'DT') { let n = el.nextElementSibling; while (n && n.tagName !== 'DD') n = n.nextElementSibling; dd = n; }
+    const term = textOf(el);
+    let text = '';
+    if (dd) { const c = dd.cloneNode(true); $$('.g-meta', c).forEach((x) => x.remove()); text = c.textContent.replace(/\s+/g, ' ').trim(); }
+    return { term, text: text.length > 320 ? text.slice(0, 317).replace(/\s+\S*$/, '') + '…' : text };
+  }
+  function showTip(d, pin) {
+    clearTimeout(tipTimer);
+    const id = d.dataset.g; const def = glossDef(document.getElementById(id));
+    tip.innerHTML = def
+      ? `<strong>${esc(def.term || d.textContent)}</strong>${def.text ? `<p>${esc(def.text)}</p>` : ''}<a href="#${esc(id)}">${esc(U.to_glossary)}</a>`
+      : `<strong>${esc(d.textContent)}</strong><p>${esc(U.no_definition)}</p>`;
+    tip.hidden = false; tipFor = d; tipPinned = !!pin;
+    d.setAttribute('aria-describedby', 'tip');
+    const r = d.getBoundingClientRect(); const tw = tip.offsetWidth, th = tip.offsetHeight;
+    const left = Math.min(Math.max(16, r.left), window.innerWidth - tw - 16);
+    let top = r.bottom + 8; if (top + th > window.innerHeight - 12) top = Math.max(12, r.top - th - 8);
+    tip.style.left = left + 'px'; tip.style.top = top + 'px';
+  }
+  function hideTip() { if (tipFor) tipFor.removeAttribute('aria-describedby'); tip.hidden = true; tipFor = null; tipPinned = false; }
+  const softHide = () => { if (tipPinned) return; clearTimeout(tipTimer); tipTimer = setTimeout(hideTip, 220); };
+  viewsRoot.addEventListener('pointerover', (e) => { const d = e.target.closest('dfn.term[data-g]'); if (d && e.pointerType === 'mouse' && !tipPinned) showTip(d, false); });
+  viewsRoot.addEventListener('pointerout', (e) => { const d = e.target.closest('dfn.term[data-g]'); if (d && e.pointerType === 'mouse') softHide(); });
+  tip.addEventListener('pointerover', () => clearTimeout(tipTimer));
+  tip.addEventListener('pointerout', softHide);
+  tip.addEventListener('click', (e) => { if (e.target.closest('a')) hideTip(); });
+  viewsRoot.addEventListener('focusin', (e) => { const d = e.target.closest('dfn.term[data-g]'); if (d) showTip(d, false); });
+  viewsRoot.addEventListener('focusout', (e) => { if (e.target.closest('dfn.term[data-g]') && !tip.contains(e.relatedTarget)) softHide(); });
+  viewsRoot.addEventListener('click', (e) => {
+    const d = e.target.closest('dfn.term[data-g]');
+    if (d) { if (tipFor === d && tipPinned) hideTip(); else showTip(d, true); return; }
+    const m = e.target.closest('.sn-mark');
+    if (m) { const sn = m.closest('.sn'); const open = !sn.classList.contains('open'); sn.classList.toggle('open', open); m.setAttribute('aria-expanded', String(open)); return; }
+    if (tipPinned && !tip.contains(e.target)) hideTip();
+  });
+  viewsRoot.addEventListener('keydown', (e) => {
+    const d = e.target.closest('dfn.term[data-g]');
+    if (d && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); location.hash = d.dataset.g; }
+  });
+  window.addEventListener('resize', () => { if (!tipPinned) hideTip(); });
+
+  /* ---------- drawer, theme ---------- */
+  const menuBtn = $('#menu-btn');
+  function closeNav() { document.body.classList.remove('nav-open'); menuBtn.setAttribute('aria-expanded', 'false'); }
+  menuBtn.addEventListener('click', () => { const open = !document.body.classList.contains('nav-open'); document.body.classList.toggle('nav-open', open); menuBtn.setAttribute('aria-expanded', String(open)); });
+  $('#scrim').addEventListener('click', closeNav);
+
+  const THEMES = ['system', 'light', 'dark'];
+  let theme = store.get('theme', 'system'); if (!THEMES.includes(theme)) theme = 'system';
+  const themeBtn = $('#theme-btn');
+  function applyTheme() {
+    if (theme === 'system') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', theme);
+    $('#theme-lbl').textContent = U['theme_' + theme];
+    themeBtn.setAttribute('aria-label', fmt(U.theme_aria, { theme: U['theme_' + theme] }));
+  }
+  themeBtn.addEventListener('click', () => { theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length]; store.set('theme', theme); applyTheme(); });
+
+  /* ---------- start ---------- */
+  applyTheme();
+  buildSidebar();
+  buildHome();
+  buildIndex();
+  route();
+})();
+</script>

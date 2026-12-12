@@ -80,7 +80,7 @@ brew bundle list         # list the deps
 | `nvim/` | → | `~/.config/nvim` |
 | `zsh/.zshrc` · `zsh/*.zsh` · `zsh/starship.toml` | → | `~/.zshrc` · `~/.config/zsh/` · `~/.config/starship.toml` |
 | `git/config` | → | `~/.config/git/config` (additive; never touches `~/.gitconfig`) |
-| `claude/statusline.sh` · `claude/settings.json` · `claude/rules/*.md` · `claude/cc-worktree.sh` | → | `~/.claude/statusline.sh` · `~/.claude/settings.json` · `~/.claude/rules/` (one link per file) · `~/.local/bin/cc-worktree` |
+| `claude/statusline.sh` · `claude/settings.json` · `claude/rules/*.md` · `claude/skills/*/` · `claude/cc-worktree.sh` | → | `~/.claude/statusline.sh` · `~/.claude/settings.json` · `~/.claude/rules/` (one link per file) · `~/.claude/skills/` (one link per skill folder) · `~/.local/bin/cc-worktree` |
 | `fonts/*.otf` | ⇒ | `~/Library/Fonts` (macOS) · `~/.local/share/fonts` (Linux) — **copied**, skip-if-present |
 
 It is **idempotent** and **safe**:
@@ -164,7 +164,7 @@ There's no uninstall script — the install is just symlinks plus copied fonts, 
 
 - **Remove the symlinks** `install.sh` created (`~/.config/rex`,
   `~/.config/nvim`, `~/.zshrc`, `~/.config/zsh/`, `~/.config/starship.toml`, `~/.claude/statusline.sh`,
-  `~/.claude/settings.json`, `~/.claude/rules/`, `~/.local/bin/cc-worktree`).
+  `~/.claude/settings.json`, `~/.claude/rules/`, `~/.claude/skills/`, `~/.local/bin/cc-worktree`).
 - **MCP servers** registered by `claude/mcp-setup.sh` live in `~/.claude.json` (per-machine, not in the
   repo) — remove with `claude mcp remove notion` · `claude mcp remove context7`.
 - **Restore your originals:** each path `install.sh` replaced was backed up to `<path>.bak` — move it
@@ -190,8 +190,9 @@ this repo and are broken; a valid link, or any symlink pointing elsewhere, is le
 `./install.sh --dry-run --prune`.
 
 > `nvim/` and `rex/` are whole-directory symlinks, so files added *inside* them appear
-> automatically — no re-install. The per-file `zsh/*.zsh` and `claude/rules/*.md` links are where
-> `--prune` earns its keep — add a file there and re-run `./install.sh` to link it.
+> automatically — no re-install. The per-file `zsh/*.zsh` and `claude/rules/*.md` links and the
+> per-folder `claude/skills/*/` links are where `--prune` earns its keep — add a file or a skill
+> there and re-run `./install.sh` to link it.
 
 ### `make update` — the one-command update
 ```sh
