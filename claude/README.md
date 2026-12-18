@@ -464,11 +464,12 @@ A rule with **no `paths:` frontmatter loads always** (same priority as `~/.claud
 `paths:` glob list and it loads only when Claude touches matching files. Versioning rules here means a
 fresh machine gets the same Claude behavior as the rest of the stack.
 
-The first rule shipped is [`communication-style.md`](./rules/communication-style.md) — the persona's
-**"dials"** (language, register, tone, lexicon).
+The first rule shipped is [`communication-style.md`](./rules/communication-style.md) — how the
+agent writes its messages to the owner: the status block, the main point first, evidence beside
+each fact, the decision block, and the re-pitch of a message that did not land.
 
-- **Switch the style:** edit one dial line — e.g. `Тон → дружелюбно, на «ты»`, `Язык → English`,
-  `Эмодзи → отключить`. The framework survives; only the value changes.
+- **Switch the style:** language, register and formatting sit in the rule's last section,
+  `Оформление`; edit them there.
 - **Add a rule:** drop a new `.md` in [`rules/`](./rules/) and re-run `./install.sh` — it links each
   file on its own (like `zsh/*.zsh`), so machine-local rules you keep directly in `~/.claude/rules/`
   coexist, and `./install.sh --prune` only ever removes *our* stale links. Keep each rule focused;

@@ -6,8 +6,7 @@
     ],
     "defaultMode": "auto"
   },
-  "model": "opus",
-  "ultracode": true,
+  "model": "fable",
   "hooks": {
     "SessionStart": [
       {
@@ -45,8 +44,12 @@
   "modelSettings": {
     "claude-opus-5-5": {
       "effortLevel": "medium"
+    },
+    "claude-fable-5-2": {
+      "effortLevel": "medium"
     }
   },
+  "ultracode": true,
   "tui": "fullscreen",
   "voice": {
     "enabled": true,
