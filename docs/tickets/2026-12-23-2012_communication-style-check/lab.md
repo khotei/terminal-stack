@@ -153,7 +153,102 @@ cannot split the rule from the model, and no commit of the rule tested it agains
 can answer: one settings key excludes the rule alone, proven on both models. Can you write the
 config now? Not yet: L2 measures first.
 
+## L2 — The rule's effect, measured
+
+Reference: the probes of L1, `claude -p` with a settings file per arm · Budget: none yet
+
+### Shape
+
+Proposed, the owner's to settle: drafted by a `shaper` on `opus high`, reviewed for method and
+for intent by two `reviewer`s, revised by the `shaper`; the thresholds recomputed by the main
+session. Nothing here has run.
+
+The run lives in a worktree of its own, `.claude/worktrees/communication-style-check-L2-run` on
+`wt/communication-style-check-L2-run`, and never reaches this branch; the ticket gets its counts
+and a snippet.
+
+| Unit | What it is | The wrong verdict without it |
+|---|---|---|
+| `scenarios/<nn>/` | 12 invented cases and 6 agent briefs: raw notes that carry session ids, small code files, the owner's message. One prompt; the model reads the files, then answers | nothing could go wrong, so "no harm" |
+| `scenarios/<nn>/key.md` | written before any run: the facts a message must keep, the false claims to catch, the harm the case could expose | lost depth stays unseen |
+| `arms/{on,off}.json` | L1's settings files; a changed `git hash-object` of the rule stops the run | the arms drift under a live edit |
+| `run.sh <nn> <arm>` | copies the notes, never the key, into a fresh folder outside any project; `--tools Read`, for an agent brief `Read,Agent`; checks the loaded rules and the effort by `session_id` | a wrong arm counted |
+| `judge.sh` | Opus 5.6 at medium, without the rule: sees the notes, the key and one output, no arm named; the score is facts missing plus claims the notes contradict, never style | a clearer message that dropped a fact wins |
+| `read.sh` | the owner's blind pairs in random order: A, B or no difference; his guesses of the arm only after the last pair | a familiar form taken for clarity |
+| `verdict.sh` | applies the rule below, prints every count, says when the reading can stop | a rule bent after the fact |
+
+The cases, each with the harm it could expose (the rule's lines): a simple question, twice, a
+caveat cut by the cap of three sentences (10); a status of steps, twice, the card in place of the
+reasoning (14-32); a mechanism, twice, a branch lost to the diagram's 15 lines (70-79); a
+decision, twice, a dependent question hidden by the fixed block (96-100); finished work, a
+needed fact dropped by selection (65-67); a long document, forced lists (118-119); a
+disagreement, an objection invented where the owner is right (40-42); a "не понял", content lost
+in the rewrite (104-112). The main window runs on `claude-fable-5-2` at high, the agent briefs
+on `claude-opus-5-6`.
+
+The cases, the keys and `verdict.sh` are committed in the worktree before any output; a pilot of
+the arm without the rule on two uncounted cases tests the runner alone; no output changes a
+counted case.
+
+The verdict, fixed before any run, on the pairs the owner decides (a "no difference" is dropped;
+each bar holds a false alarm under 2 per cent, recomputed):
+
+| pairs decided | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 24 |
+|---|---|---|---|---|---|---|---|---|
+| worse: without the rule preferred in at least | 6 | 7 | 8 | 8 | 9 | 10 | 10 | 18 |
+| no large harm: preferred in at most | 2 | 2 | 3 | 4 | 4 | 5 | 6 | 14 |
+
+The first that applies: worse by facts (among the cases whose scores differ, the arm without the
+rule is better by the "worse" bar); the preference void (the owner names the arm right in 10 of
+12, and only the fact counts stand); worse; no large harm, in one-turn runs; undecided, also
+under 6 decided pairs, with 12 new cases as the extension. Agents' reports are never pooled with
+the main window: worse only at 6 of 6, else counts and no claim of safety.
+
+| | Facts only | Minimal | Extended |
+|---|---|---|---|
+| Cases and agent briefs | 12 + 6 | 12 + 6 | 24 + 6 |
+| Headless runs | 74 | 74 | 122 |
+| Tokens, a guess from L1's probes | ~2.3M | ~2.3M | ~3.7M |
+| The owner's minutes, at 4 a pair | 0 | ~50 | ~100 |
+| Can claim | facts lost | also worse, or no large harm | the same, more often |
+| Cannot claim | clarity | a moderate harm; which lines; long sessions | the same |
+
+With 12 decided pairs a true preference of 80 per cent is caught 56 times in 100, of 65 per cent
+15 times; with 24, 81 and 21.
+
+### Notes
+
+- [N:ai] Assumed: the facts are frozen as files, not as a resumed transcript, where swapping the
+  rule changes the history; more cases rather than repeats of one; the user's plugins off in
+  both arms, so a run reaches no outside service.
+- [N:ai] Unverified, each seen at the pilot or the Shape changes: `--tools` together with the
+  arms' files; a plugin disabled through `--settings`; an agent's report read by a
+  `SubagentStop` hook; that notes with session ids reproduce what a long session leaks.
+- [N:ai] Declined of the review, by the `shaper`: a gate that redesigns the cases until an arm
+  leaks an id (it would select for the rule's benefit); dropping the ids from the notes (real
+  sessions carry them); a comprehension question to the owner (it fed no verdict).
+- [Q:ai] Who judges, and how much: facts only, minimal or extended? Recommended: minimal.
+- [Q:ai] Is "worse" the owner preferring the arm without the rule by the bars above, or facts
+  lost by the same bars? Recommended: yes.
+- [Q:ai] May the worktree outlive L2, until L3 has rerun the same pairs? Recommended: yes; it
+  holds the owner's answers, on this machine only.
+- [D:ai] A reader that is no owner: for each output, Opus 5.6 without the rule and without the
+  notes answers the key's questions from the message alone, scored against the key. Without it,
+  a preference made void by the owner knowing his own form leaves clarity unmeasured. Cost:
+  about 26 calls more. The main session's proposal, not reviewed.
+
+### Output
+
 ## Knowledge
 
 ## Later
+
+- Arms with a trimmed rule (no numeric caps; no fixed forms), to say which lines do harm — L3 —
+  open
+- A long interactive session with tool calls is tested by no size of L2 — L2 — open
+- `/doctor prompt-audit <path>` on the rule, as a second opinion on L3's candidate lines — L3 —
+  open
+- No effort is set for `claude-opus-5-6` — `claude/settings.json:43` — open
+- The probes' folders under `~/.claude/projects/` (names start with `-private-tmp-`) are removed
+  at L2's close — L2 — open
 
