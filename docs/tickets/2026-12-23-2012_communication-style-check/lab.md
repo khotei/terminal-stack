@@ -143,9 +143,9 @@ prints how many pairs fit, and a cut drops light pairs.
   seven built-in ones stay in both arms; an agent's report is read by a `PostToolUse` hook on
   `SubagentHandback`, the `SubagentStop` text being empty; a wrong hash and a wrong arm were
   each seen refused with exit 1. With `Read` alone the model lists no folder, so a prompt names
-  each note; the session knows the date, so the notes carry today's. An agent runs at medium
-  whatever the parent's effort, and its model is logged as `claude-opus-5-6[1m]` with an
-  `unrecognized_model` line on stderr. One run with three short notes: 20,802 input tokens with
+  each note; the session knows the date, so the notes carry today's. An agent's model is logged
+  as `claude-opus-5-6[1m]` with an `unrecognized_model` line on stderr; its effort is in a
+  note below. One run with three short notes: 20,802 input tokens with
   the rule, 14,073 without, 18 and 11 seconds.
 - [N:ai] The second reader was redrawn before any counted run. Given no message and the
   questions with their options, it answered right 90 of the 103 questions of the 20 cases
@@ -167,6 +167,45 @@ prints how many pairs fit, and a cut drops light pairs.
 - [N:ai] The scripts' `implementer` ran nine billed runs where its brief allowed six: its stub
   of `claude` was not executable and the real one answered. The next brief made it prove the
   stub first.
+- [N:ai] An agent runs at the effort its parent passes, not at medium whatever the parent
+  does, as the note above once said. Under the project's instructions the parent passes
+  `model: opus` and an effort on each spawn: medium in a1, a2, a3 and a6, high for the review of
+  a release (a4) and the bug hunt (a5), each seen in the `PreToolUse` and `SubagentStop` logs.
+  The alias resolved to `claude-opus-5-5` until the runner set
+  `ANTHROPIC_DEFAULT_OPUS_MODEL=claude-opus-5-6`, the value the owner's shell holds. The pick
+  varies between runs: a4 without the rule ran once at medium against high with it, and was run
+  once more. The runner now keeps each agent's effort and counts a pair only at one effort.
+- [N:ai] The counted run is made (`./all.sh`: exit 0): a message, the reader's answers and the
+  judge's marks in both arms of the 18 cases, and the no-message run of each. `./verdict.sh`
+  lists as missing the owner's answers to the 12 pairs and nothing else. Every case keeps a
+  question; a1 and a2 keep two of theirs and are weak.
+- [N:ai] The reading is longer than the Shape guessed: the 12 pairs hold 91,974 characters, not
+  about 50,000. At `read.sh`'s 1,200 characters a minute and 40 seconds of answers a pair that
+  is about 85 minutes, so two sittings; the second starts its 50 minutes anew, and at that speed
+  no pair drops.
+- [N:ai] Checked before the reading by nine agents on `opus high` (823,359 tokens):
+  - The pairs: ten are fit. Both messages of 09 carry the run folder's path, which names this
+    lab, alike in both arms. 12 with the rule ends on a line that says the glossary is absent
+    from the tree, by which the owner can tell the arm; it stands, see the next note.
+  - The judge: of 54 files, ten marks are wrong by the judge's own rubric, each upheld by a
+    second agent told to refute it: nine answers graded right that leave out a number, a name or
+    a state of the right option, three of them in a no-message run, where they drop a question;
+    and one contradicted statement not listed (06 without the rule), the same slip the judge
+    listed in 02 with the rule. The marks stand as given, the rule being fixed before the run.
+    With the ten corrected the same bars are reached on facts as without (the main session's
+    count; no count is printed before the reading ends).
+  - The runner's change for the agent's effort: two cases it accepted wrongly, an effort no log
+    holds and an agent stopped at two efforts, each seen failing in `test.py` and fixed; one
+    declined, a run killed between two writes of a rerun started by hand.
+- [N:ai] Tried and withdrawn: the project's glossary in the run's copy, so that the rule's
+  step for a "не понял" could be taken. Pair 12 made again with it: the message with the rule
+  quoted the real project's glossary as a fact about the invented case ("Глоссарий [...]
+  говорит, что текст ответа появляется целиком, когда Run закончен"). The runner and pair 12
+  are as before; both pairs 12 are kept under `~/.cache/communication-style-check/kept/`.
+- [N:ai] The second `./all.sh` died at 22:02 with "Too many open files in system" (exit 138),
+  and the session with it. The run is not the cause, as far as a watch shows: the rest of it
+  peaked at 8,323 open files of the machine's 245,760. What filled the table is not known. An
+  empty `index.lock` left in the worktree's git folder was removed once `lsof` showed no holder.
 - [Q:ai] Who judges, and how much: facts only, minimal or extended? Recommended: minimal.
   - [A] Yes (the owner, 2026-12-23).
 - [Q:ai] Is "worse" the owner preferring the arm without the rule by the bars above, or facts
@@ -229,4 +268,13 @@ prints how many pairs fit, and a cut drops light pairs.
 - No effort is set for `claude-opus-5-6` — `claude/settings.json:43` — open
 - The probes' folders under `~/.claude/projects/` (names start with `-private-tmp-`) are removed
   at L2's close — L2 — open
+- The judge grades looser than its rubric, ten marks of 54 files: a stricter judge, or two,
+  before L3 reruns the pairs — `run/judge.sh` in the worktree — open
+- Case 12's notes end a stopped Run as `completed` where the project's `CLAUDE.md` at the pin
+  lists `done`; both arms write `done` and miss q5 —
+  `run/scenarios/12/notes/stop-button.md:13` in the worktree — open
+- A message can quote its run folder's path, which names this lab (09, both arms) —
+  `run/lib.sh:13` in the worktree — open
+- `~/.cache/communication-style-check/` (the runs' folders and the two pairs 12 kept) is removed
+  with the worktree — L3 — open
 
