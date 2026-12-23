@@ -347,14 +347,16 @@ move it to a modifier combo such as `Ctrl+F`, which records on the first keypres
 ([schema](https://code.claude.com/docs/en/statusline)):
 
 ```
-N · feat/x* · 󰘬 fix-parser · 󰡵 46k/200k 23% 󰜗 · 󰊘 93% · 󰨳 62%      Opus 4.8 · 󱐋 high    󰚰 17:05 · 󰔛 3 hrs 21 mins
-vim¹ git²     worktree³      ctx⁴               usage⁵  week⁵      model⁷     effort⁶   refill⁵   wakatime⁸
+N · feat/x* · 󰘬 fix-parser · 󰡵 46k 23% 󰜗 · 󰊘 93% · 󰨳 62%      Opus 4.8 · 󱐋 high    󰚰 17:05 · 󰔛 3 hrs 21 mins
+vim¹ git²     worktree³      ctx⁴          usage⁵  week⁵      model⁷     effort⁶   refill⁵   wakatime⁸
 ```
 ¹ **vim mode** as one letter — `N`, `I`, `V`, `VL` — the same badge as the nvim statusline;
 `hideVimModeIndicator` in `settings.json` drops the built-in `-- INSERT --`, so the mode shows once.
 ² branch of the session's directory, `*` = uncommitted changes; the directory's own name is left out — the branch says which project it is. ³ **git worktree** name — shown *only* inside a linked worktree,
 silent in the main tree, so you never lose track of which tree you're editing. ⁴ context-window
-**used** — tokens in the window out of its size (`46k/200k`, `123k/1M`), then the percent; the
+**used** — tokens in the window (`46k`), then the percent of the **auto-compact window**, the
+point where Claude Code compacts the conversation, which sits below the model's full window (since
+Claude Code 2.1.336; the window's size is in no field, so none is shown); the
 tokens appear after the session's first API response — as a gauge whose needle rises with the fill — `󰡵` green below 50 %, `󰊚` yellow below
 80 %, `󰡴` red above, near the auto-compact. `󰜗` once the prompt
 cache has gone cold (its TTL passed): the next message re-reads the whole context into the cache,
@@ -379,7 +381,6 @@ the script. Segments are joined by a dim `·` so they breathe. Colours are the t
 (no hardcoded palette), so the line follows the active theme — like the Starship prompt. Falls back
 from `jq` to `grep` if `jq` is absent. Fields consumed: `.model.display_name`,
 `.workspace.current_dir`, `.workspace.git_worktree`, `.context_window.used_percentage`, `.context_window.total_input_tokens`,
-`.context_window.context_window_size`,
 `.effort.level`, `.rate_limits.five_hour.used_percentage`, `.rate_limits.five_hour.resets_at`, `.rate_limits.seven_day.used_percentage`, `.rate_limits.seven_day.resets_at`,
 `.prompt_cache.caching_observed`, `.prompt_cache.warm`, `.vim.mode`.
 
