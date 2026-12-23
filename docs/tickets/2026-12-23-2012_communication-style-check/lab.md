@@ -206,6 +206,13 @@ prints how many pairs fit, and a cut drops light pairs.
   and the session with it. The run is not the cause, as far as a watch shows: the rest of it
   peaked at 8,323 open files of the machine's 245,760. What filled the table is not known. An
   empty `index.lock` left in the worktree's git folder was removed once `lsof` showed no holder.
+- [N:ai] The owner asked for the machine's counts before his reading (2026-12-23) and was told
+  them: the messages with the rule are longer in all 12 pairs, 46,056 characters against 29,390
+  with drawings aside; padding is against the rule in 8 of the 8 pairs where it differs, which
+  is its bar; facts differ in 6 pairs, 2 for the rule and 4 against, no bar; the agents' reports
+  differ in none. His reading is therefore not blind to the arm: the longer message of a pair is
+  the rule's. By the verdict's table "keep" is already out, and the reading decides between
+  "remove" and "work on it".
 - [Q:ai] Who judges, and how much: facts only, minimal or extended? Recommended: minimal.
   - [A] Yes (the owner, 2026-12-23).
 - [Q:ai] Is "worse" the owner preferring the arm without the rule by the bars above, or facts
