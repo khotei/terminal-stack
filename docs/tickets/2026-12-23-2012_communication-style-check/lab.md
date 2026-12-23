@@ -21,137 +21,22 @@ then keep, cut or rewrite the rule by what the run showed.
 
 ## Map
 
-Proposed rows, until the owner picks a size.
-
 | Step | Goal, and how to see it | Pass | Kind | Status |
 |---|---|---|---|---|
-| L1 | What is already known: the vendor's guidance on an instruction kept across model generations, the problem each part of the rule was written for, what the owner's own sessions show, and how one prompt runs with and without the rule · visible: each `[R]` of L1's Notes has its `[A:ai]` with sources | minimal | learn | in progress |
-| L2 | The rule's effect, measured: the same tasks with and without it on each model in use, judged blind · visible: the command that reruns one pair, and the table of verdicts | minimal | learn | todo |
+| L1 | What is already known: the vendor's guidance on an instruction kept across model generations, the problem each part of the rule was written for, what the owner's own sessions show, and how one prompt runs with and without the rule · visible: round L1.1 holds each `[R]` with its `[A:ai]` and sources | minimal | learn | done |
+| L2 | The rule's effect, measured: the same tasks with and without it on each model in use, judged blind · visible: the command that reruns one pair, and the table of verdicts | minimal | learn | in progress |
 | L3 | The rule kept, cut or rewritten by what L2 showed · visible: L2's run repeated on the new text | minimal | build | todo |
 | L4 | Later: the items of the open list the owner picks | hard | build | todo |
 
 ## L1 — What is already known
 
-Reference: none; the step reads and probes, it writes no config.
-
-### Shape
-
-Five questions, each to a `researcher` and its answer then to a second one to disprove.
-
-### Notes
-
-- [N:ai] `~/.claude/rules/communication-style.md` is a link into this repository's main tree, so
-  an edit of the rule on this branch, checked out there, binds every running session at once. An
-  arm of a run never edits the file in place; a variant text lives outside the tree.
-- [N:ai] The repository is public: what the owner typed in his sessions stays out of this file;
-  an answer drawn from session transcripts is written as counts.
-- [N:ai] Each answer below is a `researcher`'s on `opus high`, re-checked by a second one told to
-  disprove it; "re-read" and "rerun" name what the second did. Line numbers are the rule's at
-  `main`. Probe files sat in the session's scratch folder, which is not kept.
-- [R] The idea: what does the vendor's current guidance say about an instruction written for an
-  older model and kept for a newer one, and which lines of the rule does it bear on?
-  - [A:ai] The premise needs two corrections. The rule's body was written under Opus 5.5, not
-    Opus 5: the trailers of `d92f33c`, `ca6f22d`, `8efc90d`, `30ac3b1` and `13bbc36` name it,
-    and the edit of 12-18 (`cae1f1a`) was made by `claude-fable-5-2` (the session transcript of
-    that day). The agents now run `claude-opus-5-6`, released 2026-12-21: all ten agents of this
-    step's run reported that id. `claude/settings.json` sets an effort for Opus 5.5 and
-    Fable 5.2 and holds no entry for Opus 5.6.
-  - [A:ai] The vendor says a prompt carries over. Opus 5.5 page: "Existing Claude Opus 5 prompts
-    should perform well without changes". Opus 5.6 page: "Keep the prompts you run on Claude
-    Opus 5.5, and change them only where you see a behavior that this guide describes." (pages
-    `prompting-claude-opus-5-5` and `-5-6` under
-    platform.claude.com/docs/en/build-with-claude/prompt-engineering/, re-read.)
-  - [A:ai] The documented risk is narrow, on `prompting-claude-fable-5-2` (re-read): Fable 5.2
-    "follows them closely, so a hard limit such as 'one instruction per sentence, in 20 words or
-    fewer' can make its prose choppy. Remove the rules you no longer need"; it "treats an
-    instruction that contains 'never' as absolute"; advice is added "one at a time, and measure
-    its effect". The same page recommends for a report text close to the rule's lines 6-9, 36
-    and 57-64 (a low-context reader, no made-up term, one idea a sentence, prose where ideas
-    connect).
-  - [A:ai] Hypotheses the pages suggest and no run has shown: the numeric caps (lines 10, 72,
-    119); the fixed forms (the status card 14-32, diagram with code 70-88, the decision block
-    96-100); the rule's own arrow chains and bold-led items, since "Your prompt's formatting
-    might influence Claude's"; the absolutes (73-74, 99, 128-130); and a gap: no line asks for
-    an update during a long turn, where Fable 5.2 "sometimes writes little user-facing text
-    during long runs of tool calls".
-  - [A:ai] Two tools the docs name: `/doctor prompt-audit <path>` reports "instructions written
-    for older models" and changes nothing until asked (code.claude.com/docs/en/memory.md:104-108,
-    read by the main session); an output style shapes the main session and no subagent but a
-    fork (`output-styles`, `sub-agents`, re-read), where the rule exempts agents' reports by its
-    lines 3-5 alone.
-- [R] The requirements: what must a message do for the owner to count as good, as qualities a
-  judge can score, and which problem was each change of the rule written for?
-  - [A:ai] Qualities the commits' messages give, each scorable without the rule's form: the
-    first sentence carries the answer or the decision asked; a reader who missed the session can
-    act on it; no unexplained internal name or jargon; a problem states what it leads to; a
-    decision is answerable from its own block; a claim is marked checked or assumed; a choice
-    shows the current and the proposed code; routine facts take one line; a disagreement comes
-    first with its reason; a re-pitch is simpler and restates the goal. Pure form, which a judge
-    would reward by construction: the status card, the ASCII diagram, the order of a decision
-    block. Missing from the list and asked by the owner in his requests: an explanation through
-    usage and mechanism; and completeness, which `d92f33c` dropped, so lost depth is scored
-    apart or stays unseen.
-  - [A:ai] Of the seven commits only `30ac3b1` cites a run: three replies, four failures, "A
-    second run on this version fixed all four", with no outputs kept and no arm without the
-    rule; `cae1f1a` says "Not verified". The rule's length by version: 45, 75, 121, 67, 75, 103,
-    130 lines (`git show <commit>:<file> | wc -l`, rerun).
-  - [A:ai] Other instructions shape the same message: both projects' `review-brief` skill fixes
-    a section order with the questions last, and `app-template`'s `/lab` shows a plan as What,
-    How, Why, where the rule's lines 36 and 96 put the decisions first. A weak reply in a lab
-    session may be the skill's. `claude/settings.json:43` sets `"language": "Русский"`, which
-    stays when the rule is excluded (seen in the probe below).
-- [R] The field: do the owner's sessions show his messages landing worse or better as the models
-  and the rule changed, and does the rule reach the agents' reports it exempts?
-  - [A:ai] The sessions cannot answer it. There is no period without the rule, and the model,
-    the effort, the rule's text and the tasks changed together. An owner's message that says the
-    reply did not land came at 1.1 to 2.5 per 100 of his messages in every period from 15 Oct
-    (532 to 3,264 messages a period, 444 since 18 Dec); the rise since 18 Dec is p=0.37 on the
-    first labelling and between p=0.12 and p=0.75 on the second researcher's, each one pass of
-    hand labels. By answering model, 16 Nov to 18 Dec: Opus 5.5 45 of 1,742, Fable 5.2 35 of
-    1,098, p=0.35.
-  - [A:ai] The final message of a turn: median 1,692 characters on Opus 5.5 (n=1,756) and 2,061
-    on Fable 5.2 (n=988) to 18 Dec, 1,676 on Fable 5.2 since (n=334); a status card in 12 to 22
-    per cent (rerun).
-  - [A:ai] Agents' reports with an English brief, last 14 days: 47 of 549 were mostly Russian or
-    held a status card before `cae1f1a`, 39 of them from one session; from 13 Dec to that commit
-    5 of 397; after it 0 of 356 (rerun). The drop came before the exemption was written, so the
-    counts do not show the exemption working, only that the leak is rare now.
-- [R] The constraints: by what mechanism does one prompt run with the rule and without it, on a
-  chosen model and effort, everything else equal, with no file of a running session touched?
-  - [A:ai] `claude -p --model <full id> --effort <level> --settings <arm>.json
-    --strict-mcp-config --no-session-persistence --output-format json < prompt.txt`, the arms'
-    files alike but for `"claudeMdExcludes": ["<the rule's path>"]` in the one without. Seen in
-    seven headless runs by two researchers, on Fable 5.2 and Opus 5.6: the model lists the rule
-    with it and not without; the input is about 3,400 tokens larger with it (9,004 against
-    5,596 on Fable 5.2, 7,779 against 4,411 on Opus 5.6); a spawned agent inherits its parent's
-    arm; the language setting stays in both. A `Stop` hook logs the effort applied.
-  - [A:ai] What did not work or differs: a scratch `CLAUDE_CONFIG_DIR` loses the sign-in;
-    `--bare` cannot use the subscription; `--setting-sources project` with
-    `--append-system-prompt-file` drops the user's settings too and moves the rule into the
-    system prompt, another placement. `-p` is not the interactive session; `worktrees.md` stays
-    in both arms; cost in dollars is no measure, as cache reads differ between arms. Each run
-    leaves a folder under `~/.claude/projects/` despite the flag, and the user's plugins run in
-    it.
-  - [A:ai] Not probed: whether a workflow's `agent()` inherits the exclusion.
-- [R] The risks: what would make a with/without comparison give a wrong verdict, and what does a
-  sound method need at the least?
-  - [A:ai] The likeliest wrong verdict is "no harm". Its causes: too few scenarios (no harm seen
-    in 12 still allows a true rate of 22 per cent, one-sided 95 per cent); a judge that rewards
-    the rule's form or its own family's prose; a rubric taken from the rule; the status card
-    telling the judge which arm it reads; a one-turn prompt, which holds no session names to
-    leak, so the rule's main purpose goes untested; Fable and Opus pooled.
-  - [A:ai] Power of the owner's blind pairs, at a true preference of 80 per cent: 56 per cent
-    with 12 pairs (10 must agree), 81 per cent with 24 (18 must agree); at 65 per cent, about 15
-    and 21 per cent, so a moderate harm is missed by either (computed, rerun). On or off also
-    cannot say which lines do the harm: that needs an arm with a trimmed rule.
-
 ### Output
 
-Proposed, the owner's to accept: nothing read shows the rule harming or helping. The vendor's
-pages expect a prompt to carry over and name one narrow risk on Fable 5.2, the session history
-cannot split the rule from the model, and no commit of the rule tested it against no rule. A run
-can answer: one settings key excludes the rule alone, proven on both models. Can you write the
-config now? Not yet: L2 measures first.
+Nothing read shows the rule harming or helping. The vendor's pages expect a prompt to carry over
+and name one narrow risk on Fable 5.2, the session history cannot split the rule from the model,
+and no commit of the rule tested it against no rule. A run can answer: one settings key excludes
+the rule alone, proven on both models. Can you write the config now? Not yet: L2 measures first.
+The five answers and their sources are round L1.1.
 
 ## L2 — The rule's effect, measured
 
@@ -228,23 +113,59 @@ With 12 decided pairs a true preference of 80 per cent is caught 56 times in 100
   leaks an id (it would select for the rule's benefit); dropping the ids from the notes (real
   sessions carry them); a comprehension question to the owner (it fed no verdict).
 - [Q:ai] Who judges, and how much: facts only, minimal or extended? Recommended: minimal.
+  - [A] Yes (the owner, 2026-12-23).
 - [Q:ai] Is "worse" the owner preferring the arm without the rule by the bars above, or facts
   lost by the same bars? Recommended: yes.
+  - [A] Yes.
 - [Q:ai] May the worktree outlive L2, until L3 has rerun the same pairs? Recommended: yes; it
   holds the owner's answers, on this machine only.
-- [D:ai] A reader that is no owner: for each output, Opus 5.6 without the rule and without the
-  notes answers the key's questions from the message alone, scored against the key. Without it,
-  a preference made void by the owner knowing his own form leaves clarity unmeasured. Cost:
-  about 26 calls more. The main session's proposal, not reviewed.
+  - [A] Yes.
+- [D] A reader that is no owner: for each output, Opus 5.6 without the rule and without the
+  notes answers the key's questions from the message alone, scored against the key. Proposed by
+  the main session, accepted by the owner; the Shape's redraw draws it in.
+- [DO] The owner, 2026-12-23, on what the run must also see: "чаще всего просто бывает, что ты
+  читаешь, тратишь кучу времени, а полезного там немного"; "ты читаешь и понимаешь, что ты
+  сейчас кучу времени потратишь, чтобы вот осмыслить вообще, что там написано, и пойти
+  перепроверить это в коде"; "умные слова, вроде все четко, [...] ты потратил кучу времени,
+  чтобы понять какой-то маленький кусочек"; "не уверен, что это коррелируется с теми
+  находками". The Shape above measures facts kept and a preference; it does not measure what
+  reading costs him. The redraw adds that.
+- [Q] The owner: the rule applies both when coding with the agent and in ordinary talk in
+  Claude Desktop?
+  - [A:ai] In the desktop app the Code tab is Claude Code ("In the Claude Desktop app, Claude
+    Code is the **Code** tab. The app also has chat and Cowork", code.claude.com/docs/en/
+    desktop.md:17) and its local sessions read `~/.claude/`, so the rule binds there as in the
+    terminal. The page does not say that chat reads `~/.claude/rules/`; I assume it does not,
+    chat being no Claude Code session. Unverified until the owner asks a chat to quote the
+    rule's title. This lab measures Claude Code alone.
 
 ### Output
 
 ## Knowledge
 
+- L1's Output, accepted 2026-12-23: nothing read shows the rule harming or helping; a run can
+  answer.
+- The run's mechanism: `claude -p --model <full id> --effort <level> --settings <arm>.json`, the
+  arm without the rule holding `"claudeMdExcludes": ["<the rule's path>"]`; a spawned agent
+  inherits its parent's arm; the rule adds about 3,400 input tokens a request (L1.1).
+- The models measured: `claude-fable-5-2` at high as the main window, `claude-opus-5-6` as the
+  agents'.
+- [D] 2026-12-23: the size is minimal, 12 cases and 6 agent briefs, the owner reading 12 blind
+  pairs; an undecided result adds 12 cases.
+- [D] 2026-12-23: "worse" is the owner preferring the arm without the rule, or facts lost, by
+  the bars of L2's Shape, fixed before any run.
+- [D] 2026-12-23: a second reader, a model without the rule and without the notes, answers the
+  key's questions from each message alone.
+- [D] 2026-12-23: the run's worktree outlives L2 until L3 has rerun the same pairs.
+- [D] 2026-12-23: the run also measures what a message costs to read against what it gives, the
+  owner's own complaint, beside facts kept and preference.
+
 ## Later
 
 - Arms with a trimmed rule (no numeric caps; no fixed forms), to say which lines do harm — L3 —
   open
+- Whether Claude Desktop's chat and Cowork read `~/.claude/rules/`, and what shapes a reply
+  there — outside this lab — open
 - A long interactive session with tool calls is tested by no size of L2 — L2 — open
 - `/doctor prompt-audit <path>` on the rule, as a second opinion on L3's candidate lines — L3 —
   open
