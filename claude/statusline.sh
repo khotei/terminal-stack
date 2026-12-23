@@ -15,7 +15,6 @@ if command -v jq >/dev/null 2>&1; then
   wt=$(jq -r '.workspace.git_worktree // empty' <<<"$input")
   ctx=$(jq -r '.context_window.used_percentage // empty | floor' <<<"$input")
   ctx_tok=$(jq -r '.context_window.total_input_tokens // 0 | floor' <<<"$input")
-  ctx_max=$(jq -r '.context_window.context_window_size // 0 | floor' <<<"$input")
   eff=$(jq -r '.effort.level // empty' <<<"$input")
   rl5=$(jq -r 'if .rate_limits.five_hour.used_percentage != null then (100 - .rate_limits.five_hour.used_percentage | floor) else empty end' <<<"$input")
   rl5_reset=$(jq -r '.rate_limits.five_hour.resets_at // empty | floor' <<<"$input")
@@ -26,7 +25,7 @@ if command -v jq >/dev/null 2>&1; then
 else
   model=$(grep -o '"display_name":"[^"]*"' <<<"$input" | head -1 | cut -d'"' -f4)
   dir=$(grep -o '"current_dir":"[^"]*"' <<<"$input" | head -1 | cut -d'"' -f4)
-  wt="" ; ctx="" ; ctx_tok=0 ; ctx_max=0 ; eff="" ; rl5="" ; rl5_reset="" ; rl7="" ; rl7_reset="" ; cold="" ; vim_mode=""
+  wt="" ; ctx="" ; ctx_tok=0 ; eff="" ; rl5="" ; rl5_reset="" ; rl7="" ; rl7_reset="" ; cold="" ; vim_mode=""
 fi
 
 dir=${dir:-$PWD}
@@ -80,8 +79,10 @@ tokens() {
   fi
 }
 
-# Context used: tokens in the window out of its size, then the percent, behind a gauge whose
-# needle rises with the fill, yellow from half full, red near the auto-compact. The tokens
+# Context used: tokens in the window, then the percent, behind a gauge whose needle rises
+# with the fill, yellow from half full, red near the auto-compact. The percent is of the
+# auto-compact window (Claude Code 2.1.336 on), not of context_window_size, so no size is
+# shown beside it: 204k/1M 51% read as a contradiction. The tokens
 # wait for the first API response (0 before it). A snowflake once the prompt cache has gone cold — the next message
 # re-reads the whole context into the cache, which costs usage-window budget.
 if [ -n "${ctx:-}" ]; then
@@ -90,8 +91,7 @@ if [ -n "${ctx:-}" ]; then
   else                         c=$rd; gauge="󰡴"
   fi
   t="${gauge} ${ctx}%"
-  [ "${ctx_tok:-0}" -gt 0 ] && [ "${ctx_max:-0}" -gt 0 ] &&
-    t="${gauge} $(tokens "$ctx_tok")/$(tokens "$ctx_max") ${ctx}%"
+  [ "${ctx_tok:-0}" -gt 0 ] && t="${gauge} $(tokens "$ctx_tok") ${ctx}%"
   s="${c}${t}${r}"
   [ -n "${cold:-}" ] && { t="${t} 󰜗"; s="${s} ${p}󰜗${r}"; }
   add ctx "$t" "$s"
