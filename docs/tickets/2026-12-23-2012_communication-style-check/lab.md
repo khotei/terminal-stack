@@ -55,18 +55,19 @@ commands only. Visible: `./run.sh 03 on && ./run.sh 03 off`, then `./verdict.sh`
 | Unit | What it is | The wrong verdict without it |
 |---|---|---|
 | `scenarios/<nn>/` | 12 invented cases and 6 agent briefs; each of the 8 heavy cases holds 20,000 characters or more of raw notes (diffs, tool output, agents' reports, session ids) | nothing can bloat, so "no harm" |
-| `scenarios/<nn>/key.md` | written before any run: 4 to 6 closed questions with options, the first being the message's point; the false claims to catch; the harm the case could expose | lost depth stays unseen |
+| `scenarios/<nn>/key.json` | written before any run: 4 to 6 questions, each with four options of which one is right, the first being the message's point; the false claims to catch; the harm the case could expose | lost depth stays unseen |
 | `arms/template.json` | one settings file filled per run; a changed `git hash-object` of the rule stops the run | the arms drift under a live edit |
 | `run.sh <nn> <arm>` | copies the notes, never the key, into a fresh folder outside any repository, with the instruction files of the owner's main project at a pinned commit; `--tools Read`, for a brief `Read,Agent`; stops on a wrong list of loaded files, a wrong effort, or an agent's prompt that is not the brief | a wrong arm, or a reworded brief, counted |
-| `reader.sh` | the second reader: Opus 5.6 at medium, no rule, no tools; answers the key's questions from one message alone, or "cannot tell"; it first runs with no message, and a question it guesses then is replaced | a fact present but unintelligible counts as kept |
-| `judge.sh` | Opus 5.6 at medium, no rule, no arm named: marks the reader's answers against the notes and the key, and lists false claims no question covers; never style | a clear, false message wins |
+| `reader.sh` | the second reader: Opus 5.6 at medium, no rule, no tools; it sees one message and each question without its options and answers in its own words, or "cannot tell"; it first runs with no message, told to guess, and a question it then answers right is dropped from both arms of its case | a fact present but unintelligible counts as kept |
+| `judge.sh` | Opus 5.6 at medium, no rule, no arm named: grades each of the reader's answers against the key's right option, right only when it holds every number, name and state of it, and lists the statements of the message the notes contradict; never style | a clear, false message wins |
 | `read.sh` | the owner's blind pairs, the heavy first, each arm first in half of the heavy and of the light; it stops at 50 minutes | a familiar form taken for clarity |
 | `verdict.sh` | applies the rules below, prints every count | a rule bent after the fact |
 
 What is measured, each case counting once a measure:
 
-- Facts (the reader, the judge): questions not answered right, plus false claims no question
-  covers.
+- Facts (the reader, the judge): kept questions not answered right, plus contradicted
+  statements that no such question already counts; a case that keeps no question is skipped,
+  and under 6 main cases with a kept question there is no outcome.
 - Preference (the owner: A, B, no difference): which message he would rather have received.
 - Cost (the owner, the same): which took more effort for what it gave.
 - Re-check (the owner): each message ends on "I have the point" or "I would re-check the code or
@@ -86,8 +87,8 @@ No prompt prescribes a report's form.
 
 The cases, the keys and `verdict.sh` are committed in the worktree before any counted output. A
 pilot runs two uncounted heavy cases in both arms; no counted run starts until both of its
-messages without the rule hold 2,500 characters or more (the median of a real final message is
-1,676 to 2,061, L1.1) and the reader misses something in some arm.
+messages without the rule hold 2,061 characters or more (the upper median of a real final
+message, L1.1) and the reader misses a kept question in some arm.
 
 The bar, in either direction, on the cases where the arms differ, each a false alarm under 2 in
 100 (recomputed); the four measures together give a false "remove" in at most 8 of 100:
@@ -146,6 +147,26 @@ prints how many pairs fit, and a cut drops light pairs.
   whatever the parent's effort, and its model is logged as `claude-opus-5-6[1m]` with an
   `unrecognized_model` line on stderr. One run with three short notes: 20,802 input tokens with
   the rule, 14,073 without, 18 and 11 seconds.
+- [N:ai] The second reader was redrawn before any counted run. Given no message and the
+  questions with their options, it answered right 90 of the 103 questions of the 20 cases
+  (`./reader.sh <case> none` on each): the options of one question agree with another's, so a
+  key tells its own story, and both arms would have scored nearly full whatever a message said.
+  With the options withheld and a strict judge it answers right 22 of 103, and those are
+  dropped; every case keeps two questions or more, the agent cases a1 and a2 two each. The
+  Shape's rows above say what the code now does. Declined: replacing a guessed question, which
+  the Shape asked; a replacement is written after the reader's guesses are seen, and a drop is
+  what the method review had asked.
+- [N:ai] The pilot, never counted (`./all.sh pilot`): without the rule 2,455 and 4,177
+  characters, with it 4,888 and 6,035; the reader missed one kept question, in a message with
+  the rule. The gate stood at 2,500 characters, a guess of the Shape, and one message missed it
+  by 45; it now stands at the real median the Shape cites. The notes were not grown to pass it.
+- [N:ai] A run folder must lie outside any repository and outside a session's scratch folder,
+  where Claude Code loads no project instruction file (seen: seven runs rejected there, one
+  accepted from a folder under `~/.cache`, its log listing the project's `CLAUDE.md` and six
+  rules).
+- [N:ai] The scripts' `implementer` ran nine billed runs where its brief allowed six: its stub
+  of `claude` was not executable and the real one answered. The next brief made it prove the
+  stub first.
 - [Q:ai] Who judges, and how much: facts only, minimal or extended? Recommended: minimal.
   - [A] Yes (the owner, 2026-12-23).
 - [Q:ai] Is "worse" the owner preferring the arm without the rule by the bars above, or facts
