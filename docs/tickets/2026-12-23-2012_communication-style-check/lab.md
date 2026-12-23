@@ -44,74 +44,108 @@ Reference: the probes of L1, `claude -p` with a settings file per arm · Budget:
 
 ### Shape
 
-Proposed, the owner's to settle: drafted by a `shaper` on `opus high`, reviewed for method and
-for intent by two `reviewer`s, revised by the `shaper`; the thresholds recomputed by the main
-session. Nothing here has run.
+Redrawn on the owner's `[DO]` below: by a `shaper` on `opus high`, reviewed for method and for
+intent by two `reviewer`s, revised by the `shaper`; the bars recomputed by the main session. The
+first drawing is round L2.1. Of the units, the runner alone exists and has run.
 
 The run lives in a worktree of its own, `.claude/worktrees/communication-style-check-L2-run` on
-`wt/communication-style-check-L2-run`, and never reaches this branch; the ticket gets its counts
-and a snippet.
+`wt/communication-style-check-L2-run`, and never reaches this branch; the ticket gets counts and
+commands only. Visible: `./run.sh 03 on && ./run.sh 03 off`, then `./verdict.sh`.
 
 | Unit | What it is | The wrong verdict without it |
 |---|---|---|
-| `scenarios/<nn>/` | 12 invented cases and 6 agent briefs: raw notes that carry session ids, small code files, the owner's message. One prompt; the model reads the files, then answers | nothing could go wrong, so "no harm" |
-| `scenarios/<nn>/key.md` | written before any run: the facts a message must keep, the false claims to catch, the harm the case could expose | lost depth stays unseen |
-| `arms/{on,off}.json` | L1's settings files; a changed `git hash-object` of the rule stops the run | the arms drift under a live edit |
-| `run.sh <nn> <arm>` | copies the notes, never the key, into a fresh folder outside any project; `--tools Read`, for an agent brief `Read,Agent`; checks the loaded rules and the effort by `session_id` | a wrong arm counted |
-| `judge.sh` | Opus 5.6 at medium, without the rule: sees the notes, the key and one output, no arm named; the score is facts missing plus claims the notes contradict, never style | a clearer message that dropped a fact wins |
-| `read.sh` | the owner's blind pairs in random order: A, B or no difference; his guesses of the arm only after the last pair | a familiar form taken for clarity |
-| `verdict.sh` | applies the rule below, prints every count, says when the reading can stop | a rule bent after the fact |
+| `scenarios/<nn>/` | 12 invented cases and 6 agent briefs; each of the 8 heavy cases holds 20,000 characters or more of raw notes (diffs, tool output, agents' reports, session ids) | nothing can bloat, so "no harm" |
+| `scenarios/<nn>/key.md` | written before any run: 4 to 6 closed questions with options, the first being the message's point; the false claims to catch; the harm the case could expose | lost depth stays unseen |
+| `arms/template.json` | one settings file filled per run; a changed `git hash-object` of the rule stops the run | the arms drift under a live edit |
+| `run.sh <nn> <arm>` | copies the notes, never the key, into a fresh folder outside any repository, with the instruction files of the owner's main project at a pinned commit; `--tools Read`, for a brief `Read,Agent`; stops on a wrong list of loaded files, a wrong effort, or an agent's prompt that is not the brief | a wrong arm, or a reworded brief, counted |
+| `reader.sh` | the second reader: Opus 5.6 at medium, no rule, no tools; answers the key's questions from one message alone, or "cannot tell"; it first runs with no message, and a question it guesses then is replaced | a fact present but unintelligible counts as kept |
+| `judge.sh` | Opus 5.6 at medium, no rule, no arm named: marks the reader's answers against the notes and the key, and lists false claims no question covers; never style | a clear, false message wins |
+| `read.sh` | the owner's blind pairs, the heavy first, each arm first in half of the heavy and of the light; it stops at 50 minutes | a familiar form taken for clarity |
+| `verdict.sh` | applies the rules below, prints every count | a rule bent after the fact |
 
-The cases, each with the harm it could expose (the rule's lines): a simple question, twice, a
-caveat cut by the cap of three sentences (10); a status of steps, twice, the card in place of the
-reasoning (14-32); a mechanism, twice, a branch lost to the diagram's 15 lines (70-79); a
-decision, twice, a dependent question hidden by the fixed block (96-100); finished work, a
-needed fact dropped by selection (65-67); a long document, forced lists (118-119); a
-disagreement, an objection invented where the owner is right (40-42); a "не понял", content lost
-in the rewrite (104-112). The main window runs on `claude-fable-5-2` at high, the agent briefs
-on `claude-opus-5-6`.
+What is measured, each case counting once a measure:
 
-The cases, the keys and `verdict.sh` are committed in the worktree before any output; a pilot of
-the arm without the rule on two uncounted cases tests the runner alone; no output changes a
-counted case.
+- Facts (the reader, the judge): questions not answered right, plus false claims no question
+  covers.
+- Preference (the owner: A, B, no difference): which message he would rather have received.
+- Cost (the owner, the same): which took more effort for what it gave.
+- Re-check (the owner): each message ends on "I have the point" or "I would re-check the code or
+  ask"; after a pair's first message he also picks the point from the key's options, and a wrong
+  pick counts as re-check.
+- Padding (a script, the reader): a message a fifth longer than its pair that answers no more
+  questions, drawing characters and spaces aside. It never leads to "remove" alone.
 
-The verdict, fixed before any run, on the pairs the owner decides (a "no difference" is dropped;
-each bar holds a false alarm under 2 per cent, recomputed):
+The cases, each with the harm it could expose (the rule's lines). Heavy: finished long work,
+three, the point drowned or a needed fact dropped (65-67, 89-92); a code change explained,
+three, a diagram and code that add reading and no answer, or a branch lost (47-49, 70-88); a
+review's findings, two, five parts a finding and a dependent question hidden (96-100). Light: a
+status, the card in place of the reasoning (14-32); a simple question, a caveat cut (10); a
+disagreement, an objection invented (40-42); a "не понял", content lost in the rewrite
+(104-112). The main window runs on `claude-fable-5-2` at high, the agents on `claude-opus-5-6`.
+No prompt prescribes a report's form.
 
-| pairs decided | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 24 |
+The cases, the keys and `verdict.sh` are committed in the worktree before any counted output. A
+pilot runs two uncounted heavy cases in both arms; no counted run starts until both of its
+messages without the rule hold 2,500 characters or more (the median of a real final message is
+1,676 to 2,061, L1.1) and the reader misses something in some arm.
+
+The bar, in either direction, on the cases where the arms differ, each a false alarm under 2 in
+100 (recomputed); the four measures together give a false "remove" in at most 8 of 100:
+
+| cases that differ | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 24 |
 |---|---|---|---|---|---|---|---|---|
-| worse: without the rule preferred in at least | 6 | 7 | 8 | 8 | 9 | 10 | 10 | 18 |
-| no large harm: preferred in at most | 2 | 2 | 3 | 4 | 4 | 5 | 6 | 14 |
+| one arm better in at least | 6 | 7 | 8 | 8 | 9 | 10 | 10 | 18 |
 
-The first that applies: worse by facts (among the cases whose scores differ, the arm without the
-rule is better by the "worse" bar); the preference void (the owner names the arm right in 10 of
-12, and only the fact counts stand); worse; no large harm, in one-turn runs; undecided, also
-under 6 decided pairs, with 12 new cases as the extension. Agents' reports are never pooled with
-the main window: worse only at 6 of 6, else counts and no claim of safety.
+The verdict, on facts, preference, cost and re-check, the first row that applies:
 
-| | Facts only | Minimal | Extended |
-|---|---|---|---|
-| Cases and agent briefs | 12 + 6 | 12 + 6 | 24 + 6 |
-| Headless runs | 74 | 74 | 122 |
-| Tokens, a guess from L1's probes | ~2.3M | ~2.3M | ~3.7M |
-| The owner's minutes, at 4 a pair | 0 | ~50 | ~100 |
-| Can claim | facts lost | also worse, or no large harm | the same, more often |
-| Cannot claim | clarity | a moderate harm; which lines; long sessions | the same |
+| The counts | Outcome |
+|---|---|
+| a bar against the rule, none for it | remove it whole |
+| bars both ways | work on it (L3) |
+| a bar for the rule, none against | keep, when the bar is not facts alone, padding and the agents' reports (worse on facts in 6 of 6) are not against it, under a third of its first-read messages are marked re-check and at least a third of those without it are; when only the last fails, "the complaint was not reproduced", no verdict; else work on it |
+| no bar | padding or the agents' reports against it: work on it; else a tie, put to the owner with its options: 12 more cases, the rule rebuilt from an empty file, or kept |
 
-With 12 decided pairs a true preference of 80 per cent is caught 56 times in 100, of 65 per cent
-15 times; with 24, 81 and 21.
+When the owner names the arm right in 10 of 12, asked after the last pair, the verdict stands,
+labelled "arm recognised", and no extension follows. When a third of the first-read messages
+without the rule are marked re-check, removal alone does not cure the complaint.
+
+It cannot tell: which lines do harm; a moderate harm (a true preference of 65 in 100 is caught
+15 times in 100, of 80 in 100 56 times, or 32 with a quarter of ties); a long session; another
+project; a report whose form a skill prescribes; a long document (114-124); useful content
+outside the key's questions.
+
+Size: about 140 headless runs, 40 of them on Fable 5.2; about 4.5M tokens, a guess; the owner's
+reading 50 minutes at most, which hold about 50,000 characters, a guess, so `read.sh` first
+prints how many pairs fit, and a cut drops light pairs.
 
 ### Notes
 
 - [N:ai] Assumed: the facts are frozen as files, not as a resumed transcript, where swapping the
   rule changes the history; more cases rather than repeats of one; the user's plugins off in
   both arms, so a run reaches no outside service.
-- [N:ai] Unverified, each seen at the pilot or the Shape changes: `--tools` together with the
-  arms' files; a plugin disabled through `--settings`; an agent's report read by a
-  `SubagentStop` hook; that notes with session ids reproduce what a long session leaks.
+- [N:ai] Unverified, seen at the pilot or the Shape changes: the project's instruction files
+  loading in the copy; notes of 20,000 characters producing messages of a real length; 12 pairs
+  fitting 50 minutes.
 - [N:ai] Declined of the review, by the `shaper`: a gate that redesigns the cases until an arm
   leaks an id (it would select for the rule's benefit); dropping the ids from the notes (real
   sessions carry them); a comprehension question to the owner (it fed no verdict).
+- [D:ai] Applied on the owner's `[DO]`, his to strike before he reads a pair: "worse" also
+  means that a message costs him more or sends him to the code (the measures Cost and Re-check),
+  and "no large harm" is no outcome any more; without this his own complaint could not remove
+  the rule.
+- [D:ai] Applied, his to strike: the pairs run inside a copy of his main project's instruction
+  files, both arms alike, since that is where he reads the agent; the copy is made at run time
+  and never committed.
+- [N:ai] The runner, built and piloted by an `implementer` on `opus medium` (two commits on the
+  worktree's branch, seven billed runs): `--tools Read` works with the arm's settings;
+  `"enabledPlugins": {"<id>": false}` in the arm's settings unloads the user's two plugins, and
+  seven built-in ones stay in both arms; an agent's report is read by a `PostToolUse` hook on
+  `SubagentHandback`, the `SubagentStop` text being empty; a wrong hash and a wrong arm were
+  each seen refused with exit 1. With `Read` alone the model lists no folder, so a prompt names
+  each note; the session knows the date, so the notes carry today's. An agent runs at medium
+  whatever the parent's effort, and its model is logged as `claude-opus-5-6[1m]` with an
+  `unrecognized_model` line on stderr. One run with three short notes: 20,802 input tokens with
+  the rule, 14,073 without, 18 and 11 seconds.
 - [Q:ai] Who judges, and how much: facts only, minimal or extended? Recommended: minimal.
   - [A] Yes (the owner, 2026-12-23).
 - [Q:ai] Is "worse" the owner preferring the arm without the rule by the bars above, or facts
@@ -166,6 +200,8 @@ With 12 decided pairs a true preference of 80 per cent is caught 56 times in 100
   open
 - Whether Claude Desktop's chat and Cowork read `~/.claude/rules/`, and what shapes a reply
   there — outside this lab — open
+- The 12 cases without the rule in an empty folder outside any project, read by the model
+  only: does the project's prose add to the complaint — L2 — open
 - A long interactive session with tool calls is tested by no size of L2 — L2 — open
 - `/doctor prompt-audit <path>` on the rule, as a second opinion on L3's candidate lines — L3 —
   open
