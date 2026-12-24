@@ -213,6 +213,48 @@ prints how many pairs fit, and a cut drops light pairs.
   differ in none. His reading is therefore not blind to the arm: the longer message of a pair is
   the rule's. By the verdict's table "keep" is already out, and the reading decides between
   "remove" and "work on it".
+- [DO] The owner, 2026-12-24, asked whether any text had proved no worse than no rule: "maybe you
+  show me communication styles and result here"; then, told which parts lengthen a message: "this
+  is ok. I want to see code diffs, I want to see graphs, catch phrase (important) first, and then
+  details...".
+- [N:ai] Texts run in the rule's place on the 12 main cases, one message each (`./variants.sh
+  <name>...` in the worktree; the runner's third kind of arm, a text loaded as a rule of the
+  project's copy). Characters with drawings aside, all 12, and of them the «Где мы» block, the
+  `diff` blocks, the other fenced blocks and the rest:
+
+  | Text | all | block | diffs | fenced | prose |
+  |---|---|---|---|---|---|
+  | no rule (`off`) | 29,390 | 0 | 0 | 0 | 29,390 |
+  | `blank`, the rule's title alone | 28,808 | 0 | 0 | 0 | 28,808 |
+  | the rule (`on`) | 46,056 | 4,702 | 1,871 | 2,613 | 36,870 |
+  | `full`, the rule's words as a text | 45,039 | 3,915 | 1,507 | 2,461 | 37,156 |
+  | `no-forms`, the rule less five parts | 36,615 | 0 | 0 | 300 | 36,315 |
+  | `short`, four requirements | 31,646 | 0 | 0 | 0 | 31,646 |
+  | `structured`, the forms and one line a requirement | 43,456 | 4,619 | 3,324 | 2,897 | 32,616 |
+  | `structured-ask`, the block only when asked | 39,482 | 1,360 | 3,004 | 2,631 | 32,487 |
+
+  The two controls: a second set of messages differs from the first by 2 in 100 in all (`blank`
+  against `off`, `full` against `on`), by up to 45 in 100 in one case, and in the reader's right
+  answers in 4 cases of 12; so no difference in Facts between any two texts is beyond that noise
+  (kept questions not right: 5, 6, 5, 4, 8, 7, 5, 6 in the table's order), and the place a text
+  loads from changes nothing seen. The rule's long requirements add prose and no forms: `no-forms`
+  writes as much prose as the rule. Padding's bar against a text is reached for `full`,
+  `structured` and `structured-ask`, the ones that ask for blocks. The block opens 11 of 12
+  messages under the rule and `structured`, 2 under `structured-ask`.
+- [N:ai] Two blind audits, four messages a case under letters, eight agents on `opus high` each
+  (684,261 and 690,384 tokens), every claim put to a second agent to refute: the message itself
+  holds 50 of the 52 kept facts whole without the rule, 50 with it, 50 under `short` and
+  `no-forms`, 49 and 48 under the structured texts; the first sentence misses the point in 3
+  messages without the rule, 1 with it, 0 under `short` and both structured texts, 1 under
+  `no-forms`; a name of the session left unexplained: 2 to 3 without the rule, 2 to 3 with it
+  and 3 under `structured`, each of the rule's and of `structured`'s inside the block's
+  «Закоммичены: S1–S5» line but one, 0 under `short`, `no-forms` and `structured-ask`. Without the
+  rule the owner is addressed as «ты» (17 times, never «Вы»). The audits' own noise is a count of
+  one: the two disagree by one on the arms they share.
+- [N:ai] Reviewed, commit `8cb95dd` of the worktree, by three agents on `opus` and three that
+  refuted: `variants.py` counted a text against arms it never checked and read a bar not reached
+  as "no worse", both fixed in `df6eb14` with tests seen failing first; neither touched the
+  messages made. What the texts' run cannot carry is in the worktree's `run/README.md`.
 - [Q:ai] Who judges, and how much: facts only, minimal or extended? Recommended: minimal.
   - [A] Yes (the owner, 2026-12-23).
 - [Q:ai] Is "worse" the owner preferring the arm without the rule by the bars above, or facts
@@ -264,7 +306,11 @@ prints how many pairs fit, and a cut drops light pairs.
 ## Later
 
 - Arms with a trimmed rule (no numeric caps; no fixed forms), to say which lines do harm — L3 —
-  open
+  open: six texts ran on 2026-12-24 (L2's Notes); which single line does harm is still not told
+- The runner writes a message's digest after the answer, so a text, note or prompt edited while
+  its run is in flight counts as made from the new one — `run/run.sh:92` in the worktree — open
+- One whole run of `test.py` failed 1 of 45 while files of `arms/` were written beside it; the
+  test was not kept and the next whole run passed — `run/test.py` in the worktree — open
 - Whether Claude Desktop's chat and Cowork read `~/.claude/rules/`, and what shapes a reply
   there — outside this lab — open
 - The 12 cases without the rule in an empty folder outside any project, read by the model
