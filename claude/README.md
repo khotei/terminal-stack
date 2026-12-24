@@ -466,8 +466,9 @@ A rule with **no `paths:` frontmatter loads always** (same priority as `~/.claud
 fresh machine gets the same Claude behavior as the rest of the stack.
 
 The first rule shipped is [`communication-style.md`](./rules/communication-style.md) — how the
-agent writes its messages to the owner: the status block, the main point first, evidence beside
-each fact, the decision block, and the re-pitch of a message that did not land.
+agent writes its messages to the owner: the main point first and the details after, a diagram
+and a diff where they explain, the status block when asked where things stand, evidence beside
+each fact, and the re-pitch of a message that did not land.
 
 - **Switch the style:** language, register and formatting sit in the rule's last section,
   `Оформление`; edit them there.
