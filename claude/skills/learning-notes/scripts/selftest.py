@@ -37,12 +37,19 @@ def expect(name: str, ok: bool, detail: str = "") -> None:
         print(f"  MISS {name}\n{detail}")
 
 
+def embedded(text: str) -> set[str]:
+    return set(re.findall(r"!\[\[([^|\]]+)\.png", text))
+
+
 def notes(tmp: Path) -> None:
     check, py = HERE / "check_notes.py", sys.executable
     box = tmp / "notes"
     shutil.copytree(EXAMPLE, box)
     note = next(box.glob("*.md"))
     good = note.read_text(encoding="utf-8")
+    (box / "attachments").mkdir(exist_ok=True)
+    for name in embedded(good):  # the repo keeps the scenes, not the pictures drawn from them
+        (box / "attachments" / f"{name}.png").touch()
     code, out = run(py, check, box)
     expect("the example passes", code == 0, out)
 
@@ -173,7 +180,7 @@ def drawing(tmp: Path) -> None:
         expect("the kit runs", False, out)
         return
     r = json.loads(out.strip().split("\n")[-1])
-    shown = {p.stem for p in (EXAMPLE / "attachments").glob("*.png")}
+    shown = embedded(next(EXAMPLE.glob("*.md")).read_text(encoding="utf-8"))
     expect("the example's scenes are its pictures", set(r["names"]) == shown, str(r["names"]))
     for good in ("icons", "map", "blank"):
         expect(f"clean: {good}", r[good] == [], str(r[good]))

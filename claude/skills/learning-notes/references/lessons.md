@@ -37,4 +37,6 @@ reader, who chose it after longer versions had failed him.
   planted defect in the self-test.
 - The kit serves both outputs. After a change to `kit.mjs`, compare one picture from the renderer
   with the same one exported from a board.
-- After a change to the example's scenes, render it again into `assets/example/`.
+- After a change to the example's scenes, render them into a scratch folder with
+  `--sheet assets/example/sheet.png`. Only the sheet is committed: the single pictures repeat what
+  `scenes.json` holds.

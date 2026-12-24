@@ -22,7 +22,7 @@ this file is in.
 5. **Facts are fetched, not remembered.** Every number, name and year has a source that was opened;
    an invented example says it is invented.
 
-A finished note with its scene file and pictures is in [assets/example/](assets/example/). **Read
+A finished note, its scenes file and a sheet of its pictures are in [assets/example/](assets/example/). **Read
 `Искусство вопросов.md` and look at `sheet.png` there before the first note of a session:** they
 fix the tone, the density and the look better than any rule. If the owner already has notes of
 this kind, read one of those too and match it.
