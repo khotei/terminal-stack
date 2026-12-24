@@ -15,7 +15,8 @@ and slash command, the fast recipes, the parallel-agent workflow, and this repo'
 
 - **Files:** [`settings.json`](./settings.json) → `~/.claude/settings.json`,
   [`statusline.sh`](./statusline.sh) → `~/.claude/statusline.sh`,
-  [`rules/*.md`](./rules/) → `~/.claude/rules/`, [`skills/*/`](./skills/) → `~/.claude/skills/`,
+  [`rules/*.md`](./rules/) → `~/.claude/rules/`, [`skills/*/`](./skills/) → `~/.claude/skills/`
+  and their `agents/*.md` → `~/.claude/agents/`,
   [`cc-worktree.sh`](./cc-worktree.sh) → a `$PATH` dir,
   [`mcp-setup.sh`](./mcp-setup.sh) · [`plugins-setup.sh`](./plugins-setup.sh) → run once (by `install.sh`)
 - **Validate:** `bash -n` (shell syntax) + valid JSON (`jq`) + a mock-input status-line render — run by `/check` + CI
@@ -487,6 +488,9 @@ as one folder; skills you keep directly in `~/.claude/skills/` coexist.
 - [`writing-books`](./skills/writing-books/SKILL.md) — `/writing-books <topic>`: a long teaching
   book written by parallel authors, reviewed by non-authors, assembled and validated by scripts,
   published as one page. It starts only by hand (`disable-model-invocation`).
+- A skill's own agents sit in its `agents/`. Claude Code reads agents from `~/.claude/agents/`
+  ([sub-agents](https://code.claude.com/docs/en/sub-agents)), not from a skill's folder, so
+  `install.sh` links each file there.
 - A skill's `scripts/selftest.py`, when it has one, runs in `scripts/check.sh`.
 
 ---
