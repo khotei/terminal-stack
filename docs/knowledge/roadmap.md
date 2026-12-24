@@ -26,6 +26,7 @@ ticket folder.
 | 5 | [`check-json`](#5-check-json) | `fix` | — | planned |
 | 6 | [`check-lua-specs`](#6-check-lua-specs) | `fix` | — | planned |
 | 7 | [`review-brief-example`](#7-review-brief-example) | `docs` | 4 | planned |
+| 8 | `communication-style-check` | `docs` | — | the rule rewritten 2026-12-24: [docs/tickets/2026-12-23-2012_communication-style-check/](../tickets/2026-12-23-2012_communication-style-check/lab.md); its steps L2 to L4 and its `Later` list stay open there |
 
 ### 1. `sdd-in-git`
 
