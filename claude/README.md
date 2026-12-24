@@ -488,6 +488,12 @@ as one folder; skills you keep directly in `~/.claude/skills/` coexist.
 - [`writing-books`](./skills/writing-books/SKILL.md) — `/writing-books <topic>`: a long teaching
   book written by parallel authors, reviewed by non-authors, assembled and validated by scripts,
   published as one page. It starts only by hand (`disable-model-invocation`).
+- [`learning-notes`](./skills/learning-notes/SKILL.md) — `/learning-notes <topic, link or notes>
+  [→ where to save]`, or asked for in words: short illustrated notes built to be remembered, with one
+  scene and map, hand-drawn pictures, recall questions and flashcards. They are Obsidian Markdown,
+  with a plain copy for other places; the skill asks where to keep them when nothing says so. The
+  pictures need Node 22+ and Chrome. Its four agents (`note-researcher`, `note-author`,
+  `note-illustrator`, `note-reviewer`) share the work of a series and check what they did not write.
 - A skill's own agents sit in its `agents/`. Claude Code reads agents from `~/.claude/agents/`
   ([sub-agents](https://code.claude.com/docs/en/sub-agents)), not from a skill's folder, so
   `install.sh` links each file there.
