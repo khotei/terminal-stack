@@ -334,6 +334,13 @@ the project; `full` against `on` showed the place of loading to change 2 in 100 
   «На простой вопрос — ответ в одну–три фразы, без блоков и заголовков.» Without it a one-fact
   answer may carry a drawing; with it, under the old rule, the same answer still ran to 1,346
   characters, so the line is shown to hold blocks back and not length.
+  - [D] The owner, 2026-12-24, shown the line as a diff and asked "Возвращаю эту строку?": "OK".
+- [N:ai] L3.3 put the line back. Case 10 asked three times before it and three after, under the
+  rule loaded from its own place (the runner's steps without its hash check, nothing written to
+  `out/`): before, 1,950 to 2,197 characters and one or two fenced blocks in each of the three;
+  after, 987 to 1,133 characters and no fenced block or heading in any. The answers after still
+  hold the term, the files left in storage and the stale document. The rule now differs from
+  the text run as `arms/structured-ask.md` by this one line.
 
 ### Output
 
