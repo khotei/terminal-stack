@@ -25,7 +25,7 @@ then keep, cut or rewrite the rule by what the run showed.
 |---|---|---|---|---|
 | L1 | What is already known: the vendor's guidance on an instruction kept across model generations, the problem each part of the rule was written for, what the owner's own sessions show, and how one prompt runs with and without the rule · visible: round L1.1 holds each `[R]` with its `[A:ai]` and sources | minimal | learn | done |
 | L2 | The rule's effect, measured: the same tasks with and without it on each model in use, judged blind · visible: the command that reruns one pair, and the table of verdicts | minimal | learn | in progress |
-| L3 | The rule kept, cut or rewritten by what L2 showed · visible: L2's run repeated on the new text | minimal | build | todo |
+| L3 | The rule kept, cut or rewritten by what L2 showed · visible: L2's run repeated on the new text | minimal | build | in progress |
 | L4 | Later: the items of the open list the owner picks | hard | build | todo |
 
 ## L1 — What is already known
@@ -284,6 +284,59 @@ prints how many pairs fit, and a cut drops light pairs.
 
 ### Output
 
+## L3 — The rule rewritten
+
+Reference: the text run as `arms/structured-ask.md` in L2's worktree · Budget: none
+
+### Shape
+
+- [D] The owner, 2026-12-24, shown the text whole with its counts and asked "Заменяю правило этим
+  текстом (карточка только по вопросу о состоянии)?": "OK". Before it, on what a message must
+  keep: "I want to see code diffs, I want to see graphs, catch phrase (important) first, and then
+  details...".
+
+One file, `claude/rules/communication-style.md`, becomes that text, 60 lines for 130: the main
+point first and the details after, the diagram, the diff, the «Где мы» block only where the owner
+asks where things stand, and one line each for an objection, names, evidence, plain words,
+decisions and a message that did not land. Visible: `cmp claude/rules/communication-style.md
+.claude/worktrees/communication-style-check-L2-run/docs/tickets/2026-12-23-2012_communication-style-check/run/arms/structured-ask.md`
+is silent, and a new session quotes the new «Где мы» sentence. The run on the new text is L2's
+`./variants.sh structured-ask`, made before the replacement with the text loaded as a rule of
+the project; `full` against `on` showed the place of loading to change 2 in 100 of the length.
+
+### Notes
+
+- [N:ai] L3.1 replaced the rule. Seen failing first: a fresh `claude -p` session asked for the
+  first sentence of «Где мы» quoted «В ответе о шагах плана или тикетах …»; after the change,
+  «Только когда Вы спрашиваете, где мы …». The check is green.
+- [N:ai] L3.1's message left out three things, said here: gone with the rest are the line «На
+  простой вопрос — ответ в одну–три фразы, без блоков и заголовков» and the restating of a long or
+  dictated request; its counts of blocks are no line of L2's Notes but a count over `out/` (under
+  the old rule 8 diffs, 12 other fenced blocks and 11 «Где мы» blocks in the 12 messages; under
+  the new text 13, 12 and 2); and the `review-brief` line it called an item of the open list was
+  written there only in L3.2.
+- [N:ai] Reviewed, L3.1, by two agents on `opus` (Intent at high, Rules at medium; no `sonnet`, by
+  the owner's standing word) and two that refuted, 342,181 tokens. Upheld: the three slips of the
+  message above, and the `[D:ai]` below. Rejected, each by its refuter: when the block is due
+  reads two ways (in doubt the text gives no block, and the run fits: 02 and 09 alone); the
+  message hides the measures against the text (it gives the length against no rule); the README
+  points at removed formatting (the section stands and is where formatting goes); three lines
+  claim the first sentence (an objection is the answer, the count a clause of it; the 12 messages
+  open so); a choice without code asks for a diff (none was invented in 12 messages); the card's
+  fields are undefined (a field that does not apply was left out, nothing invented); the
+  «Закоммичены» line pools its glosses (both blocks made glossed each id); «Не понял» names no
+  one (case 12 was rewritten from the start).
+- [D:ai] The diagram's line triggers on the subject alone, and nothing now exempts a simple
+  question — `claude/rules/communication-style.md:30`. Case 10, «сколько у нас хранится чат после
+  того, как юзер его удалил?», got a four-line diagram after the answer under the new text and
+  none under the old rule or with no rule (one message each; 1,488, 1,346 and 1,127 characters
+  with drawings aside). Proposed: the old rule's line back, after the paragraph on the reader:
+  «На простой вопрос — ответ в одну–три фразы, без блоков и заголовков.» Without it a one-fact
+  answer may carry a drawing; with it, under the old rule, the same answer still ran to 1,346
+  characters, so the line is shown to hold blocks back and not length.
+
+### Output
+
 ## Knowledge
 
 - L1's Output, accepted 2026-12-23: nothing read shows the rule harming or helping; a run can
@@ -302,6 +355,11 @@ prints how many pairs fit, and a cut drops light pairs.
 - [D] 2026-12-23: the run's worktree outlives L2 until L3 has rerun the same pairs.
 - [D] 2026-12-23: the run also measures what a message costs to read against what it gives, the
   owner's own complaint, beside facts kept and preference.
+- [D] 2026-12-24: the rule is the structured text: the main point first, a diagram and a diff
+  where they explain, the «Где мы» block only on the owner's question, one line a requirement.
+- Without any rule Fable 5.2 keeps the facts as well, but writes no diagram and no diff,
+  addresses the owner as «ты», and misses the point in the first sentence in 3 of 12 messages; the
+  old rule's long requirements added a quarter of prose and no fact (L2's Notes).
 
 ## Later
 
@@ -330,4 +388,12 @@ prints how many pairs fit, and a cut drops light pairs.
   `run/lib.sh:13` in the worktree — open
 - `~/.cache/communication-style-check/` (the runs' folders and the two pairs 12 kept) is removed
   with the worktree — L3 — open
+- A brief still asks for the «Где мы» block, which the rule now gives only on the owner's
+  question — `.claude/skills/review-brief/SKILL.md:29` — open
+- The run's hash is the old rule's, so `run.sh` refuses every run until it is updated, and the
+  update makes the messages held stale — `run/arms/rule.hash` in the worktree — open
+- The rule holds no line on headings any more; the 12 messages under it carry 33 against the old
+  rule's 16 — `claude/rules/communication-style.md:58` — open
+- The owner reads three or four pairs, old rule against new, of the heavy cases, since no text
+  was read by him — L3 — open
 
