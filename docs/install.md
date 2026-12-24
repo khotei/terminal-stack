@@ -80,7 +80,7 @@ brew bundle list         # list the deps
 | `nvim/` | → | `~/.config/nvim` |
 | `zsh/.zshrc` · `zsh/*.zsh` · `zsh/starship.toml` | → | `~/.zshrc` · `~/.config/zsh/` · `~/.config/starship.toml` |
 | `git/config` | → | `~/.config/git/config` (additive; never touches `~/.gitconfig`) |
-| `claude/statusline.sh` · `claude/settings.json` · `claude/rules/*.md` · `claude/skills/*/` · `claude/cc-worktree.sh` | → | `~/.claude/statusline.sh` · `~/.claude/settings.json` · `~/.claude/rules/` (one link per file) · `~/.claude/skills/` (one link per skill folder) · `~/.local/bin/cc-worktree` |
+| `claude/statusline.sh` · `claude/settings.json` · `claude/rules/*.md` · `claude/skills/*/` · `claude/skills/*/agents/*.md` · `claude/cc-worktree.sh` | → | `~/.claude/statusline.sh` · `~/.claude/settings.json` · `~/.claude/rules/` (one link per file) · `~/.claude/skills/` (one link per skill folder) · `~/.claude/agents/` (one link per agent) · `~/.local/bin/cc-worktree` |
 | `fonts/*.otf` | ⇒ | `~/Library/Fonts` (macOS) · `~/.local/share/fonts` (Linux) — **copied**, skip-if-present |
 
 It is **idempotent** and **safe**:
@@ -164,7 +164,8 @@ There's no uninstall script — the install is just symlinks plus copied fonts, 
 
 - **Remove the symlinks** `install.sh` created (`~/.config/rex`,
   `~/.config/nvim`, `~/.zshrc`, `~/.config/zsh/`, `~/.config/starship.toml`, `~/.claude/statusline.sh`,
-  `~/.claude/settings.json`, `~/.claude/rules/`, `~/.claude/skills/`, `~/.local/bin/cc-worktree`).
+  `~/.claude/settings.json`, `~/.claude/rules/`, `~/.claude/skills/`, `~/.claude/agents/`,
+  `~/.local/bin/cc-worktree`).
 - **MCP servers** registered by `claude/mcp-setup.sh` live in `~/.claude.json` (per-machine, not in the
   repo) — remove with `claude mcp remove notion` · `claude mcp remove context7`.
 - **Restore your originals:** each path `install.sh` replaced was backed up to `<path>.bak` — move it

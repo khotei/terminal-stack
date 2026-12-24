@@ -1,0 +1,46 @@
+{
+  "skill_name": "learning-notes",
+  "evals": [
+    {
+      "id": 1,
+      "name": "one-topic-russian",
+      "prompt": "Сделай обучающую заметку в Obsidian о том, как работает кэширование HTTP. Папка ./vault.",
+      "expected_output": "One Russian note of the `note` kind with a scene, a map, a blank map and a drawn picture per chapter, facts taken from opened sources, delivered into ./vault with attachments.",
+      "files": [],
+      "expectations": [
+        "check_notes.py --kind note exits 0 on the delivered note",
+        "render.mjs exited 0 on the final scenes file, and the contact sheet was opened as an image before delivery",
+        "Every chapter's object does in the scene what the idea does in HTTP caching",
+        "The sources callout lists pages that were fetched in the run",
+        "The final message names what is unverified or invented, or says nothing is"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "series-from-a-guide",
+      "prompt": "Distil this guide into illustrated notes so I can use it with clients: <link to a guide of 6 chapters>. English.",
+      "expected_output": "A start page with a situational index and the map, one chapter note per guide chapter, a working process, a worked case marked as invented, templates and cards.",
+      "files": [],
+      "expectations": [
+        "check_notes.py exits 0 on the folder, cards included",
+        "At least one note covers something the guide leaves out, and the report says so",
+        "The worked case says in its first lines that it is invented",
+        "Each chapter holds a section on the reader's own projects with one task to do now",
+        "No chapter is over 950 words"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "shorten-keep-the-owner's-edits",
+      "prompt": "Моя заметка ./vault/Сон.md разрослась до 9000 слов. Сделай её короткой и с картинками, но ничего не потеряй.",
+      "expected_output": "A short note under the limit, the long one kept and linked, facts and caveats only from the old text.",
+      "files": [],
+      "expectations": [
+        "The old text is still in the vault under a name marked as full, byte for byte",
+        "Every number and name in the short note is found in the long one",
+        "Warnings about health in the long note are present in the short one",
+        "make_cards.py was not run over an existing cards file with --out deleted first"
+      ]
+    }
+  ]
+}
