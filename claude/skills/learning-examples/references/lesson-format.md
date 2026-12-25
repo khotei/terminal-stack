@@ -1,0 +1,157 @@
+# A lesson's format
+
+Read before writing or checking a lesson. The finished one in `assets/example/` shows every part in
+place; `scripts/check_lesson.py` refuses what is marked **checked**.
+
+## Contents
+
+- The course's files
+- One lesson, one question
+- The main file: header, steps, markers
+- Changes to try, and their answers
+- The checks
+- The exercise
+- Beside other lessons
+- The record
+- When there is no page
+
+## The course's files
+
+```text
+<library>-lessons/
+  course.md              what the course is about, its list and its state
+  <one manifest>         the library pinned exactly, where the ecosystem has a manifest
+  l00-example/           the library's own example, unchanged
+  l01-<name>/
+    <main file>          the lesson
+    <its checks>         tests, or a script that compares output
+    <only if needed>     named states, an input file, a fake, a style sheet, an exercise
+  .course/
+    l01-<name>.json      the lesson's record, below
+    l01-<name>.verdicts  the second reader's verdicts
+    source/              sources that were fetched, ignored by git
+```
+
+`course.md` is the one place for the course's state. It holds, in this order: the goal in the
+learner's words · version, and where its source is with the command that fetched it · defaults taken ·
+the map · the list, each lesson with `draft`, `built`, `checked` or `delivered` · **Corrections and
+wishes**: each sentence a check corrected, as wrong → right with its source, and what the learner said
+of the lessons.
+
+## One lesson, one question
+
+- The header asks one question that starts on the learner's side and names one mechanism: "how does
+  one `yield` become a `with` block?". After reading, they can answer it in one sentence.
+- Everything in the file serves the answer. A second mechanism is another lesson, or one line that
+  names it.
+- The code is the smallest that shows the mechanism, written as real code is.
+
+## The main file
+
+At most 150 lines, comments included (**checked**). Comments go above the code they explain.
+
+**The header**, in this order (**checked**: all but the reading order):
+
+1. the question;
+2. a picture of the mechanism: 3–8 indented lines of ASCII;
+3. the reading order, then the legend: the markers this file uses, and no others;
+4. the library and the version that ran;
+5. the commands, each on a line of its own after `$ `, run from the course's folder: the one that
+   prints where the source is, the checks, the script or page, the exercise. Each is in the record, so
+   each was run. A server takes a free port; the header says "open the URL it prints".
+
+**The steps**, `STEP 1.` to `STEP n.`, three to six (**checked**), in the order the thing runs where the
+language allows. A step opens with one or two plain sentences, then its markers.
+
+**The markers**, the same five in every lesson. One thought each, at most four lines (**checked**).
+
+| Sign | Says | Must have |
+|---|---|---|
+| ↪️ | the habit this line replaces, and where the likeness ends | a row of the map |
+| 🔬 | how it works inside | `file › name` on its last line (**checked**) |
+| ⚠️ | what goes wrong, and what one sees then | an edit in the record that springs it, or the words "no test here sees it" (**checked**) |
+| 🧪 n. | one change to make, and a question to guess | an answer `n` and an edit `n` (**checked**) |
+| ⚡ | what keeps it fast | a run or a measurement that showed it; without one, leave it out |
+
+The marks `STEP n.`, `ANSWERS`, `$ ` and `›` stay as they are in any language, since the script reads
+them. The two set phrases, "no test here sees it" and "read, not run", are known in English and Russian;
+for another language the record adds its own under `words`.
+
+**A citation** is `file › name`: the file as the source tree names it, then an identifier in it, never a
+line number (**checked**). Open the place: it shows the whole sentence, or the sentence is cut to what
+it shows. Where the authority is a specification or a manual, cite `<title>, <version or date> ›
+<section>` and keep the page in `.course/source/`, named in the record's `pages`.
+
+**A 🔬 that nothing ran** ends with "(read, not run)", so the learner knows it. Better, choose a
+mechanism that a 🧪 can show.
+
+**General words** (only, never, always, every, no) are written of the library when its source has no
+exception; otherwise "in this box", "here", or the exception and the lesson that shows it.
+
+## Changes to try, and their answers
+
+- Two to five. The 🧪 line describes one edit exactly and asks: "Which test fails?". The result waits at
+  the end of the file under `ANSWERS`, so there is something to guess.
+- An answer names each check that fails (**checked**) and says why. Where it speaks of the checks that
+  still pass, it gives the reason of each one; one reason stretched over two is how an answer turns
+  false.
+- A change that breaks nothing is allowed. Its answer says so, and why.
+
+## The checks
+
+- One command runs this lesson's checks alone and prints each by name, passed or failed (**checked**).
+  Names are sentences, since the answers quote them.
+- Each check is seen failing under at least one recorded edit (**checked**): a check that stays green
+  whatever is broken claims what it does not cover.
+- **What stands for the outside world**, the first that can be had: the real engine in the process or a
+  file (an embedded database); a local server the lesson starts and stops; a fake. A sentence about
+  what the outside system does (the SQL that runs, a constraint, a rollback) needs one of the first two.
+  With a fake the lesson says "the database here is a fake" and speaks of the calls alone.
+
+## The exercise
+
+The pilot and the last lesson have one; another gets one when the learner did the pilot's, or asks.
+
+- One file: a stub that fails on purpose and its test, with a command of its own (**checked**: red as it
+  is, green with the recorded solution).
+- A neighbouring case, 3–10 lines, which copying a line from above does not solve.
+- Optional for the learner. Nothing waits for it.
+
+## Beside other lessons
+
+- A lesson never imports another: it runs in a copy where the others are missing (**checked**). It copies
+  what it needs, renames it, and comments the copy with "as in l01".
+- Names seen outside its files are its own: components, CSS classes, modules, queues, tables.
+- A new lesson adds a folder and a record, and edits no file that others use.
+
+## The record, `.course/<lesson>.json`
+
+The example's record shows every common field. A few words on each:
+
+| Field | Holds |
+|---|---|
+| `main` | the main file |
+| `version` | `cmd` prints the version, `sees` is in its output and in the header |
+| `commands` | each `cmd` of the header with the text it must print, `sees`. The checks come first. `"source": true` marks the one that prints the source's place; `exit` a code other than 0; `serve`, a pattern of the URL a server prints, and `open`, the path to fetch from it: `sees` is then looked for in the reply, and the server is stopped |
+| `checks` | two patterns over the first command's output, `passes` and `fails`; group 1 is the check's name |
+| `edits` | one edit each: `file`, `find` (there exactly once), `replace`; `fails`, **all** the checks that then fail; `prints`, text that appears and was not there before; `try`, the number of its 🧪; `springs`, words of the ⚠️ it proves; `run`, another command of the list. An edit with neither `try` nor `springs` proves a check |
+| `exercise` | `cmd`, and `solution`: a list of edits |
+| `pages` | title of a cited specification → its file in `.course/source/` |
+| `words` | `unseen`, `read`, `general`, `page`: more words for the script, in the lesson's language |
+
+Patterns that were run: unittest with `-v`, in the example; Node's own runner with
+`--test-reporter=tap`, `^ok \d+ - (.+)$` and `^not ok \d+ - (.+)$`; a shell script that prints
+`ok <name>` and `FAIL <name>`. For another runner, run it once green and once red, and write the pattern from what
+it printed.
+
+## When there is no page
+
+| Kind | Main file | Its checks | Ways to touch it |
+|---|---|---|---|
+| UI library | a component | a DOM test or the library's test host; the page itself in a browser | the page, its devtools, a workbench of named states; each lesson its own HTML page |
+| Backend library | a script with a main | tests | a REPL, tests in watch mode, a local server and `curl` |
+| CLI tool | a script or config the tool reads, the steps as its comments | a script that compares output with what is expected | the command itself on other input |
+| Language feature | one program | tests, or the compiler's own output: a type error is a result, held by `prints` | a REPL, a playground |
+| Browser or platform feature | one HTML file | a script in the page writes `ok <name>` into it, and headless Chrome's `--dump-dom` prints it | the page and its inspector |
+
+Where a config format allows no comments, the lesson is the script that writes it and runs the tool.

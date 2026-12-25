@@ -1,0 +1,494 @@
+#!/usr/bin/env python3
+"""Check one lesson before the learner gets it. Exit 1 when anything is broken.
+
+  check_lesson.py <course> <lesson>                    the form, every command, every recorded edit
+  check_lesson.py <course> <lesson> --sheet            what a second reader must judge, an id a line
+  check_lesson.py <course> <lesson> --verdicts <file>  the whole check, and a verdict for every id
+  check_lesson.py <course> <lesson> --break '<json>' [--run '<command>']
+                                                       make one edit, run, print what came out
+
+--timeout  seconds for one command, 120 when left out.
+--break    {"file": "…", "find": "…", "replace": "…"}, or a list of them.
+
+The form and the record are described in references/lesson-format.md. Every run happens in a
+temporary copy that holds the course's own files and this one lesson, with the installed
+dependencies linked, so the course is never written and a lesson that needs another one fails.
+The runs start once the form is right.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import threading
+import urllib.request
+from pathlib import Path
+
+HABIT, INSIDE, TRAP, TRY, FAST = "\u21aa", "\U0001f52c", "\u26a0", "\U0001f9ea", "\u26a1"
+KINDS = {HABIT: "habit", INSIDE: "inside", TRAP: "trap", TRY: "try", FAST: "fast"}
+SIGN = re.compile("[" + "".join(KINDS) + "]")
+STRANGER = re.compile("[\U0001f300-\U0001faff\u2600-\u27bf]")
+UNSEEN = ["no test here sees it", "ни один тест здесь этого не видит"]
+READ = ["read, not run", "прочитано, не запущено"]
+GENERAL = ["only", "never", "always", "every", "all", "none", "nothing", "no", "any",
+           "только", "никогда", "всегда", "кажд\\w+", "все", "всё", "ничего", "никак\\w+", "люб\\w+"]
+PAGE = ["pages?", "browser", "screen", "hot reload", "страниц\\w*", "браузер\\w*", "экран\\w*"]
+LINKED = {"node_modules", ".venv", "venv"}
+SKIPPED = {".git", "__pycache__", "target", "course.md"}
+MAX_LINES, MAX_BLOCK = 150, 4
+
+bad: list[str] = []
+
+
+# ── The main file: comment lines, then blocks of them ────────────────
+
+def comment_lines(text: str):
+    """(number, the comment's words or None for code) of each line, whatever the language."""
+    close = None
+    for no, line in enumerate(text.split("\n"), 1):
+        s = line.strip()
+        if close:
+            end = close in s
+            s = s.split(close)[0]
+            body = re.sub(r"^\s*\* ?", "", s if s.startswith("*") else line.split(close)[0]).rstrip()
+            close = None if end else close
+            yield no, body
+            continue
+        m = re.match(r"\{?(/\*+|<!--|\"\"\"|''')", s)
+        if m:
+            rest, stop = s[m.end():], {"/": "*/", "<": "-->"}.get(m[1][0], m[1])
+            close = None if stop in rest else stop
+            yield no, rest.split(stop)[0].strip()
+            continue
+        m = re.match(r"(?:#|//+|--|;+|%)(?: (.*))?$", s)
+        yield no, (m[1] or "").rstrip() if m else None
+
+
+class Block:
+    def __init__(self, kind: str, line: int, text: str):
+        self.kind, self.line, self.lines = kind, line, [text]
+
+    @property
+    def text(self) -> str:
+        return re.sub(r"\s+", " ", " ".join(self.lines)).strip()
+
+    @property
+    def number(self) -> int:
+        m = re.match(r"\W*(?:STEP )?(\d+)\.", self.text)
+        return int(m[1]) if m else 0
+
+    @property
+    def flags(self) -> list[str]:
+        return [name for name, words in (("general", GENERAL), ("page", PAGE)) if has(self.text, words)]
+
+    @property
+    def id(self) -> str:
+        return hashlib.sha1(f"{self.kind} {self.text}".encode()).hexdigest()[:6]
+
+
+def has(text: str, words: list[str]) -> bool:
+    return re.search(r"(?<!\w)(?:" + "|".join(words) + r")(?!\w)", text, re.I) is not None
+
+
+def parse(text: str) -> tuple[list[tuple[int, str]], list[Block]]:
+    """The header's comment lines, and the blocks after it: step, text, one a marker, answer."""
+    header, blocks, part, current = [], [], "header", None
+    for no, words in comment_lines(text):
+        if words is None:
+            current = None
+            continue
+        flat = words.strip()
+        if re.match(r"STEP \d+\.", flat):
+            part, current = "steps", Block("step", no, flat)
+            blocks.append(current)
+        elif part == "header":
+            header.append((no, words))
+        elif flat.rstrip(":") == "ANSWERS":
+            part, current = "answers", None
+        elif not flat:
+            current = None
+        elif part == "answers" and re.match(r"\d+\. ", flat):
+            current = Block("answer", no, flat)
+            blocks.append(current)
+        elif part == "steps" and (SIGN.match(flat) or STRANGER.match(flat)):
+            current = Block(KINDS.get(flat[0], "stranger"), no, flat)
+            blocks.append(current)
+        elif current:
+            current.lines.append(flat)
+        else:
+            current = Block("text", no, flat)
+            blocks.append(current)
+    return header, blocks
+
+
+def picture(header: list[tuple[int, str]]) -> list[tuple[int, str]]:
+    return [(no, w) for no, w in header if w.startswith("  ") and not w.strip().startswith("$ ")]
+
+
+def commands_shown(header: list[tuple[int, str]]) -> list[str]:
+    return [w.strip()[2:].strip() for _, w in header if w.strip().startswith("$ ")]
+
+
+def form(text: str, rec: dict, lesson: Path) -> tuple[list, list[Block]]:
+    header, blocks = parse(text)
+    head = "\n".join(w for _, w in header)
+    count = len(text.rstrip("\n").split("\n"))
+    if count > MAX_LINES:
+        bad.append(f"{rec['main']} has {count} lines, the limit is {MAX_LINES}")
+    opening = " ".join(head.strip().split("\n")[:3])
+    if "?" not in opening:
+        bad.append("the header does not open with the lesson's question")
+    if len(picture(header)) < 2:
+        bad.append("the header has no picture: 3-8 indented lines that draw the mechanism")
+    if rec["version"]["sees"] not in head:
+        bad.append(f"the header does not name the version, {rec['version']['sees']}")
+
+    shown, kept = commands_shown(header), [c["cmd"] for c in all_commands(rec)]
+    bad.extend(f"a command of the record is not in the header as `$ …`: {c}" for c in kept if c not in shown)
+    bad.extend(f"a command of the header is not in the record, so nobody ran it: {c}" for c in shown if c not in kept)
+
+    steps = [b.number for b in blocks if b.kind == "step"]
+    if steps != list(range(1, len(steps) + 1)) or not 3 <= len(steps) <= 6:
+        bad.append(f"steps must be STEP 1. to STEP n., in order, 3 to 6 of them: {steps}")
+    legend = {KINDS[s] for s in SIGN.findall(head)}
+    used = {b.kind for b in blocks} & set(KINDS.values())
+    bad.extend(f"the marker `{k}` is used and not in the header's legend" for k in sorted(used - legend))
+    bad.extend(f"the legend declares `{k}` and no step uses it" for k in sorted(legend - used))
+    for b in blocks:
+        if b.kind == "stranger":
+            bad.append(f"line {b.line}: a marker outside the five: {b.text[:40]}")
+        if b.kind in KINDS.values() and len(b.lines) > MAX_BLOCK:
+            bad.append(f"line {b.line}: a marker with {len(b.lines)} lines, the limit is {MAX_BLOCK}: one thought")
+        if b.kind == "try" and "?" not in b.text:
+            bad.append(f"line {b.line}: a change to try that asks nothing, so there is nothing to guess")
+    for no, words in comment_lines(text):
+        if words is None and SIGN.search(text.split("\n")[no - 1]):
+            bad.append(f"line {no}: a marker beside code; it goes in a comment of its own above the code")
+        elif words and re.search(r"(?<![/\w.])[\w/-]+\.[A-Za-z]\w*:\d+\b", re.sub(r"\S+://\S+", "", words)):
+            bad.append(f"line {no}: a line number goes stale, cite `file › name`: {words.strip()[:60]}")
+    for f in lesson.rglob("*"):
+        if f.is_file() and f.name != Path(rec["main"]).name and not LINKED & set(f.parts):
+            if SIGN.search(f.read_text(encoding="utf-8", errors="ignore")):
+                bad.append(f"{f.name}: markers live in the main file alone")
+
+    tries = [b.number for b in blocks if b.kind == "try"]
+    answers = {b.number: b for b in blocks if b.kind == "answer"}
+    made = {e["try"]: e for e in rec["edits"] if "try" in e}
+    if not tries or len(set(tries)) != len(tries):
+        bad.append(f"changes to try are numbered, each number once, one at least: {tries}")
+    for n in sorted(set(tries) | set(answers) | set(made)):
+        for where, there in (("in the steps", tries), ("under ANSWERS", answers), ("in the record", made)):
+            if n not in there:
+                bad.append(f"change {n} is missing {where}")
+        for name in made.get(n, {}).get("fails", []):
+            if n in answers and plain(name) not in plain(answers[n].text):
+                bad.append(f"answer {n} does not name a check that fails: {name}")
+
+    traps = [b for b in blocks if b.kind == "trap"]
+    sprung = [e["springs"] for e in rec["edits"] if "springs" in e]
+    for b in traps:
+        if not has(b.text, UNSEEN) and not any(plain(s) in plain(b.text) for s in sprung):
+            bad.append(f"line {b.line}: no recorded edit springs this trap, and it does not say \"{UNSEEN[0]}\"")
+    bad.extend(f"`springs` matches no trap: {s}" for s in sprung if not any(plain(s) in plain(b.text) for b in traps))
+    return header, blocks
+
+
+def plain(text: str) -> str:
+    """Words alone, so `test_lets_the_error_through` meets "lets the error through"."""
+    text = re.sub(r"['’`\"]", "", text).lower()
+    return re.sub(r"^test ", "", re.sub(r"[\W_]+", " ", text)).strip()
+
+
+# ── The source ───────────────────────────────────────────────────────
+
+def citations(blocks: list[Block], rec: dict, roots: list[Path], course: Path) -> None:
+    pages = rec.get("pages", {})
+    for b in blocks:
+        cited = [part for line in b.lines if " › " in line for part in line.split(" · ") if " › " in part]
+        if b.kind == "inside" and not cited:
+            bad.append(f"line {b.line}: how it works inside, with no `file › name` to open")
+        for part in cited:
+            place, name = (p.strip() for p in part.split(" › ", 1))
+            name = re.sub(r"\s*\((?:" + "|".join(READ) + r")\)", "", name).rstrip(".,; ")
+            if place in pages:
+                files = [course / ".course" / "source" / pages[place]]
+            else:
+                files = [f for r in roots for f in r.rglob(Path(place).name) if f.is_file() and f"/{f.as_posix()}".endswith(f"/{place}")]
+            texts = [f.read_text(encoding="utf-8", errors="ignore") for f in files if f.is_file()]
+            if not texts:
+                bad.append(f"line {b.line}: no such file in the source: {place}")
+            elif not any(holds(t, name) for t in texts):
+                bad.append(f"line {b.line}: `{name}` is not in {place}")
+
+
+def holds(text: str, name: str) -> bool:
+    if re.fullmatch(r"[\w.$#:]+", name):
+        return all(re.search(rf"(?<!\w){re.escape(p)}(?!\w)", text) for p in re.split(r"[.#:]+", name) if p)
+    return re.sub(r"\s+", " ", name).lower() in re.sub(r"\s+", " ", text).lower()
+
+
+# ── Runs, each in a copy ─────────────────────────────────────────────
+
+def copy_tree(src: Path, dst: Path, others: str | None = None) -> None:
+    dst.mkdir(parents=True, exist_ok=True)
+    for f in src.iterdir():
+        if f.name in SKIPPED or (others and f.is_dir() and re.match(r"l\d\d-", f.name) and f.name != others):
+            continue
+        if f.name in LINKED or (src.name == ".course" and f.name == "source"):
+            (dst / f.name).symlink_to(f.resolve())
+        elif f.is_dir():
+            copy_tree(f, dst / f.name)
+        else:
+            shutil.copy2(f, dst / f.name)
+
+
+class Box:
+    """A fresh copy of the course with one lesson in it."""
+
+    def __init__(self, course: Path, lesson: str):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name).resolve() / "course"
+        self.lesson = self.root / lesson
+        copy_tree(course, self.root, others=lesson)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self.tmp.cleanup()
+
+    def edit(self, change: dict) -> str | None:
+        """Make one edit; the reason when it cannot be made."""
+        path = (self.lesson / change["file"]).resolve()
+        if self.lesson.resolve() not in path.parents or not path.is_file():
+            return f"no such file in the lesson: {change['file']}"
+        text = path.read_text(encoding="utf-8")
+        if text.count(change["find"]) != 1:
+            return f"`find` is in {change['file']} {text.count(change['find'])} times, it must be there once: {change['find'][:60]!r}"
+        path.write_text(text.replace(change["find"], change["replace"]), encoding="utf-8")
+        return None
+
+
+def start(cmd: str, cwd: Path) -> subprocess.Popen:
+    env = {**os.environ, "NO_COLOR": "1", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUNBUFFERED": "1"}
+    env.pop("FORCE_COLOR", None)
+    return subprocess.Popen(cmd, shell=True, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT, start_new_session=True)
+
+
+def stop(p: subprocess.Popen) -> None:
+    try:
+        os.killpg(p.pid, signal.SIGKILL)
+    except (ProcessLookupError, PermissionError):
+        pass
+    p.wait()
+
+
+def clean(raw: bytes) -> str:
+    return re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", raw.decode("utf-8", "replace")).replace("\r", "")
+
+
+def run(cmd: str, cwd: Path, timeout: float) -> tuple[int, str]:
+    p = start(cmd, cwd)
+    try:
+        out = p.communicate(timeout=timeout)[0]
+        return p.returncode, clean(out)
+    except subprocess.TimeoutExpired:
+        stop(p)
+        return -1, f"no end after {timeout:g} seconds"
+
+
+def serve(command: dict, cwd: Path, timeout: float) -> tuple[int, str]:
+    """Start a server, open the first URL it prints that `serve` matches, stop it."""
+    p, seen, found = start(command["cmd"], cwd), [], threading.Event()
+
+    def read() -> None:
+        for raw in p.stdout:
+            seen.append(clean(raw))
+            if re.search(command["serve"], "".join(seen)):
+                found.set()
+        found.set()
+
+    threading.Thread(target=read, daemon=True).start()
+    found.wait(timeout)
+    m = re.search(command["serve"], "".join(seen))
+    try:
+        if not m:
+            return 1, "it printed no URL: " + "".join(seen)[-300:]
+        with urllib.request.urlopen(m[0].rstrip("/") + command.get("open", "/"), timeout=timeout) as r:
+            return 0, r.read().decode("utf-8", "replace")
+    except OSError as e:
+        return 1, f"{m[0]}: {e}"
+    finally:
+        stop(p)
+
+
+def all_commands(rec: dict) -> list[dict]:
+    return rec["commands"] + ([rec["exercise"]] if "exercise" in rec else [])
+
+
+def names(pattern: str, out: str) -> set[str]:
+    return {m.group(1 if m.re.groups else 0).strip() for m in re.finditer(pattern, out, re.M)}
+
+
+def runs(course: Path, lesson: str, rec: dict, timeout: float) -> list[Path]:
+    """Every command as told, then every edit; the places the source is in."""
+    passes, fails, first = rec["checks"]["passes"], rec["checks"]["fails"], rec["commands"][0]["cmd"]
+    good: dict[str, str] = {}
+    roots: list[Path] = []
+    with Box(course, lesson) as box:
+        code, out = run(rec["version"]["cmd"], box.root, timeout)
+        if code or rec["version"]["sees"] not in out:
+            bad.append(f"the version that runs is not {rec['version']['sees']}: {out.strip()[:80]}")
+        for c in rec["commands"]:
+            code, out = serve(c, box.root, timeout) if "serve" in c else run(c["cmd"], box.root, timeout)
+            good[c["cmd"]] = out
+            if code != c.get("exit", 0):
+                bad.append(f"`{c['cmd']}` ended with {code}:\n{tail(out)}")
+            bad.extend(f"`{c['cmd']}` does not print {s!r}:\n{tail(out)}" for s in c["sees"] if s not in out)
+            if c.get("source") and out.strip():
+                place = box.root / out.strip().split("\n")[-1]
+                roots.append(place if place.is_dir() else place.parent)
+        roots = [r.resolve() for r in roots if r.exists()]
+    checks = names(passes, good[first])
+    if not checks or names(fails, good[first]):
+        bad.append(f"`{first}` must print each check by name, all passing; `checks` found {sorted(checks)}")
+
+    proven: set[str] = set()
+    for i, e in enumerate(rec["edits"], 1):
+        label = f"change {e['try']}" if "try" in e else f"edit {i}"
+        cmd = e.get("run", first)
+        want, prints = set(e.get("fails", [])), e.get("prints", [])
+        if "springs" in e and not want and not prints:
+            bad.append(f"{label}: it springs a trap, and the record names nothing that shows it")
+        if cmd not in good:
+            bad.append(f"{label}: `run` is not one of the record's commands: {cmd}")
+            continue
+        with Box(course, lesson) as box:
+            if why := box.edit(e):
+                bad.append(f"{label}: {why}")
+                continue
+            code, out = run(cmd, box.root, timeout)
+        failed = names(fails, out)
+        proven |= failed & want
+        if failed != want:
+            bad.append(f"{label}: fails {sorted(failed)}, the record says {sorted(want)}\n{tail(out)}")
+        elif cmd == first and not prints and not checks <= failed | names(passes, out):
+            bad.append(f"{label}: some checks did not run at all\n{tail(out)}")
+        for s in prints:
+            if s not in out or s in good[cmd]:
+                bad.append(f"{label}: {s!r} must be printed after the edit and not before it\n{tail(out)}")
+    bad.extend(f"no recorded edit makes this check fail, so what it covers is unknown: {n}" for n in sorted(checks - proven))
+
+    if ex := rec.get("exercise"):
+        with Box(course, lesson) as box:
+            if run(ex["cmd"], box.root, timeout)[0] == 0:
+                bad.append("the exercise passes before it is solved")
+            for change in ex["solution"]:
+                if why := box.edit(change):
+                    bad.append(f"the exercise's solution: {why}")
+            code, out = run(ex["cmd"], box.root, timeout)
+            if code:
+                bad.append(f"the exercise fails when it is solved:\n{tail(out)}")
+    return roots
+
+
+def tail(out: str) -> str:
+    return "\n".join("        " + line for line in out.strip().split("\n")[-8:])
+
+
+# ── The second reader's sheet ────────────────────────────────────────
+
+def sheet(header: list, blocks: list[Block]) -> list[Block]:
+    """Everything the main file tells the learner, as blocks to judge one by one."""
+    drawn = picture(header)
+    items = [Block("picture", drawn[0][0], "")] if drawn else []
+    if items:
+        items[0].lines = [w for _, w in drawn]
+    return items + blocks
+
+
+def judge(items: list[Block], verdicts: Path) -> None:
+    given = {}
+    for line in verdicts.read_text(encoding="utf-8").split("\n"):
+        m = re.match(r"\W*([0-9a-f]{6})\W+(ok|wrong)\W+(ran|read|seen)\W+(\w.*)$", line)
+        if m:
+            given[m[1]] = m
+    for b in items:
+        where, v = f"line {b.line}, {b.kind} {b.id}", given.get(b.id)
+        if not v:
+            bad.append(f"{where}: no verdict: {b.text[:60]}")
+            continue
+        _, word, how, told = v.groups()
+        if word == "wrong":
+            bad.append(f"{where}: found wrong: {told}")
+        elif "page" in b.flags and how != "seen" and not told.lower().startswith("no page:"):
+            bad.append(f"{where}: it speaks of a page, and nobody looked at one: {b.text[:60]}")
+        elif how == "read" and b.kind == "inside" and not has(b.text, READ):
+            bad.append(f"{where}: nobody ran it, so it ends with ({READ[0]})")
+        elif how == "read" and (b.kind in ("answer", "fast") or b.kind == "trap" and not has(b.text, UNSEEN)):
+            bad.append(f"{where}: it says what happens, and it was only read")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("course", type=Path)
+    ap.add_argument("lesson")
+    ap.add_argument("--sheet", action="store_true")
+    ap.add_argument("--verdicts", type=Path)
+    ap.add_argument("--break", dest="change")
+    ap.add_argument("--run")
+    ap.add_argument("--timeout", type=float, default=120)
+    a = ap.parse_args()
+    course, lesson = a.course.resolve(), Path(a.lesson).name
+    record = course / ".course" / f"{lesson}.json"
+    if not (course / lesson).is_dir() or not record.is_file():
+        print(f"no lesson {lesson} with its record {record}", file=sys.stderr)
+        return 1
+    rec = json.loads(record.read_text(encoding="utf-8"))
+    missing = [k for k in ("main", "version", "commands", "checks", "edits") if not rec.get(k)]
+    if missing:
+        print(f"the record has no {', '.join(missing)}", file=sys.stderr)
+        return 1
+    for words, more in ((UNSEEN, "unseen"), (READ, "read"), (GENERAL, "general"), (PAGE, "page")):
+        words.extend(rec.get("words", {}).get(more, []))
+
+    if a.change:
+        changes = json.loads(a.change)
+        with Box(course, lesson) as box:
+            for change in changes if isinstance(changes, list) else [changes]:
+                if why := box.edit(change):
+                    print(why, file=sys.stderr)
+                    return 1
+            code, out = run(a.run or rec["commands"][0]["cmd"], box.root, a.timeout)
+        print(f"{out.rstrip()}\nexit {code}")
+        return 0
+
+    text = (course / lesson / rec["main"]).read_text(encoding="utf-8")
+    if a.sheet:
+        for b in sheet(*parse(text)):
+            print(f"{b.id}  line {b.line}  {' '.join([b.kind, *b.flags])}: {b.text}")
+        return 0
+
+    header, blocks = form(text, rec, course / lesson)
+    if not bad:  # the runs cost seconds, so they wait until the form is right
+        citations(blocks, rec, runs(course, lesson, rec, a.timeout), course)
+    if a.verdicts:
+        judge(sheet(header, blocks), a.verdicts)
+    for b in bad:
+        print(f"  ✗ {b}")
+    code_lines = sum(1 for (_, w), line in zip(comment_lines(text), text.split("\n")) if w is None and line.strip())
+    print(f"{'✗' if bad else '✓'} {lesson}: {len(text.rstrip(chr(10)).split(chr(10)))} lines, {code_lines} of code, "
+          f"{len(rec['commands'])} commands, {len(rec['edits'])} edits, {len(bad)} defect(s)")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,37 @@
+{
+  "main": "borrow.py",
+  "version": { "cmd": "python3 --version", "sees": "Python 3.9.6" },
+  "commands": [
+    { "cmd": "python3 -m unittest discover -v -s l01-with -p 'test_*.py'", "sees": ["OK"] },
+    { "cmd": "python3 l01-with/borrow.py", "sees": ["inside: first - left in the pool: 0", "after: left in the pool: 1"] },
+    { "cmd": "python3 -c \"import contextlib; print(contextlib.__file__)\"", "sees": ["contextlib.py"], "source": true }
+  ],
+  "checks": { "passes": "^(\\w+) \\(.*\\.\\.\\. ok$", "fails": "^(?:FAIL|ERROR): (\\w+)" },
+  "edits": [
+    {
+      "try": 1,
+      "file": "borrow.py",
+      "find": "    try:\n        yield connection\n    finally:\n        pool.append(connection)",
+      "replace": "    yield connection\n    pool.append(connection)",
+      "fails": ["test_gives_it_back_when_the_block_fails"]
+    },
+    {
+      "try": 2,
+      "springs": "hides the block's error from the caller",
+      "file": "borrow.py",
+      "find": "    finally:",
+      "replace": "    except ValueError:",
+      "fails": ["test_gives_it_back_after_the_block", "test_lets_the_blocks_error_through"]
+    }
+  ],
+  "exercise": {
+    "cmd": "python3 -m unittest discover -s l01-with -p 'exercise_*.py'",
+    "solution": [
+      {
+        "file": "exercise_timeout.py",
+        "find": "def timeout(connection, seconds):\n    raise NotImplementedError(\"yours to write\")",
+        "replace": "@contextmanager\ndef timeout(connection, seconds):\n    old = connection[\"timeout\"]\n    connection[\"timeout\"] = seconds\n    try:\n        yield connection\n    finally:\n        connection[\"timeout\"] = old"
+      }
+    ]
+  }
+}
