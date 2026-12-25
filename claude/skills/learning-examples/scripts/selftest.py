@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Self-test of check_lesson.py: the example must pass, then each planted defect must be refused by
-the check that owns it. The links between the skill's files are followed as well.
+the check that owns it. The agent files and the links between the skill's files are read as well.
 Exit 1 on a miss. Offline, a few seconds.
 """
 from __future__ import annotations
@@ -191,6 +191,25 @@ def verdicts(tmp: Path) -> None:
     expect("a page that was looked at passes", out == "", out)
 
 
+AGENT_FIELDS = {"name", "description", "model", "effort", "tools", "disallowedTools"}
+
+
+def agents() -> None:
+    """Claude Code ignores an unknown field silently, so a typo would lift a limit unnoticed."""
+    skill = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+    files = sorted((SKILL / "agents").glob("*.md"))
+    for f in files:
+        text = f.read_text(encoding="utf-8")
+        head = text.split("---\n")[1] if text.startswith("---\n") else ""
+        fields = dict(re.findall(r"^(\w+): ?(.*)$", head, re.M))
+        ok = fields.get("name") == f.stem and "description" in fields and set(fields) <= AGENT_FIELDS and "Agent" in fields.get("disallowedTools", "")
+        expect(f"agent {f.stem}: its fields are known, it starts no agents", ok, str(fields))
+    named = set(re.findall(r"`(lesson-(?!format)[a-z]+)`", skill))
+    expect("the skill names its agents, and none that is missing", named == {f.stem for f in files}, str(named))
+    text = (SKILL / "agents" / "lesson-checker.md").read_text(encoding="utf-8")
+    expect("agent lesson-checker cannot write", re.search(r"^disallowedTools:.*Edit.*Write", text, re.M) is not None)
+
+
 def links() -> None:
     for f in sorted(SKILL.rglob("*.md")):
         for target in re.findall(r"\]\((?!https?:)([^)#]*)(?:#[^)]*)?\)", re.sub(r"```.*?```", "", f.read_text(encoding="utf-8"), flags=re.S)):
@@ -203,6 +222,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as t:
         lessons(Path(t))
         verdicts(Path(t))
+    agents()
     links()
     print(f"selftest: {passed}/{passed + failed} as expected")
     return 1 if failed else 0

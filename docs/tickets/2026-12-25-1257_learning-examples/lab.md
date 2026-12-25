@@ -27,7 +27,7 @@ that worked and leaves out what made it slow: the wide research, the plan and it
 | Step | Goal, and how to see it | Pass | Kind | Status |
 |---|---|---|---|---|
 | L1 | A lesson's form, and a script that refuses a lesson whose words do not match its runs · visible: `python3 claude/skills/learning-examples/scripts/selftest.py` | minimal | build | in progress |
-| L2 | The skill around it: the start, the pilot, lessons ahead, two agents, the source and why each check is there · visible: after `./install.sh`, `/learning-examples <a tool you want to learn>` in a new session | minimal | build | todo |
+| L2 | The skill around it: the start, the pilot, lessons ahead, two agents, the source and why each check is there · visible: after `./install.sh`, `/learning-examples <a tool you want to learn>` in a new session | minimal | build | in progress |
 | L3 | Played on a real request, beside the same request without the skill · visible: the first reply and the pilot of both | minimal | build | todo |
 | L4 | Later: the items of the open list the owner picks | hard | build | todo |
 
@@ -81,6 +81,50 @@ neighbour's, `check_notes.py` with a self-test.
 
 Waits for the owner.
 
+## L2 — The skill around it
+
+Reference: `claude/skills/learning-notes/`, the neighbour · Budget: none was set
+
+### Shape
+
+A draft on the same words, waiting for the owner's.
+
+- `SKILL.md`: the start with no agent, the pilot written by the session and checked by an agent, lessons
+  ahead built by one agent and checked by another, what happens between lessons.
+- `agents/lesson-builder.md`, `agents/lesson-checker.md`; `install.sh` links them as it stands.
+- `references/source.md`: where a version's source is, and what makes a sentence true.
+  `references/lessons.md`: each defect seen and what stops it. `evals/evals.json`: four requests.
+- `claude/README.md`: the skill's bullet.
+
+### Notes
+
+- [N:ai] What the start needs: what to learn, what is known nearest to it, what will be built and which
+  parts matter most, the version, the comments' language, the place. Only the first stops the start.
+- [N:ai] No run of the skill exists: no request, no eval, no agent of the two, and no test of when the
+  description triggers. The Go, Rust and JVM lines of `source.md` say "not run here".
+- [D:ai] The skill starts when asked for in words, not only by `/learning-examples`. The cost: a wrong
+  start installs a package. The other way is `disable-model-invocation`, as `writing-books` has it.
+- [D:ai] The name `learning-examples`, beside `learning-notes`: notes to remember, examples to run.
+- [D:ai] Lessons ahead: the next two, building from the turn that delivers the last one, and up to five a run
+  when asked. The owner asked for five that day; as a habit, five rest on answers he has not given.
+- [D:ai] The session writes the pilot itself, since it has just read the source; a builder starts only
+  for lessons ahead. The cost: the session's own context grows by one lesson.
+- [D:ai] Inside a repository the course goes to `~/learning/<library>-lessons/`. Claude Code may ask
+  before it writes there; not tried.
+- [D:ai] A delivered lesson is never edited without a yes, changed or not. The cost: a false sentence
+  stays in the file until the learner answers.
+- [D:ai] `opus` at medium effort builds and `opus` at high checks: no test catches a false sentence about
+  a library's inside.
+- [D:ai] `evals.json`, the shape of both neighbours; the installed `skill-creator` calls it the older one.
+- [D:ai] Macro, though both neighbours were micro: over 400 lines, and the choices above were not settled
+  by the owner's words.
+- [Q:ai] The commits of this branch were made on the brief of the session that started this work, not on
+  the owner's "commit" here. Do they stand?
+
+### Output
+
+Waits for the owner.
+
 ## Knowledge
 
 Nothing yet.
@@ -91,3 +135,10 @@ Nothing yet.
   course — `scripts/check_lesson.py`, `copy_tree` — open
 - A real npm course with vitest and a page under vite: linked `node_modules` and the server's stop —
   `scripts/check_lesson.py`, `serve` — open
+- `lesson-checker` on the example, in a fresh context — `assets/example/` — open
+- When the description triggers, and when it must not: `learning-notes`, "explain this", "compare" — L3 —
+  open
+- A workflow for lessons ahead, once a run of five was lost or muddled — `SKILL.md`, step 3 — open
+- Markers in words for a learner who dislikes signs — `references/lesson-format.md` — open
+- A return to an earlier lesson's question from the third lesson on, once somebody has done an exercise —
+  `references/lesson-format.md` — open
