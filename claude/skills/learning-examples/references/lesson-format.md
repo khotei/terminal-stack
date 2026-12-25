@@ -36,7 +36,8 @@ place, `course.md` too; `scripts/check_lesson.py` refuses what breaks a line mar
 learner's words · the versions of the library and of what they know, and where the source is, with the
 command that fetched it · defaults taken · the map · the list, each lesson with `draft`, `built`,
 `checked` or `delivered` · **Corrections and wishes**: each sentence a check corrected, as wrong → right
-with its source, and what the learner said of the lessons.
+with its source; each kind of defect found in code, checks or exercise, in one general line; and what the
+learner said of the lessons.
 
 ## One lesson, one question
 
@@ -45,10 +46,15 @@ with its source, and what the learner said of the lessons.
 - Everything in the file serves the answer. A second mechanism is another lesson, or one line that
   names it.
 - The code is the smallest that shows the mechanism, written as real code is.
+- One word, one thing, through the whole course. Where the subject and the library share a word (an order's
+  `event`, the library's `event`), the library's is qualified every time.
+- A value two places show, sample data above all, is written once and read by both.
 
 ## The main file
 
-At most 150 lines, comments included (**checked**). Comments go above the code they explain.
+At most 150 lines, comments and answers included (**checked**); leave room for the lines a check's fixes add.
+When it does not fit, a whole step leaves, the one whose removal leaves the rest whole, and becomes a lesson
+of its own, named in the report. Comments go above the code they explain.
 Every comment in the lesson's files goes on the second reader's sheet, the header's words as one block.
 
 **The header**, in this order (**checked**: that each but the reading order is there, not where):
@@ -70,7 +76,7 @@ language allows. A step opens with one or two plain sentences, then its markers.
 |---|---|---|
 | ↪️ | the habit this line replaces, and where the likeness ends | a row of the map |
 | 🔬 | how it works inside | `file › name` on its last line (**checked**) |
-| ⚠️ | what goes wrong, and what one sees then | an edit in the record that springs it, or the words "no test here sees it" (**checked**) |
+| ⚠️ | what goes wrong, which command or surface shows it, and what stays green | an edit in the record that springs it, or the words "no test here sees it" (**checked**: that one of the two is there) |
 | 🧪 n. | one change to make, and a question to guess | an answer `n` and an edit `n` (**checked**) |
 | ⚡ | what keeps it fast | a run or a measurement that showed it; without one, leave it out |
 
@@ -96,6 +102,12 @@ the lesson that shows it.
 
 - Two to five (**checked**). The 🧪 line describes one edit exactly and asks one question: "Which test
   fails?". The result waits at the end of the file under `ANSWERS`, so there is something to guess.
+- The line works by its words alone: what to open, what to save and in which order, where to look. Code it
+  offers stands in the record's `replace` as the comment has it, imports named in the comment.
+- An effect that hangs on speed is shown by an act that does not: a paste, one command that sends both. One
+  that hangs on a size or an amount names the value that was run ("at 10,000 rows"), not a paraphrase of it.
+- Where state outlives an edit (an open page, a database file, a REPL), the header says how to get back to
+  the start, and each result is told from there.
 - An answer names each check that fails (**checked**) and says why. Where it speaks of the checks that
   still pass, it gives the reason of each one; one reason stretched over two is how an answer turns
   false.
@@ -112,12 +124,14 @@ the lesson that shows it.
   `unwatched` with what is lost without it.
 - In a typed language the type check is among the commands, or every type line counts as unmissed. What only
   it or a linter refuses is an edit with that command as `run` and its words as `prints`.
-- Its data tells the right code from nearly right code: the item acted on is not the first, a neighbour that
-  must stay is looked at, values that could be mixed up differ, the start differs from the end, a switch
-  goes both ways, an input to refuse is the nearest one to an input to take. `given back: 1 in the pool` →
-  `given back: the connection that was lent`.
+- A check's data tells the right code from nearly right code: the item acted on is not the first, a
+  neighbour that must stay is looked at, values that could be mixed up differ, the start differs from the
+  end, a switch goes both ways, an input to refuse is the nearest one to an input to take. `given back: 1 in
+  the pool` → `given back: the connection that was lent`.
 - Failure is reached through the lesson's own code, by an input the learner can give too, said to be there on
   purpose; never by a fake of what the lesson teaches.
+- "No test here sees it" is written after one assertion was tried at each level the test tool has, down to
+  the one the library's own tests use. Where one sees it, the trap gets that check, or becomes a 🧪.
 - **What stands for the outside world**, the first that can be had: the real engine in the process or a
   file (an embedded database); a local server the lesson starts and stops; a fake. A sentence about
   what the outside system does (the SQL that runs, a constraint, a rollback) needs one of the first two.
