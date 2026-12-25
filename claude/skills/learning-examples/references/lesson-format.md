@@ -123,7 +123,8 @@ The pilot and the last lesson have one; another gets one when the learner did th
 
 - A lesson never imports another: it runs in a copy where the others are missing (**checked**). It copies
   what it needs, renames it, and comments the copy with "as in l01".
-- Names seen outside its files are its own: components, CSS classes, modules, queues, tables.
+- Names seen outside its files are its own: components, CSS classes, modules, queues, tables. The check
+  runs four edits at a time, so ports and stores are each run's own too.
 - A new lesson adds a folder and a record, and edits no file that others use.
 
 ## The record, `.course/<lesson>.json`

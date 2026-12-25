@@ -54,9 +54,14 @@ neighbour's, `check_notes.py` with a self-test.
 
 ### Notes
 
-- [N:ai] `selftest.py`: 55 of 55 on Python 3.9.6 with the agents and the links of L2; the lessons' part
-  also on 3.12.16 and 3.14.11, and on Linux in `python:3.12-slim`. 7 seconds here, so
-  `scripts/check.sh` takes that much longer.
+- [N:ai] `selftest.py`: 62 of 62 on Python 3.9.6 with the agents and the links of L2. Before the review's
+  fixes the lessons' part also ran on 3.12.16 and 3.14.11, and on Linux in `python:3.12-slim`; since then
+  it has not. 7 seconds here, so `scripts/check.sh` takes that much longer.
+- [N:ai] Two readers reviewed L1 and L2, one against this repository's conventions, one by using the skill
+  on a TypeScript library with a database. The second got three defects past a green check. A citation to
+  the wrong one of seven files with one name is now refused; sentences in the header and in the exercise
+  are now on the second reader's sheet; a change to try that asks two things and has one answered is only
+  forbidden by the format, since no script sees it.
 - [N:ai] The script also passed two lessons made in a scratch folder: one on `jq` that compares output,
   its source cloned at the tag, and one on a hand-made npm package with a page served by Node. An
   `npm install` was refused in that session, so vitest, vite and a real package's linked
@@ -64,12 +69,21 @@ neighbour's, `check_notes.py` with a self-test.
 - [N:ai] The prototype's first answer was false: it gave one reason for two passing tests, and one of the
   two raises inside its block. A reviewer of the design found it by repeating the change. The answer is
   rewritten, and the format asks for a reason for each check an answer speaks of.
-- [N:ai] The author of the example judged its sheet; no `lesson-checker` in a fresh context has.
+- [N:ai] The example's verdicts are in its `.course/`, and the self-test holds them to its text. They were
+  made by the agent of the fix pass, who ran each sentence and did not write the example, but had read its
+  answers and shortened one 🧪; no `lesson-checker` in a fresh context has judged it.
 - [D:ai] The script works in a temporary copy that holds this lesson alone, never in the course. The cost:
   a course that only builds inside a larger repository cannot be checked by it.
 - [D:ai] A record in JSON beside each lesson, and a verdict for every line it tells, tied to the line's
   text. The cost: more to write for each lesson. Without it a false comment passes with green tests, as
   it did once.
+- [D:ai] The second reader's sheet holds comments, not the names of the checks. A name is held by the edit
+  that must make its check fail, and by the checker's duty to delete what it claims to cover.
+- [D:ai] A lesson's edits run four at a time, each in its own copy. The cost: a lesson whose runs share a
+  port or an outside store would fail there, so the format asks for one of each a run.
+- [D:ai] L1.1 (1,063 lines) and L2.1 (510) are over rail 5's size of a piece. The script, its self-test and
+  the example prove each other, and a skill reads as one text. The cost: neither is read at one sitting.
+  The commits stay as they are unless the owner asks for a split.
 - [D:ai] The answers to the changes stand at the file's end, so that there is something to guess. It
   differs from the lessons the owner accepted, which tell the result at once; one scroll more.
 - [D:ai] Five signs as markers, the same everywhere; no second set in words.
@@ -136,6 +150,9 @@ Nothing yet.
 - A real npm course with vitest and a page under vite: linked `node_modules` and the server's stop —
   `scripts/check_lesson.py`, `serve` — open
 - `lesson-checker` on the example, in a fresh context — `assets/example/` — open
+- The sheet marks "page" also where a lesson speaks of pages of rows; the checker then writes "no page:".
+  Marking it only beside a server would let through the defect it is for, a page nobody opened —
+  `scripts/check_lesson.py`, `PAGE` — open
 - When the description triggers, and when it must not: `learning-notes`, "explain this", "compare" — L3 —
   open
 - A workflow for lessons ahead, once a run of five was lost or muddled — `SKILL.md`, step 3 — open

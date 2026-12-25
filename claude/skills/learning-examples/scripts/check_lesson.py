@@ -13,7 +13,7 @@
 The form and the record are described in references/lesson-format.md. Every run happens in a
 temporary copy that holds the course's own files and this one lesson, with the installed
 dependencies linked, so the course is never written and a lesson that needs another one fails.
-The runs start once the form is right.
+The runs start once the form is right, the edits a few at a time.
 """
 from __future__ import annotations
 
@@ -28,7 +28,9 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HABIT, INSIDE, TRAP, TRY, FAST = "\u21aa", "\U0001f52c", "\u26a0", "\U0001f9ea", "\u26a1"
@@ -47,6 +49,7 @@ DASHES = {".sql", ".lua", ".hs"}
 MAX_LINES, MAX_BLOCK = 150, 4
 
 bad: list[str] = []
+took: list[tuple[float, str]] = []
 
 
 # ── The main file: comment lines, then blocks of them ────────────────
@@ -343,13 +346,15 @@ def clean(raw: bytes) -> str:
 
 
 def run(cmd: str, cwd: Path, timeout: float) -> tuple[int, str]:
-    p = start(cmd, cwd)
+    p, began = start(cmd, cwd), time.monotonic()
     try:
         out = p.communicate(timeout=timeout)[0]
         return p.returncode, clean(out)
     except subprocess.TimeoutExpired:
         stop(p)
         return -1, f"no end after {timeout:g} seconds"
+    finally:
+        took.append((time.monotonic() - began, cmd))
 
 
 def serve(command: dict, cwd: Path, timeout: float) -> tuple[int, str]:
@@ -408,30 +413,33 @@ def runs(course: Path, lesson: str, rec: dict, timeout: float) -> list[Path]:
     if not checks or names(fails, good[first]):
         bad.append(f"`{first}` must print each check by name, all passing; `checks` found {sorted(checks)}")
 
-    proven: set[str] = set()
-    for i, e in enumerate(rec["edits"], 1):
-        label = f"change {e['try']}" if "try" in e else f"edit {i}"
+    def attempt(numbered: tuple[int, dict]) -> tuple[list[str], set[str]]:
+        i, e = numbered
+        label, said = f"change {e['try']}" if "try" in e else f"edit {i}", []
         cmd = e.get("run", first)
         want, prints = set(e.get("fails", [])), e.get("prints", [])
         if "springs" in e and not want and not prints:
-            bad.append(f"{label}: it springs a trap, and the record names nothing that shows it")
+            said.append(f"{label}: it springs a trap, and the record names nothing that shows it")
         if cmd not in good:
-            bad.append(f"{label}: `run` is not one of the record's commands: {cmd}")
-            continue
+            return [*said, f"{label}: `run` is not one of the record's commands: {cmd}"], set()
         with Box(course, lesson) as box:
             if why := box.edit(e):
-                bad.append(f"{label}: {why}")
-                continue
+                return [*said, f"{label}: {why}"], set()
             code, out = run(cmd, box.root, timeout)
         failed = names(fails, out)
-        proven |= failed & want
         if failed != want:
-            bad.append(f"{label}: fails {sorted(failed)}, the record says {sorted(want)}\n{tail(out)}")
+            said.append(f"{label}: fails {sorted(failed)}, the record says {sorted(want)}\n{tail(out)}")
         elif cmd == first and not prints and not checks <= failed | names(passes, out):
-            bad.append(f"{label}: some checks did not run at all\n{tail(out)}")
-        for s in prints:
-            if s not in out or s in good[cmd]:
-                bad.append(f"{label}: {s!r} must be printed after the edit and not before it\n{tail(out)}")
+            said.append(f"{label}: some checks did not run at all\n{tail(out)}")
+        said.extend(f"{label}: {s!r} must be printed after the edit and not before it\n{tail(out)}"
+                    for s in prints if s not in out or s in good[cmd])
+        return said, failed & want
+
+    proven: set[str] = set()
+    with ThreadPoolExecutor(4) as pool:
+        for said, seen in pool.map(attempt, enumerate(rec["edits"], 1)):
+            bad.extend(said)
+            proven |= seen
     bad.extend(f"no recorded edit makes this check fail, so what it covers is unknown: {n}" for n in sorted(checks - proven))
 
     if ex := rec.get("exercise"):
@@ -534,7 +542,8 @@ def main() -> int:
         print(f"  ✗ {b}")
     code_lines = sum(1 for (_, w), line in zip(comment_lines(text), text.split("\n")) if w is None and line.strip())
     print(f"{'✗' if bad else '✓'} {lesson}: {len(text.rstrip(chr(10)).split(chr(10)))} lines, {code_lines} of code, "
-          f"{len(rec['commands'])} commands, {len(rec['edits'])} edits, {len(bad)} defect(s)")
+          f"{len(rec['commands'])} commands, {len(rec['edits'])} edits, {len(bad)} defect(s)"
+          + (", the slowest run {:.1f} s: {}".format(*max(took)) if took else ""))
     return 1 if bad else 0
 
 
