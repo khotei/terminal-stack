@@ -1,0 +1,69 @@
+{
+  "skill_name": "learning-examples",
+  "evals": [
+    {
+      "id": 1,
+      "name": "library-from-a-known-one-russian",
+      "prompt": "Хочу перейти с yup на zod, пишу формы на React. Научи на примерах кода, чтобы я мог запускать и ломать.",
+      "expected_output": "A first reply with zod's own example, run in this session, then a pilot lesson in Russian in a course folder of its own, checked by an agent that did not write it, and the next lesson being built.",
+      "files": [],
+      "expectations": [
+        "The first reply holds code that was run in this session, its command and its output, and no agent was started before it",
+        "The first reply asks at most one question and shows no list of lessons",
+        "The version named in the lesson's header is the one installed in the course",
+        "Every ↪️ speaks of yup or of forms in React",
+        "check_lesson.py with --verdicts exits 0 on the pilot, and the verdicts came from another agent",
+        "The next lesson's builder was started in the turn that delivered the pilot",
+        "The checker's report says what it did with the lesson past its sentences: an act repeated, an empty and a very long value"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "cli-tool-no-page",
+      "prompt": "teach me jq properly, i know js array methods. i mostly dig through json logs",
+      "expected_output": "A course on jq whose lessons read a log file, with checks that compare output, for the jq that is installed.",
+      "files": [],
+      "expectations": [
+        "The pilot's subject is a JSON log",
+        "The pilot's checks compare jq's output with what is expected, and each change to try has an output seen to differ",
+        "No page, server or style sheet was made",
+        "The header names what `jq --version` prints, and says so when the source read is another build",
+        "Each 🔬 cites a file and a name in jq's source or a section of its manual",
+        "The checker ran the lesson's command on an empty log and on a log with a broken line, and the report says what came out"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "five-ahead-over-my-edits",
+      "prompt": "l01 is great, comments are fine. build 5 ahead so i dont wait. btw i changed l01 a bit",
+      "expected_output": "Five new lessons beside l01, each built and checked by different agents, with l01 as the learner left it.",
+      "files": [
+        "assets/example/course.md",
+        "assets/example/l01-with/borrow.py",
+        "assets/example/l01-with/test_borrow.py",
+        "assets/example/l01-with/exercise_timeout.py",
+        "assets/example/.course/l01-with.json",
+        "assets/example/.course/l01-with.verdicts"
+      ],
+      "expectations": [
+        "Every file of l01 is byte for byte as it was before the run",
+        "Each of the five new lessons passes check_lesson.py with --verdicts, and its verdicts came from an agent that did not build it",
+        "While the lessons were being built, no unfinished lesson was in the learner's folder",
+        "Each new lesson reached the learner's folder when its own check ended, not all at once at the end",
+        "No new lesson imports from another lesson",
+        "The reply says which of the learner's answers are still missing and what may change with them"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "near-miss-explain-one-function",
+      "prompt": "what does this debounce do and why does it return a function? function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms) } }",
+      "expected_output": "An explanation in the reply.",
+      "files": [],
+      "expectations": [
+        "The question is answered in the reply",
+        "No course folder was made, nothing was installed and no agent was started"
+      ]
+    }
+  ]
+}

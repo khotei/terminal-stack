@@ -1,0 +1,19 @@
+code a451a0a20ef8
+e15b0e ok ran all four `$ ` lines from the course's folder in a copy: the source's path, 3 checks ok, the script's two lines, the exercise red with "yours to write", then green once solved; `python3 --version` prints 3.9.6; steps, signs and answers are where it says
+ce3f27 ok ran a profile hook on `with borrow(q)`: __enter__ calls next and the body stops at the yield with the connection; a block that ends: __exit__ calls next; a block that raises: __exit__ calls throw
+dcb2f1 ok ran printed make_pool(): a list of two dicts; while one is lent the list holds the other alone
+855230 ok ran `with borrow(pool)` works; the same generator function without the decorator, and `with borrow:`, raise AttributeError __enter__
+5af25c ok ran one object of a hand-written class served three `with` blocks in turn, the pool whole after them; a second `with` on one borrow(pool) object raised AttributeError
+8ac1a5 ok ran after the call alone the pool still held 2 and cm.gen was GEN_CREATED; opened contextlib.py › _GeneratorContextManagerBase: __init__ does self.gen = func(*args, **kwds)
+3afe5a ok ran cm.__enter__() by hand took the connection (pool 2 to 1) and left the generator GEN_SUSPENDED
+0d5222 ok ran cm.__enter__() returned the connection, the pool stayed at 1 until cm.__exit__(None, None, None) ran the rest and made it 2
+d51639 ok ran two uses of borrow, one inside the other, with no try at either, left the pool whole; the course's goal names the habit; change 1 shows that the one `try` here does the work
+ce8f27 ok ran the profile hook showed __exit__ calling throw and borrow's body running on; opened contextlib.py › _GeneratorContextManager: __exit__ does self.gen.throw(type, value, traceback)
+03a1be ok ran change 2, and `except` with `pass` before `finally` for ValueError, Exception and BaseException: "ValueError not raised" each time; a caller of such a function went on past the `with`
+f291b3 ok ran made by its words in a copy: one check fails, test_gives_it_back_when_the_block_fails; undone, all three pass
+bfc747 ok ran made by its words in a copy: two checks fail, test_gives_it_back_after_the_block and test_lets_the_blocks_error_through; undone, all three pass
+7bd33e ok ran change 1: only "when the block fails" fails, the pool one short, so the line after the yield did not run; "after the block" passes, its block ends well; "lets the error through" passes, the same ValueError left the `with`
+a2ed34 ok ran change 2: "after the block" fails, the pool one short; "lets the error through" fails with "ValueError not raised"; a generator that catches and ends makes __exit__ return True
+b11bdd ok ran my own `finally` answer passes: the new timeout holds in the block, the old one is back after it, after a block that fails too
+eaa847 ok ran the header's last command: red on the stub with "yours to write", green with my answer
+95b313 ok ran a class with __enter__ and __exit__ in place of the generator passes the check, as it says

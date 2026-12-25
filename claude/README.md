@@ -494,6 +494,13 @@ as one folder; skills you keep directly in `~/.claude/skills/` coexist.
   with a plain copy for other places; the skill asks where to keep them when nothing says so. The
   pictures need Node 22+ and Chrome. Its four agents (`note-researcher`, `note-author`,
   `note-illustrator`, `note-reviewer`) share the work of a series and check what they did not write.
+- [`learning-examples`](./skills/learning-examples/SKILL.md) — `/learning-examples <library, tool or
+  feature> [what you know, what you will build] [→ where to keep the lessons]`, or asked for in words:
+  short commented lessons that run, one question each, written from the source of the version in use,
+  with changes to try. The first reply shows the library's own example running; later lessons are built
+  while you read the last. A script repeats every offered change in a copy and refuses one whose result
+  differs. Its two agents (`lesson-builder`, `lesson-checker`) keep author and checker apart. It needs
+  Python 3.9+ on macOS or Linux, and whatever the lessons' subject needs.
 - A skill's own agents sit in its `agents/`. Claude Code reads agents from `~/.claude/agents/`
   ([sub-agents](https://code.claude.com/docs/en/sub-agents)), not from a skill's folder, so
   `install.sh` links each file there.
