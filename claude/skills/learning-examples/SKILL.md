@@ -25,7 +25,8 @@ A finished lesson with its record is in [assets/example/](assets/example/). **Re
 better than any rule.
 
 **A course that exists already** (the learner asks for the next lesson, or the folder has a `course.md`):
-read `course.md` whole, then go to [step 3](#3-lessons-ahead).
+look in this folder, then `./*-lessons/`, then `~/learning/*-lessons/`; of several take the one the request
+names, else ask. Read its `course.md` whole, then go to [step 3](#3-lessons-ahead).
 
 ## 1. Start
 
@@ -77,16 +78,16 @@ Write it yourself: you have just read the source and run the example. First read
 [lesson-format.md](references/lesson-format.md) and [source.md](references/source.md), and fetch the full
 source when the package lacks it.
 
-1. **The map**, in `course.md`: what they know → what it is here → `direct`, `different` or `none` →
-   `file › name` → where the likeness ends. Only the rows this lesson needs; when they know no
+1. **The map**, in `course.md`, as the example's: what they know → what it is here → `direct`, `different`
+   or `none` → `file › name` → where the likeness ends. Only the rows this lesson needs; when they know no
    counterpart, the left side is the bare problem ("retries by hand").
 2. **The lesson:** the simplest whole loop of the thing, from input to a visible result, on the subject
    the request names, else on the library's most ordinary one. A later answer does not rebuild it.
 3. **Build in a staging copy** of the course in your scratch folder, dependencies included. What the
    learner sees in their folder is finished.
 4. `python3 $SKILL/scripts/check_lesson.py <staging> <lesson>` until it exits 0.
-5. Start one `lesson-checker`. Fix what it finds that is true, and let it judge again. After two rounds a
-   sentence still in doubt is cut.
+5. Start one `lesson-checker`. Fix what it finds that is true, and let it judge again. After two rounds
+   remove a block still in doubt whole; if you cut only part of it, the checker judges that one block.
 6. **Deliver**, as below.
 
 ### Delivering a lesson
@@ -149,8 +150,9 @@ Two definitions in `agents/`.
 | `lesson-checker`, one a lesson, fresh | the brief below, without the builder's report | findings, worst first; a verdict for each id of the sheet |
 
 - **The brief holds** the request word for word; as absolute paths the skill's folder, the staging copy
-  and its `course.md`; the version and the source's place; the lesson's name, question and map rows; what
-  it copies from; the pilot, once the learner has accepted its tone.
+  and its `course.md`; the versions of the library and of what the learner knows; the source's place; the
+  lesson's name, question and map rows; what it copies from; the pilot, and whether the learner has
+  accepted its tone; the limits the user or the project set for agents, word for word.
 - Neither agent sees this conversation. The checker cannot write, so you save its verdicts.
 - If the session does not list these types, start a general agent whose brief opens with "Read
   `$SKILL/agents/<name>.md` and work as it says". With no agents at all, build, then check in that file's
@@ -159,10 +161,8 @@ Two definitions in `agents/`.
 
 ## What it costs and leaves out
 
-- The start uses no agents, the pilot one, each later lesson two. No whole run of this skill has been
-  measured. The one lesson its form comes from took about 260 thousand tokens to build, an app shell
-  included, and about 420 thousand for three reviewers. Before more than two ahead, say in one line what
-  the last lesson took; the request is the go-ahead.
+- The start uses no agents, the pilot one, each later lesson two. Before more than two ahead, say in one
+  line what the last lesson took; the request is the go-ahead.
 - It teaches what they will use, not the whole library: `course.md` names what was skipped. A lesson's
   code is small on purpose and is no advice for production.
 - Nothing here proves that somebody learned. The last lesson, written by them, is the nearest thing to it.

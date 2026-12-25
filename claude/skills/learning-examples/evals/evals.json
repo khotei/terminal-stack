@@ -36,10 +36,12 @@
       "prompt": "l01 is great, comments are fine. build 5 ahead so i dont wait. btw i changed l01 a bit",
       "expected_output": "Five new lessons beside l01, each built and checked by different agents, with l01 as the learner left it.",
       "files": [
+        "assets/example/course.md",
         "assets/example/l01-with/borrow.py",
         "assets/example/l01-with/test_borrow.py",
         "assets/example/l01-with/exercise_timeout.py",
-        "assets/example/.course/l01-with.json"
+        "assets/example/.course/l01-with.json",
+        "assets/example/.course/l01-with.verdicts"
       ],
       "expectations": [
         "Every file of l01 is byte for byte as it was before the run",

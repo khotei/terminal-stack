@@ -1,7 +1,7 @@
 # A lesson's format
 
 Read before writing or checking a lesson. The finished one in `assets/example/` shows every part in
-place; `scripts/check_lesson.py` refuses what is marked **checked**.
+place, `course.md` too; `scripts/check_lesson.py` refuses what breaks a line marked **checked**.
 
 ## Contents
 
@@ -144,15 +144,15 @@ The example's record shows every common field. A few words on each:
 
 Patterns that were run: unittest with `-v`, in the example; Node's own runner with
 `--test-reporter=tap`, `^ok \d+ - (.+)$` and `^not ok \d+ - (.+)$`; a shell script that prints
-`ok <name>` and `FAIL <name>`. For another runner, run it once green and once red, and write the pattern from what
-it printed.
+`ok <name>` and `FAIL <name>`. Take one of these unless the learner or the subject needs another; then run it
+once green and once red, and write the pattern from what it printed.
 
 ## When there is no page
 
 | Kind | Main file | Its checks | Ways to touch it |
 |---|---|---|---|
 | UI library | a component | a DOM test or the library's test host; the page itself in a browser | the page, its devtools, a workbench of named states; each lesson its own HTML page |
-| Backend library | a script with a main | tests | a REPL, tests in watch mode, a local server and `curl` |
+| Backend library | a script with a main | tests; what a typed language's compiler says is asked only with the type check among the commands, held by `prints` | a REPL, tests in watch mode, a local server and `curl` |
 | CLI tool | a script or config the tool reads, the steps as its comments | a script that compares output with what is expected | the command itself on other input |
 | Language feature | one program | tests, or the compiler's own output: a type error is a result, held by `prints` | a REPL, a playground |
 | Browser or platform feature | one HTML file | a script in the page writes `ok <name>` into it, and headless Chrome's `--dump-dom` prints it | the page and its inspector |
