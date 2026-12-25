@@ -13,13 +13,16 @@ def timeout(connection, seconds):
 
 class Timeout(unittest.TestCase):
     def test_puts_the_old_timeout_back_even_after_a_failure(self):
+        class Unforeseen(BaseException): pass
+
         for old in (5, 40):
             connection = {"timeout": old}
             with timeout(connection, old + 1):
                 self.assertEqual(connection["timeout"], old + 1)
             self.assertEqual(connection["timeout"], old)
-            with self.assertRaises(ValueError):
-                with timeout(connection, 30):
-                    self.assertEqual(connection["timeout"], 30)
-                    raise ValueError("the query failed")
-            self.assertEqual(connection["timeout"], old)
+            for error in (ValueError, Unforeseen):
+                with self.assertRaises(error):
+                    with timeout(connection, 30):
+                        self.assertEqual(connection["timeout"], 30)
+                        raise error("the query failed")
+                self.assertEqual(connection["timeout"], old)

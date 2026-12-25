@@ -27,10 +27,10 @@ def make_pool():
     return [{"name": "first"}, {"name": "second"}]
 
 
-# STEP 2. The decorator turns a generator function into something `with` accepts.
+# STEP 2. The decorator turns a generator function into one whose result `with` accepts.
 #
 # ↪️ A class with `__enter__` and `__exit__`, written by hand for each resource.
-#    Its object serves any number of `with` blocks; what `borrow(pool)` returns serves one.
+#    Its object can serve many `with` blocks, one after another; what `borrow(pool)` returns serves one.
 # 🔬 Calling `borrow(pool)` runs none of the body: it makes the generator and keeps it.
 #    contextlib.py › _GeneratorContextManagerBase
 @contextmanager
@@ -44,7 +44,7 @@ def borrow(pool):
     #    contextlib.py › _GeneratorContextManager
     # ⚠️ So an `except` here that does not raise again hides the block's error from the caller.
     # 🧪 1. Delete the `try` and the `finally`, keep the two lines inside, moved left. Which check fails?
-    # 🧪 2. Write `except ValueError:` in place of `finally:`. Which two checks fail?
+    # 🧪 2. Write `except BaseException:` in place of `finally:`. Which two checks fail?
     try:
         yield connection
     finally:

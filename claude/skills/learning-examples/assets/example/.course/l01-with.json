@@ -20,7 +20,7 @@
       "springs": "hides the block's error from the caller",
       "file": "borrow.py",
       "find": "    finally:",
-      "replace": "    except ValueError:",
+      "replace": "    except BaseException:",
       "fails": ["test_gives_it_back_after_the_block", "test_lets_the_blocks_error_through"]
     },
     {
@@ -40,6 +40,12 @@
       "find": "connection = pool.pop()",
       "replace": "connection = pool[-1]; pool.clear()",
       "fails": ["test_gives_it_back_after_the_block", "test_gives_it_back_when_the_block_fails"]
+    },
+    {
+      "file": "borrow.py",
+      "find": "    finally:",
+      "replace": "    except ValueError:\n        raise ValueError(\"another error\") from None\n    finally:",
+      "fails": ["test_lets_the_blocks_error_through"]
     }
   ],
   "exercise": {
@@ -85,6 +91,17 @@
           }
         ],
         "prints": ["AssertionError: 5 != 40"]
+      },
+      {
+        "why": "`except ValueError` and a line after the block, so any other error keeps the new timeout",
+        "edits": [
+          {
+            "file": "exercise_timeout.py",
+            "find": "def timeout(connection, seconds):\n    raise NotImplementedError(\"yours to write\")",
+            "replace": "@contextmanager\ndef timeout(connection, seconds):\n    old = connection[\"timeout\"]\n    connection[\"timeout\"] = seconds\n    try:\n        yield connection\n    except ValueError:\n        connection[\"timeout\"] = old\n        raise\n    connection[\"timeout\"] = old"
+          }
+        ],
+        "prints": ["AssertionError: 30 != 5"]
       }
     ]
   }

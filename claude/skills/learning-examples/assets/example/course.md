@@ -28,5 +28,12 @@ Skipped: the async half, `AbstractContextManager`.
 - `l01-with`, answer 1: "the other two pass, since their blocks end well" → each has its own reason: the
   block of "lets the block's error through" raises, and the error still leaves the `with`. Shown by
   making change 1.
+- `l01-with`, step 2: "its object serves any number of `with` blocks" → many, one after another: one
+  block inside another on the same object loses a connection. Shown by running both.
+- `l01-with`, step 2: "into something `with` accepts" → "into one whose result `with` accepts": `with borrow:`
+  raises `AttributeError`. Shown by running it.
 - A check that counts passes when another item comes back: compare the item itself, and one that must stay.
+  The same for an error: the one that was raised, not its type.
 - An exercise whose every block fails takes an `except` for a `finally`: run a block that ends well too.
+- A check that fails its block with a known error passes an `except` that names it: fail with an error class
+  declared inside the test, which the code under test cannot name.

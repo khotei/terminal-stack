@@ -65,7 +65,7 @@ DEAD = "    connection = pool.pop()\n", "    connection = pool.pop()\n    unused
 
 # name → (file, what to replace, with what, what the check must say, more arguments for it)
 PLANTS = {
-    "a run that never ends": (RECORD, "    except ValueError:", "    except ValueError:\\n        while True: pass\\n    finally:", "no end after", "--timeout", "3"),
+    "a run that never ends": (RECORD, "    except BaseException:", "    except BaseException:\\n        while True: pass\\n    finally:", "no end after", "--timeout", "3"),
     "a header with no question": (MAIN, "become a `with` block?", "becomes a `with` block.", "lesson's question"),
     "a header with no picture": (MAIN, re.compile(r"    with borrow\(pool\) as c:.*?throw\(error\)\n", re.S), "", "no picture"),
     "a header with no version": (MAIN, f"Python {VERSION}", "Python", "does not name the version"),
