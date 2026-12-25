@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Self-test of check_lesson.py: the example must pass, then each planted defect must be refused by
 the check that owns it. The agent files and the links between the skill's files are read as well.
-Exit 1 on a miss. Offline, a few seconds.
+Exit 1 on a miss. Offline, under a minute.
 """
 from __future__ import annotations
 
@@ -72,7 +72,7 @@ PLANTS = {
     "another version than the one that runs": (RECORD, '"python3 --version"', '"echo Python 9.9"', "the version that runs is not"),
     "a command the header leaves out": (MAIN, "  $ python3 l01-with/borrow.py\n", "", "not in the header"),
     "a command nobody ran": (MAIN, "$ python3 l01-with/borrow.py", "$ python3 borrow.py", "not in the record"),
-    "a command with another output": (RECORD, "in the pool: 0", "in the pool: 7", "does not print"),
+    "a command with another output": (RECORD, "in the pool: 1", "in the pool: 7", "does not print"),
     "a step out of order": (MAIN, "# STEP 3.", "# STEP 5.", "in order"),
     "a marker outside the legend": (MAIN, "⚠️ a trap · ", "", "not in the header's legend"),
     "a legend with a marker nobody uses": (MAIN, "⚠️ a trap · ", "⚠️ a trap · ⚡ what keeps it fast · ", "no step uses it"),
@@ -81,9 +81,9 @@ PLANTS = {
     "a marker in another file": (TEST, "import unittest\n", "import unittest  # 🔬 inside\n", "main file alone"),
     "a marker of five lines": (MAIN, "for each resource.\n", "for each resource.\n# a\n# b\n# c\n# d\n", "one thought"),
     "a file over its limit": (MAIN, "\n# ANSWERS", "\npass" * 100 + "\n# ANSWERS", "the limit is 150"),
-    "a change that asks nothing": (MAIN, "Which test fails?", "One test fails.", "asks nothing"),
+    "a change that asks nothing": (MAIN, "Which check fails?", "One check fails.", "asks nothing"),
     "a change alone": (MAIN, re.compile(r"    # 🧪 2\..*\n"), "", "two to five of them: [1]"),
-    "a sixth change": (MAIN, "    # 🧪 1.", "".join(f"    # 🧪 {n}. Which test fails?\n" for n in range(3, 7)) + "    # 🧪 1.", "two to five of them"),
+    "a sixth change": (MAIN, "    # 🧪 1.", "".join(f"    # 🧪 {n}. Which check fails?\n" for n in range(3, 7)) + "    # 🧪 1.", "two to five of them"),
     "a change with no answer": (MAIN, "# 2. \"gives", "# \"gives", "missing under ANSWERS"),
     "an answer that names no failing check": (MAIN, "\"gives it back when the block fails\"", "One", "does not name a check"),
     "a trap nothing springs": (RECORD, '"springs": "hides the block\'s error from the caller",', "", "springs this trap"),
@@ -92,7 +92,7 @@ PLANTS = {
     "a file the source does not have": (MAIN, "contextlib.py › _GeneratorContextManagerBase", "contextmanager.py › Base", "no such file"),
     "a name the file does not have": (MAIN, "› _GeneratorContextManagerBase", "› _GeneratorManagerBase", "is not in"),
     "a file name the source has more than once": (MAIN, "contextlib.py › _GeneratorContextManagerBase", "__init__.py › JSONDecoder", "cite a longer path"),
-    "a red start": (TEST, "len(pool), 0", "len(pool), 5", "all passing"),
+    "a red start": (TEST, "(pool, others)", "(pool, 5)", "all passing"),
     "a change that fails another check": (RECORD, '["test_gives_it_back_when_the_block_fails"]', '["test_gives_it_back_after_the_block"]', "the record says"),
     "a change that breaks more than told": (RECORD, "    yield connection\\n    pool.append(connection)\"", "    yield connection\"", "the record says"),
     "an edit whose place is not there": (RECORD, '"find": "    finally:"', '"find": "finaly:"', "it must be there once"),
@@ -101,12 +101,17 @@ PLANTS = {
     "an exercise that is already solved": (EXERCISE, "class Timeout", "@unittest.skip('')\nclass Timeout", "before it is solved"),
     "an exercise its solution does not solve": (RECORD, 'connection[\\"timeout\\"] = old', "pass", "when it is solved"),
     "an exercise that is red for another reason": (EXERCISE, "import unittest\n", "import unittest\nimport nowhere\n", "fail with its own words"),
-    "one wrong answer alone": (RECORD, re.compile(r',\s*\{\s*"why": "no `finally`.*?\n      \}', re.S), "", "two at least"),
+    "one wrong answer alone": (RECORD, re.compile(r',\s*\{\s*"why".*?\n      \}(?=\n    \])', re.S), "", "1 wrong answers, two at least"),
     "a wrong answer that passes": (EXERCISE, "(5, 40)", "(5,)", "a wrong answer passes the exercise, puts back"),
     "a wrong answer that is a typing slip": (RECORD, 'finally:\\n        connection[\\"timeout\\"] = 5', 'finally:\\n        conection[\\"timeout\\"] = 5', "its failure must print"),
-    "a line that does nothing": (MAIN, DEAD[0], DEAD[1], "nothing misses this line when it is deleted: unused = 1", "--lines"),
-    "a watched line called unwatched": (RECORD, '"edits"', '"unwatched": [{ "line": "pool = make_pool()", "why": "none" }],\n  "edits"',
-                                        "a command misses, or that is not there: pool = make_pool()", "--lines"),
+    "a line that does nothing": (MAIN, DEAD[0], DEAD[1], "no command fails when this line is deleted: unused = 1", "--lines"),
+    "a line that a command notices, called unwatched": (RECORD, '"edits"', '"unwatched": [{ "line": "pool = make_pool()", "why": "none" }],\n  "edits"',
+                                        "a command notices, or that is not there: pool = make_pool()", "--lines"),
+    "a text in the place of a list": (RECORD, '["NotImplementedError: yours to write"]', '"zebra"', "exercise needs `sees`, a list of texts"),
+    "a wrong answer with no edits": (RECORD, '"why": "puts back the 5 of the test",\n        "edits"', '"why": "puts back the 5 of the test",\n        "edit"', "exercise.wrong 3 needs `edits`"),
+    "a wrong answer with no reason": (RECORD, '"why": "puts back the 5 of the test",', "", "exercise.wrong 3 needs `why`"),
+    "an unwatched line as a text": (RECORD, '"edits"', '"unwatched": ["unused = 1"],\n  "edits"', "unwatched 1 needs `line`"),
+    "an unwatched line with no reason": (RECORD, '"edits"', '"unwatched": [{ "line": "unused = 1" }],\n  "edits"', "unwatched 1 needs `why`"),
     "a lesson that needs another lesson": (MAIN, "from contextlib import contextmanager\n",
                                            "import sys; sys.path.insert(0, 'l02-other')\nimport other\nfrom contextlib import contextmanager\n", "ended with"),
 }
@@ -130,11 +135,14 @@ def lessons(tmp: Path) -> None:
     code, out = check(at)
     expect("the example passes", code == 0, out)
     code, out = check(at, "--lines")
-    expect("each code line of the example is missed by a command", code == 0, out)
+    expect("some command fails without each code line of the example", code == 0, out)
     code, out = check(at, "--break", json.dumps({"file": "borrow.py", "find": "pool.append(connection)", "replace": "pass"}))
     expect("one edit of a reader's own shows what fails", code == 0 and "FAILED (failures=2)" in out, out)
     code, out = check(at, "--break", json.dumps({"file": "../.course/l01-with.json", "find": "borrow.py", "replace": ""}))
     expect("refused: an edit outside the lesson", code == 1 and "no such file in the lesson" in out, out)
+    for wrong in ('{"borrow.py": "x"}', "not json"):
+        code, out = check(at, "--break", wrong)
+        expect(f"refused: an edit of another shape, {wrong}", code == 1 and "--break takes" in out and "Traceback" not in out, out)
     expect("the course is byte for byte as it was", digest(at) == before)
 
     with ThreadPoolExecutor(8) as pool:
@@ -145,17 +153,49 @@ def lessons(tmp: Path) -> None:
     for name, old, new in ((MAIN, *DEAD), (RECORD, '"edits"', '"unwatched": [{ "line": "unused = 1", "why": "nothing" }],\n  "edits"')):
         (told / name).write_text((told / name).read_text(encoding="utf-8").replace(old, new, 1), encoding="utf-8")
     code, out = check(told, "--lines")
-    expect("a line nothing misses passes when the record tells why it stays", code == 0, out)
+    expect("a line no command notices passes when the record tells why it stays", code == 0, out)
+
+    bare = course(tmp / "bare")
+    text = (bare / MAIN).read_text(encoding="utf-8").split('"""\n', 2)[2].replace(*DEAD)
+    (bare / MAIN).write_text(re.sub(r"(?m)^ *#.*\n", "", text), encoding="utf-8")
+    code, out = check(bare, "--lines")
+    expect("--lines deletes before the comments are written", code == 1 and "lesson's question" in out and "is deleted: unused = 1" in out, out)
 
     served = course(tmp / "served")
-    cmd = "python3 -m http.server 0 --bind 127.0.0.1"
+    cmd = "python3 l01-with/borrow.py serve"
     main, record = served / MAIN, served / RECORD
-    main.write_text(main.read_text(encoding="utf-8").replace("  $ python3 l01-with/borrow.py", f"  $ python3 l01-with/borrow.py\n  $ {cmd}"), encoding="utf-8")
+    text = main.read_text(encoding="utf-8").replace("  $ python3 l01-with/borrow.py", f"  $ python3 l01-with/borrow.py\n  $ {cmd}")
+    text = text.replace("from contextlib import contextmanager\n", "import sys\nfrom contextlib import contextmanager\nfrom http.server import HTTPServer, SimpleHTTPRequestHandler\n")
+    main.write_text(text.replace("    pool = make_pool()\n", """    pool = make_pool()
+    if sys.argv[1:]:
+        server = HTTPServer(("127.0.0.1", 0), SimpleHTTPRequestHandler)
+        print(f"http://127.0.0.1:{server.server_port}", flush=True)
+        server.serve_forever()
+""", 1), encoding="utf-8")
     rec = json.loads(record.read_text(encoding="utf-8"))
     rec["commands"].append({"cmd": cmd, "serve": r"http://[^\s)]+", "open": "/l01-with/", "sees": ["borrow.py"]})
     record.write_text(json.dumps(rec), encoding="utf-8")
     code, out = check(served)
     expect("a server is started, opened and stopped", code == 0, out)
+    main.write_text(main.read_text(encoding="utf-8").replace(*DEAD), encoding="utf-8")
+    code, out = check(served, "--lines")
+    expect("refused: a line that does nothing, and none that only the server needs", code == 1 and "is deleted: unused = 1" in out and ", 1 defect(s)" in out, out)
+
+    leans = course(tmp / "leans")
+    main, record = leans / MAIN, leans / RECORD
+    place = 'python3 -c "import contextlib; print(contextlib.__file__)"'
+    main.write_text(main.read_text(encoding="utf-8").replace(f"  $ {place}", f"  $ {place} | tee place.txt\n  $ cat place.txt").replace(*DEAD), encoding="utf-8")
+    rec = json.loads(record.read_text(encoding="utf-8"))
+    rec["commands"][2]["cmd"] += " | tee place.txt"
+    rec["commands"].append({"cmd": "cat place.txt", "sees": ["contextlib.py"]})
+    record.write_text(json.dumps(rec), encoding="utf-8")
+    code, out = check(leans, "--lines")
+    expect("refused: a copy that fails before a line is deleted", code == 1 and "no line was deleted: `cat place.txt` fails" in out, out)
+
+    bones = ["#!/usr/bin/env bash", "<!doctype html>", '<html lang="en">', "<head>", '<meta charset="utf-8">', "<title>A lesson</title>", "</head>", "<body>", "</script>", "</html>"]
+    flesh = ["set -euo pipefail", "<script>", "<body>text", '<button type="button">Add</button>', "x = 1  #!"]
+    told = [line for line in bones + flesh if check_lesson.SCAFFOLD.fullmatch(line)]
+    expect("a shebang and a document's scaffold are not asked for a check", told == bones, str(told))
 
     paged = course(tmp / "paged")
     (paged / ".course" / "source").mkdir()
@@ -183,7 +223,7 @@ def verdicts(tmp: Path) -> None:
             lines = (change(f"{b.id} ok ran seen in a run | {b.kind}{' page' if 'page' in b.flags else ''}") for b in items)
             file.write_text("\n".join([f"code {check_lesson.code_hash(at / 'l01-with')}", *filter(None, lines)]), encoding="utf-8")
         check_lesson.bad.clear()
-        check_lesson.judge(items, file, check_lesson.code_hash(at / "l01-with"))
+        check_lesson.judge(items, file, at / "l01-with")
         return "\n".join(check_lesson.bad)
 
     def read(kind: str):
@@ -191,7 +231,7 @@ def verdicts(tmp: Path) -> None:
 
     check_lesson.bad.clear()
     check_lesson.judge(check_lesson.sheet(*check_lesson.parse((EXAMPLE / MAIN).read_text(encoding="utf-8")),
-                                          check_lesson.asides(EXAMPLE / "l01-with", "borrow.py")), EXAMPLE / ".course/l01-with.verdicts", check_lesson.code_hash(EXAMPLE / "l01-with"))
+                                          check_lesson.asides(EXAMPLE / "l01-with", "borrow.py")), EXAMPLE / ".course/l01-with.verdicts", EXAMPLE / "l01-with")
     expect("the example's own verdicts fit its text", not check_lesson.bad, "\n".join(check_lesson.bad))
     expect("a verdict for every line passes", judged() == "", judged())
     code, out = check(at, "--verdicts", file)
@@ -220,9 +260,22 @@ def verdicts(tmp: Path) -> None:
     refused["a comment in another file"] = (out, "never runs dry")
     refused["a comment after code"] = (out, "it is thread-safe")
     expect("a comment reworded leaves the code's hash as it was", "the code changed" not in out, out)
-    test.write_text(kept.replace("len(pool), 0", "len(pool), int(0)"), encoding="utf-8")
+    test.write_text(kept.replace("(pool, others)", "(pool, list(others))"), encoding="utf-8")
     refused["verdicts given for other code"] = (judged(keep=True), "the code changed since these verdicts")
     test.write_text(kept, encoding="utf-8")
+    judged()
+    (at / "l01-with" / ".pytest_cache").mkdir()
+    (at / "l01-with" / ".pytest_cache" / "README.md").write_text("# A cache\n", encoding="utf-8")
+    out = judged(keep=True)
+    expect("a tool's cache in the lesson's folder leaves the verdicts standing", out == "", out)
+    (at / "l01-with" / "out.json").write_text("{}\n", encoding="utf-8")
+    refused["a file a run left there, by its name"] = (judged(keep=True), "out.json")
+    (at / ".gitignore").write_text("out.json\n", encoding="utf-8")
+    run("git", "init", "-q", at)
+    out = judged(keep=True)
+    expect("a file that git ignores leaves the verdicts standing", out == "", out)
+    (at / ".gitignore").write_text("*\n", encoding="utf-8")
+    refused["other code in a course that git ignores whole"] = (judged(keep=True), "out.json")
     for name, (out, want) in refused.items():
         expect(f"refused: {name}", want in out, out)
     out = judged(said, read("inside"))

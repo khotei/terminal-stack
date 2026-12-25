@@ -100,12 +100,11 @@ the lesson that shows it.
 
 ## Changes to try, and their answers
 
-- Two to five (**checked**). The 🧪 line describes one edit exactly and asks one question: "Which test
+- Two to five (**checked**). The 🧪 line describes one edit exactly and asks one question: "Which check
   fails?". The result waits at the end of the file under `ANSWERS`, so there is something to guess.
 - The line works by its words alone: what to open, what to save and in which order, where to look. Code it
   offers stands in the record's `replace` as the comment has it, imports named in the comment.
-- An effect that hangs on speed is shown by an act that does not: a paste, one command that sends both. One
-  that hangs on a size or an amount names the value that was run ("at 10,000 rows"), not a paraphrase of it.
+- An effect that hangs on speed is shown by an act that does not: a paste, one command that sends both.
 - Where state outlives an edit (an open page, a database file, a REPL), the header says how to get back to
   the start, and each result is told from there.
 - An answer names each check that fails (**checked**) and says why. Where it speaks of the checks that
@@ -119,19 +118,19 @@ the lesson that shows it.
   Names are sentences, since the answers quote them.
 - Each check is seen failing under at least one recorded edit (**checked**): a check that stays green
   whatever is broken claims what it does not cover.
-- Each code line of the main file is missed by some command when it goes: `--lines` deletes them one by one
-  (**checked** at delivery). A line nothing misses is cut, gets an assertion, or stands in the record's
-  `unwatched` with what is lost without it.
-- In a typed language the type check is among the commands, or every type line counts as unmissed. What only
-  it or a linter refuses is an edit with that command as `run` and its words as `prints`.
+- Some command fails when any one code line of the main file is deleted: `--lines` tries each, all but a
+  shebang and a document's bare scaffold (**checked** at delivery). A line whose deletion no command notices
+  is cut, gets an assertion, or stands in the record's `unwatched` with what is lost without it.
+- In a typed language the type check is among the commands, or no command notices a type line. What only it
+  or a linter refuses is an edit with that command as `run` and its words as `prints`.
 - A check's data tells the right code from nearly right code: the item acted on is not the first, a
   neighbour that must stay is looked at, values that could be mixed up differ, the start differs from the
   end, a switch goes both ways, an input to refuse is the nearest one to an input to take. `given back: 1 in
   the pool` → `given back: the connection that was lent`.
 - Failure is reached through the lesson's own code, by an input the learner can give too, said to be there on
   purpose; never by a fake of what the lesson teaches.
-- "No test here sees it" is written after one assertion was tried at each level the test tool has, down to
-  the one the library's own tests use. Where one sees it, the trap gets that check, or becomes a 🧪.
+- "No test here sees it" is written after one assertion was tried at each level the test tool has. Where one
+  sees it, the trap gets that check, or becomes a 🧪.
 - **What stands for the outside world**, the first that can be had: the real engine in the process or a
   file (an embedded database); a local server the lesson starts and stops; a fake. A sentence about
   what the outside system does (the SQL that runs, a constraint, a rollback) needs one of the first two.
@@ -170,7 +169,7 @@ The example's record shows every common field. A few words on each:
 | `checks` | two patterns over the first command's output, `passes` and `fails`; group 1 is the check's name |
 | `edits` | one edit each: `file`, `find` (there exactly once), `replace`; `fails`, **all** the checks that then fail; `prints`, text that appears and was not there before; `try`, the number of its 🧪; `springs`, words of the ⚠️ it proves; `run`, another command of the list. An edit with neither `try` nor `springs` proves a check |
 | `exercise` | `cmd`; `sees`, texts of the unsolved stub's own failure; `solution`, a list of edits; `wrong`, each with `why`, `edits` and `prints`, texts of its failure that the stub does not print |
-| `unwatched` | lines of code that no command misses: `line`, its text, which stands for every equal line, and `why` it stays |
+| `unwatched` | lines whose deletion makes no command fail: `line`, its text, which stands for every equal line, and `why` it stays |
 | `pages` | title of a cited specification → its file in `.course/source/` |
 | `words` | `unseen`, `read`, `general`, `page`: more words for the script, in the lesson's language |
 

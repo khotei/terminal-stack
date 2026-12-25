@@ -2,7 +2,7 @@
 
 Write `timeout` from memory, then run the last command of the lesson's header.
 
-The test cannot tell a class from a generator: write it with one `yield`."""
+The check cannot tell a class from a generator: write it with one `yield`."""
 import unittest
 from contextlib import contextmanager
 
@@ -15,6 +15,9 @@ class Timeout(unittest.TestCase):
     def test_puts_the_old_timeout_back_even_after_a_failure(self):
         for old in (5, 40):
             connection = {"timeout": old}
+            with timeout(connection, old + 1):
+                self.assertEqual(connection["timeout"], old + 1)
+            self.assertEqual(connection["timeout"], old)
             with self.assertRaises(ValueError):
                 with timeout(connection, 30):
                     self.assertEqual(connection["timeout"], 30)

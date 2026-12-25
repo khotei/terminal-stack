@@ -2,7 +2,8 @@
 """Check one lesson before the learner gets it. Exit 1 when anything is broken.
 
   check_lesson.py <course> <lesson>                    the form, every command, every recorded edit
-  check_lesson.py <course> <lesson> --lines            the same, then each code line of the main file deleted
+  check_lesson.py <course> <lesson> --lines            the same, then each code line of the main file deleted;
+                                                       it runs before the comments are written too
   check_lesson.py <course> <lesson> --sheet            what a second reader must judge, an id a line
   check_lesson.py <course> <lesson> --verdicts <file>  the whole check with --lines, and a verdict for every id
   check_lesson.py <course> <lesson> --break '<json>' [--run '<command>']
@@ -14,12 +15,14 @@
 The form and the record are described in references/lesson-format.md. Every run happens in a
 temporary copy that holds the course's own files and this one lesson, with the installed
 dependencies linked, so the course is never written and a lesson that needs another one fails.
-The runs start once the form is right, the edits a few at a time, the deletions once all else is.
+The runs start once the form is right, the edits a few at a time. With --lines they start at once, and the
+deletions follow whatever was found; with --verdicts the deletions wait until all else is right.
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import json
 import os
 import re
@@ -47,6 +50,8 @@ GENERAL = ["only", "never", "always", "every", "all", "none", "nothing", "no", "
 PAGE = ["pages?", "browser", "screen", "hot reload", "страниц\\w*", "браузер\\w*", "экран\\w*"]
 LINKED = {"node_modules", ".venv", "venv"}
 SKIPPED = {".git", "__pycache__", "target", "course.md"}
+CACHE = re.compile(r"\.[\w-]*cache")
+SCAFFOLD = re.compile(r"#!.*|<!doctype\b[^>]*>|<(?:html|head|body|meta charset)\b[^>]*>|<title>[^<]*</title>|</[\w:.-]+>", re.I)
 NO_SLASHES = {".py", ".jq", ".sh", ".bash", ".zsh", ".rb"}  # there `//` is an operator or nothing
 DASHES = {".sql", ".lua", ".hs"}
 MAX_LINES, MAX_BLOCK = 150, 4
@@ -154,8 +159,21 @@ def parse(text: str) -> tuple[list[tuple[int, str]], list[Block]]:
 
 
 def own_files(lesson: Path) -> list[Path]:
-    return [f for f in sorted(lesson.rglob("*")) if f.is_file() and b"\0" not in f.read_bytes()
-            and not (LINKED | SKIPPED) & set(f.relative_to(lesson).parts)]
+    """The lesson's text files; what a run left there, a tool's cache or a file that git ignores, is none of them."""
+    files = [f for f in sorted(lesson.rglob("*")) if f.is_file() and b"\0" not in f.read_bytes()
+             and not any(p in LINKED | SKIPPED or CACHE.fullmatch(p) for p in f.relative_to(lesson).parts)]
+    left = ignored(lesson, [lesson, *files])
+    return files if lesson in left else [f for f in files if f not in left]
+
+
+def ignored(lesson: Path, paths: list[Path]) -> set[Path]:
+    """Those that git ignores; none where there is no git or no repository."""
+    try:
+        p = subprocess.run(["git", "-C", str(lesson), "check-ignore", "-z", "--stdin"], input="\0".join(map(str, paths)),
+                           capture_output=True, text=True, encoding="utf-8")
+    except OSError:
+        return set()
+    return {Path(name) for name in p.stdout.split("\0") if name}
 
 
 def asides(lesson: Path, main: str) -> list[Block]:
@@ -195,6 +213,47 @@ def picture(header: list[tuple[int, str]]) -> list[tuple[int, str]]:
 
 def commands_shown(header: list[tuple[int, str]]) -> list[str]:
     return [w.strip()[2:].strip() for _, w in header if w.strip().startswith("$ ")]
+
+
+def is_text(v) -> bool:
+    """a text"""
+    return isinstance(v, str) and bool(v.strip())
+
+
+def is_texts(v) -> bool:
+    """a list of texts"""
+    return isinstance(v, list) and all(map(is_text, v))
+
+
+def is_edits(v) -> bool:
+    """a list of edits, each with the texts `file`, `find` and `replace`"""
+    return isinstance(v, list) and all(isinstance(e, dict) and is_text(e.get("file")) and is_text(e.get("find"))
+                                       and isinstance(e.get("replace"), str) for e in v)
+
+
+def shape(rec: dict) -> None:
+    """Fields of another type than told: a text in the place of a list is compared letter by letter, and passes."""
+    def need(where: str, item, **fields) -> None:
+        bad.extend(f"the record's {where} needs `{name}`, {kind.__doc__}" for name, kind in fields.items()
+                   if not isinstance(item, dict) or not kind(item.get(name)))
+
+    def each(where: str, items, **fields) -> None:
+        if not isinstance(items, list):
+            bad.append(f"the record's {where} is no list")
+            return
+        for i, item in enumerate(items, 1):
+            need(f"{where} {i}", item, **fields)
+
+    each("commands", rec["commands"], cmd=is_text, sees=is_texts)
+    if not is_edits(rec["edits"]):
+        bad.append(f"the record's `edits` is not {is_edits.__doc__}")
+    else:
+        bad.extend(f"the record's edits {i} needs `{name}`, {is_texts.__doc__}" for i, e in enumerate(rec["edits"], 1)
+                   for name in ("fails", "prints") if name in e and not is_texts(e[name]))
+    if "exercise" in rec:
+        need("exercise", rec["exercise"], cmd=is_text, sees=is_texts, solution=is_edits)
+        each("exercise.wrong", rec["exercise"].get("wrong", []) if isinstance(rec["exercise"], dict) else [], why=is_text, edits=is_edits, prints=is_texts)
+    each("unwatched", rec.get("unwatched", []), line=is_text, why=is_text)
 
 
 def form(text: str, rec: dict, lesson: Path) -> tuple[list, list[Block]]:
@@ -372,7 +431,7 @@ def run(cmd: str, cwd: Path, timeout: float) -> tuple[int, str]:
 
 def serve(command: dict, cwd: Path, timeout: float) -> tuple[int, str]:
     """Start a server, open the first URL it prints that `serve` matches, stop it."""
-    p, seen, found = start(command["cmd"], cwd), [], threading.Event()
+    p, seen, found, began = start(command["cmd"], cwd), [], threading.Event(), time.monotonic()
 
     def read() -> None:
         for raw in p.stdout:
@@ -389,10 +448,11 @@ def serve(command: dict, cwd: Path, timeout: float) -> tuple[int, str]:
             return 1, "it printed no URL: " + "".join(seen)[-300:]
         with urllib.request.urlopen(m[0].rstrip("/") + command.get("open", "/"), timeout=timeout) as r:
             return 0, r.read().decode("utf-8", "replace")
-    except OSError as e:
+    except (OSError, ValueError, http.client.HTTPException) as e:  # a broken server's traceback can hold what looks like a URL
         return 1, f"{m[0]}: {e}"
     finally:
         stop(p)
+        took.append((time.monotonic() - began, command["cmd"]))
 
 
 def all_commands(rec: dict) -> list[dict]:
@@ -489,32 +549,35 @@ def exercise(course: Path, lesson: str, ex: dict, timeout: float) -> None:
 
 
 def lines(course: Path, lesson: str, rec: dict, timeout: float) -> None:
-    """From code to checks: the main file's lines that every command passes without."""
+    """From code to checks: the main file's lines whose deletion makes no command fail."""
     rows = (course / lesson / rec["main"]).read_text(encoding="utf-8").split("\n")
-    code = [no for no, words in comment_lines("\n".join(rows)) if words is None and rows[no - 1].strip()]
-    commands = [c for c in rec["commands"] if "serve" not in c and not c.get("source")]
+    code = [no for no, words in comment_lines("\n".join(rows))
+            if words is None and rows[no - 1].strip() and not SCAFFOLD.fullmatch(rows[no - 1].strip())]
+    commands = sorted((c for c in rec["commands"] if not c.get("source")), key=lambda c: "serve" in c)  # servers last: they are slow
     timeout = min(timeout, 5 + 10 * max(took)[0])  # a deletion can make a loop endless
 
-    def passing(gone: int | None) -> set[str] | None:
-        """The checks that pass without this line; None once a command misses it."""
+    def passing(gone: int | None) -> set[str] | str:
+        """The checks that pass without this line, or the first command that fails."""
         with Box(course, lesson) as box:
             (box.lesson / rec["main"]).write_text("\n".join(r for no, r in enumerate(rows, 1) if no != gone), encoding="utf-8")
             told: list[str] = []
             for c in commands:
-                ended, out = run(c["cmd"], box.root, timeout)
+                ended, out = serve(c, box.root, timeout) if "serve" in c else run(c["cmd"], box.root, timeout)
                 if ended != c.get("exit", 0) or any(s not in out for s in c["sees"]):
-                    return None
+                    return c["cmd"]
                 told.append(out)
         return names(rec["checks"]["passes"], told[0])
 
     whole = passing(None)
+    if isinstance(whole, str):
+        bad.append(f"no line was deleted: `{whole}` fails on an untouched copy, where the `source` command does not run")
+        return
     with ThreadPoolExecutor(4) as pool:
-        idle = [no for no, left in zip(code, pool.map(passing, code)) if left is not None and left == whole]
-    kept = {u["line"].strip() for u in rec.get("unwatched", []) if u.get("why")}
-    bad.extend(f"line {no}: nothing misses this line when it is deleted: {rows[no - 1].strip()}"
-               for no in idle if rows[no - 1].strip() not in kept)
-    bad.extend(f"`unwatched` names a line that a command misses, or that is not there: {line}"
-               for line in sorted(kept - {rows[no - 1].strip() for no in idle}))
+        idle = [(no, rows[no - 1].strip()) for no, left in zip(code, pool.map(passing, code)) if left == whole]
+    kept = {u["line"].strip() for u in rec.get("unwatched", [])}
+    bad.extend(f"line {no}: no command fails when this line is deleted: {line}" for no, line in idle if line not in kept)
+    bad.extend(f"`unwatched` names a line whose deletion a command notices, or that is not there: {line}"
+               for line in sorted(kept - {line for _, line in idle}))
 
 
 def tail(out: str) -> str:
@@ -531,10 +594,11 @@ def sheet(header: list, blocks: list[Block], others: list[Block]) -> list[Block]
     return top + blocks + others
 
 
-def judge(items: list[Block], verdicts: Path, code: str) -> None:
-    given, text = {}, verdicts.read_text(encoding="utf-8")
+def judge(items: list[Block], verdicts: Path, lesson: Path) -> None:
+    given, text, code = {}, verdicts.read_text(encoding="utf-8"), code_hash(lesson)
     if not re.search(rf"^\W*code\W+{code}\b", text, re.M):
-        bad.append(f"the code changed since these verdicts, or they lack the sheet's first line, `code {code}`: judge every line again")
+        bad.append(f"the code changed since these verdicts, or they lack the sheet's first line, `code {code}`: judge every line again. "
+                   "The code is " + ", ".join(f.relative_to(lesson).as_posix() for f in own_files(lesson)))
     for line in text.split("\n"):
         m = re.match(r"\W*([0-9a-f]{6})\W+(ok|wrong)\W+(ran|read|seen)\W+(\w.*)$", line)
         if m:
@@ -582,9 +646,16 @@ def main() -> int:
         words.extend(rec.get("words", {}).get(more, []))
 
     if a.change:
-        changes = json.loads(a.change)
+        try:
+            changes = json.loads(a.change)
+        except ValueError as e:
+            changes = e
+        changes = changes if isinstance(changes, list) else [changes]
+        if not is_edits(changes):
+            print(f"--break takes one edit or {is_edits.__doc__}, as JSON: {a.change[:60]}", file=sys.stderr)
+            return 1
         with Box(course, lesson) as box:
-            for change in changes if isinstance(changes, list) else [changes]:
+            for change in changes:
                 if why := box.edit(change):
                     print(why, file=sys.stderr)
                     return 1
@@ -599,13 +670,16 @@ def main() -> int:
             print(f"{b.id}  {b.where}  {' '.join([b.kind, *b.flags])}: {b.text}")
         return 0
 
-    header, blocks = form(text, rec, course / lesson)
-    if not bad:  # the runs cost seconds, so they wait until the form is right
-        citations(blocks, rec, runs(course, lesson, rec, a.timeout), course)
-    if not bad and (a.lines or a.verdicts):
-        lines(course, lesson, rec, a.timeout)
-    if a.verdicts:
-        judge(sheet(header, blocks, asides(course / lesson, rec["main"])), a.verdicts, code_hash(course / lesson))
+    shape(rec)
+    if not bad:  # what follows reads the record's fields
+        header, blocks = form(text, rec, course / lesson)
+        early = a.lines and not a.verdicts  # asked for while the comments are still to come
+        if early or not bad:  # the runs cost seconds, so else they wait until the form is right
+            citations(blocks, rec, runs(course, lesson, rec, a.timeout), course)
+        if early or a.verdicts and not bad:
+            lines(course, lesson, rec, a.timeout)
+        if a.verdicts:
+            judge(sheet(header, blocks, asides(course / lesson, rec["main"])), a.verdicts, course / lesson)
     for b in bad:
         print(f"  ✗ {b}")
     code_lines = sum(1 for (_, w), line in zip(comment_lines(text), text.split("\n")) if w is None and line.strip())
