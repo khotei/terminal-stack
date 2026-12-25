@@ -78,9 +78,10 @@ The marks `STEP n.`, `ANSWERS`, `$ ` and `›` stay as they are in any language,
 them. The two set phrases, "no test here sees it" and "read, not run", are known in English and Russian;
 for another language the record adds its own under `words`.
 
-**A citation** is `file › name`: the file as the source tree names it, then an identifier in it, never a
-line number (**checked**). Open the place: it shows the whole sentence, or the sentence is cut to what
-it shows. Where the authority is a specification or a manual, cite `<title>, <version or date> ›
+**A citation** is `file › name`: the file by its path from the source's root, or by an end of that path that
+no other file shares (`pg/dialect.ts`, where each database has a `dialect.ts`), then an identifier in it,
+never a line number (**checked**). Open the place: it shows the whole sentence, or the sentence is cut to
+what it shows. Where the authority is a specification or a manual, cite `<title>, <version or date> ›
 <section>` and keep the page in `.course/source/`, named in the record's `pages`.
 
 **A comment that nothing ran** ends with "(read, not run)", so the learner knows it (**checked** against its

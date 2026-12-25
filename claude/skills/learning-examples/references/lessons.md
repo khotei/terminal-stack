@@ -35,6 +35,8 @@ findings 1, 2, 3 and 7.
 | A change broke more than its comment said | `fails` is the whole set, not one name |
 | A citation showed half of its sentence | the checker opens each and asks whether it shows the whole |
 | Two sentences said "only" and "no" where the project's own corrected research had exceptions | the sheet marks general words; corrections are read first by both agents |
+| A citation named a file that exists seven times in the package, one for each database, and the check was green on the wrong one | a file name that several files share is refused |
+| Sentences in the header, after code and in the exercise reached no second reader | the sheet holds every comment of the lesson's files |
 | Line numbers in citations go stale (foreseen) | `file › name`; the script refuses `file:line` |
 | The header did not say how to run the lesson | the header's commands and the record's are the same list, and each is run |
 | Ports of two lessons collided; names and style classes were about to | a free port, printed; names of their own; a lesson runs where the others are missing |

@@ -263,12 +263,15 @@ def citations(blocks: list[Block], rec: dict, roots: list[Path], course: Path) -
             name = re.sub(r"\s*\((?:" + "|".join(READ) + r")\)", "", name).rstrip(".,; ")
             if place in pages:
                 files = [course / ".course" / "source" / pages[place]]
-            else:
-                files = [f for r in roots for f in r.rglob(Path(place).name) if f.is_file() and f"/{f.as_posix()}".endswith(f"/{place}")]
-            texts = [f.read_text(encoding="utf-8", errors="ignore") for f in files if f.is_file()]
-            if not texts:
+            else:  # the path from the source's root, else the end of one path alone
+                files = [r / place for r in roots if (r / place).is_file()] or sorted(
+                    {f for r in roots for f in r.rglob(Path(place).name) if f.is_file() and f.as_posix().endswith(f"/{place}")})
+            if len(files) > 1:
+                bad.append(f"line {b.line}: {place} is {len(files)} files of the source, cite a longer path: "
+                           + ", ".join("/".join(f.parts[-3:]) for f in files[:3]))
+            elif not files or not files[0].is_file():
                 bad.append(f"line {b.line}: no such file in the source: {place}")
-            elif not any(holds(t, name) for t in texts):
+            elif not holds(files[0].read_text(encoding="utf-8", errors="ignore"), name):
                 bad.append(f"line {b.line}: `{name}` is not in {place}")
 
 

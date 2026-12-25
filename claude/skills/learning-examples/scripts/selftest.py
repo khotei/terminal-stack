@@ -86,6 +86,7 @@ PLANTS = {
     "a mechanism with no source": (MAIN, "    #    contextlib.py › _GeneratorContextManager\n", "", "no `file › name`"),
     "a file the source does not have": (MAIN, "contextlib.py › _GeneratorContextManagerBase", "contextmanager.py › Base", "no such file"),
     "a name the file does not have": (MAIN, "› _GeneratorContextManagerBase", "› _GeneratorManagerBase", "is not in"),
+    "a file name the source has more than once": (MAIN, "contextlib.py › _GeneratorContextManagerBase", "__init__.py › JSONDecoder", "cite a longer path"),
     "a red start": (TEST, "len(pool), 0", "len(pool), 5", "all passing"),
     "a change that fails another check": (RECORD, '["test_gives_it_back_when_the_block_fails"]', '["test_gives_it_back_after_the_block"]', "the record says"),
     "a change that breaks more than told": (RECORD, "    yield connection\\n    pool.append(connection)\"", "    yield connection\"", "the record says"),
