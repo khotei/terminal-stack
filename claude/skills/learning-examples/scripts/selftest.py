@@ -179,9 +179,9 @@ def verdicts(tmp: Path) -> None:
         items = check_lesson.sheet(*check_lesson.parse(text), check_lesson.asides(at / "l01-with", "borrow.py"))
         if not keep:
             lines = (change(f"{b.id} ok ran seen in a run | {b.kind}{' page' if 'page' in b.flags else ''}") for b in items)
-            file.write_text("\n".join(filter(None, lines)), encoding="utf-8")
+            file.write_text("\n".join([f"code {check_lesson.code_hash(at / 'l01-with')}", *filter(None, lines)]), encoding="utf-8")
         check_lesson.bad.clear()
-        check_lesson.judge(items, file)
+        check_lesson.judge(items, file, check_lesson.code_hash(at / "l01-with"))
         return "\n".join(check_lesson.bad)
 
     def read(kind: str):
@@ -189,7 +189,7 @@ def verdicts(tmp: Path) -> None:
 
     check_lesson.bad.clear()
     check_lesson.judge(check_lesson.sheet(*check_lesson.parse((EXAMPLE / MAIN).read_text(encoding="utf-8")),
-                                          check_lesson.asides(EXAMPLE / "l01-with", "borrow.py")), EXAMPLE / ".course/l01-with.verdicts")
+                                          check_lesson.asides(EXAMPLE / "l01-with", "borrow.py")), EXAMPLE / ".course/l01-with.verdicts", check_lesson.code_hash(EXAMPLE / "l01-with"))
     expect("the example's own verdicts fit its text", not check_lesson.bad, "\n".join(check_lesson.bad))
     expect("a verdict for every line passes", judged() == "", judged())
     code, out = check(at, "--verdicts", file)
@@ -215,6 +215,9 @@ def verdicts(tmp: Path) -> None:
     out = judged(keep=True)
     refused["a comment in another file"] = (out, "never runs dry")
     refused["a comment after code"] = (out, "it is thread-safe")
+    expect("a comment reworded leaves the code's hash as it was", "the code changed" not in out, out)
+    test.write_text(kept.replace("len(pool), 0", "len(pool), int(0)"), encoding="utf-8")
+    refused["verdicts given for other code"] = (judged(keep=True), "the code changed since these verdicts")
     test.write_text(kept, encoding="utf-8")
     for name, (out, want) in refused.items():
         expect(f"refused: {name}", want in out, out)

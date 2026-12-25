@@ -1,3 +1,4 @@
+code 3fe515fa563d
 4f9a6b ok ran each command of the header, from the course's folder; the last fails until it is solved
 ce3f27 ok ran entered and left borrow(pool) by hand: the generator is suspended, then ends; __exit__ reads as next() or throw()
 c9636b ok ran make_pool() gives a list of one connection

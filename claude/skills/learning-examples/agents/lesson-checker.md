@@ -52,10 +52,11 @@ The findings, worst first, one line each, no praise:
 - `file` › STEP n — <what is wrong> — <what shows it: the command and its output, or the source's words> — <fix, by removal when possible>
 ```
 
-Then the lesson's answer in your sentence, and where you first had to guess. Then a line for **every** id
-of the sheet, in this form, for the session to save:
+Then the lesson's answer in your sentence, and where you first had to guess. Then the sheet's first line,
+`code <hash>`, and a line for **every** id of the sheet, in this form, for the session to save:
 
 ```text
+code <hash>
 <id> ok|wrong ran|read|seen <how: the command, the edit, the place opened, what the page showed>
 ```
 

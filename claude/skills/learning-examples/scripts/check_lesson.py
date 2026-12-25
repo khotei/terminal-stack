@@ -82,12 +82,12 @@ def comment_lines(text: str):
         yield no, (m[1] or "").rstrip() if m else None
 
 
-def trailing(line: str, suffix: str) -> str | None:
-    """The comment that stands after code on a line."""
+def parted(line: str, suffix: str) -> tuple[str, str | None]:
+    """A line's code, and the comment that stands after it."""
     marks = ["#+", r"/\*+", "<!--"] + ["//+"] * (suffix not in NO_SLASHES) + ["--"] * (suffix in DASHES)
     bare = re.sub(r"\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'|`[^`]*`", lambda m: "_" * len(m[0]), line)
     m = re.search(rf"\S\s*\s(?:{'|'.join(marks)})\s+(\S.*)$", bare)
-    return re.sub(r"\s*(\*/|-->)\}?\s*$", "", line[m.start(1):]) if m else None
+    return (line[:m.start() + 1], re.sub(r"\s*(\*/|-->)\}?\s*$", "", line[m.start(1):])) if m else (line.rstrip(), None)
 
 
 class Block:
@@ -164,7 +164,7 @@ def asides(lesson: Path, main: str) -> list[Block]:
         text = f.read_text(encoding="utf-8", errors="ignore")
         for (no, words), line in zip(comment_lines(text), text.split("\n")):
             if words is None:
-                current, words = None, trailing(line, f.suffix)
+                current, words = None, parted(line, f.suffix)[1]
                 if words:
                     found.append(Block("comment", no, words, file=name))
             elif name == main or not words.strip():
@@ -175,6 +175,16 @@ def asides(lesson: Path, main: str) -> list[Block]:
                 current = Block("comment", no, words, file=name)
                 found.append(current)
     return found
+
+
+def code_hash(lesson: Path) -> str:
+    """Of the lesson's code alone: a verdict is given for the code it was run on, whatever a comment says since."""
+    told = hashlib.sha1()
+    for f in own_files(lesson):
+        text = f.read_text(encoding="utf-8", errors="ignore")
+        rows = [parted(line, f.suffix)[0] for (_, words), line in zip(comment_lines(text), text.split("\n")) if words is None]
+        told.update("\n".join([f.relative_to(lesson).as_posix(), *filter(None, rows), ""]).encode())
+    return told.hexdigest()[:12]
 
 
 def picture(header: list[tuple[int, str]]) -> list[tuple[int, str]]:
@@ -519,9 +529,11 @@ def sheet(header: list, blocks: list[Block], others: list[Block]) -> list[Block]
     return top + blocks + others
 
 
-def judge(items: list[Block], verdicts: Path) -> None:
-    given = {}
-    for line in verdicts.read_text(encoding="utf-8").split("\n"):
+def judge(items: list[Block], verdicts: Path, code: str) -> None:
+    given, text = {}, verdicts.read_text(encoding="utf-8")
+    if not re.search(rf"^\W*code\W+{code}\b", text, re.M):
+        bad.append(f"the code changed since these verdicts, or they lack the sheet's first line, `code {code}`: judge every line again")
+    for line in text.split("\n"):
         m = re.match(r"\W*([0-9a-f]{6})\W+(ok|wrong)\W+(ran|read|seen)\W+(\w.*)$", line)
         if m:
             given[m[1]] = m
@@ -580,6 +592,7 @@ def main() -> int:
 
     text = (course / lesson / rec["main"]).read_text(encoding="utf-8")
     if a.sheet:
+        print(f"code {code_hash(course / lesson)}")
         for b in sheet(*parse(text), asides(course / lesson, rec["main"])):
             print(f"{b.id}  {b.where}  {' '.join([b.kind, *b.flags])}: {b.text}")
         return 0
@@ -590,7 +603,7 @@ def main() -> int:
     if not bad and (a.lines or a.verdicts):
         lines(course, lesson, rec, a.timeout)
     if a.verdicts:
-        judge(sheet(header, blocks, asides(course / lesson, rec["main"])), a.verdicts)
+        judge(sheet(header, blocks, asides(course / lesson, rec["main"])), a.verdicts, code_hash(course / lesson))
     for b in bad:
         print(f"  ✗ {b}")
     code_lines = sum(1 for (_, w), line in zip(comment_lines(text), text.split("\n")) if w is None and line.strip())
