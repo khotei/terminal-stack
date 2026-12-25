@@ -442,17 +442,37 @@ def runs(course: Path, lesson: str, rec: dict, timeout: float) -> list[Path]:
             proven |= seen
     bad.extend(f"no recorded edit makes this check fail, so what it covers is unknown: {n}" for n in sorted(checks - proven))
 
-    if ex := rec.get("exercise"):
-        with Box(course, lesson) as box:
-            if run(ex["cmd"], box.root, timeout)[0] == 0:
-                bad.append("the exercise passes before it is solved")
-            for change in ex["solution"]:
-                if why := box.edit(change):
-                    bad.append(f"the exercise's solution: {why}")
-            code, out = run(ex["cmd"], box.root, timeout)
-            if code:
-                bad.append(f"the exercise fails when it is solved:\n{tail(out)}")
+    if "exercise" in rec:
+        exercise(course, lesson, rec["exercise"], timeout)
     return roots
+
+
+def exercise(course: Path, lesson: str, ex: dict, timeout: float) -> None:
+    """Its test: red as it is, green with the solution, red with each wrong answer, each for its own reason."""
+    wrong = ex.get("wrong", [])
+    if len(wrong) < 2:
+        bad.append(f"the exercise's record holds {len(wrong)} wrong answers, two at least")
+
+    def answer(edits: list[dict]) -> tuple[int, str]:
+        with Box(course, lesson) as box:
+            for change in edits:
+                if why := box.edit(change):
+                    return -2, why
+            return run(ex["cmd"], box.root, timeout)
+
+    with ThreadPoolExecutor(4) as pool:
+        (undone, stub), (solved, out), *lazy = pool.map(answer, [[], ex["solution"], *(w["edits"] for w in wrong)])
+    if undone == 0:
+        bad.append("the exercise passes before it is solved")
+    elif not ex.get("sees") or any(s not in stub for s in ex["sees"]):
+        bad.append(f"the unsolved exercise must fail with its own words, the record's `sees`: {ex.get('sees')}\n{tail(stub)}")
+    if solved:
+        bad.append(f"the exercise fails when it is solved:\n{tail(out)}")
+    for w, (code, out) in zip(wrong, lazy):
+        if code == 0:
+            bad.append(f"a wrong answer passes the exercise, {w['why']}:\n{tail(out)}")
+        elif not w.get("prints") or any(s not in out or s in stub for s in w["prints"]):
+            bad.append(f"a wrong answer, {w['why']}: its failure must print {w.get('prints')}, which the unsolved exercise does not\n{tail(out)}")
 
 
 def tail(out: str) -> str:

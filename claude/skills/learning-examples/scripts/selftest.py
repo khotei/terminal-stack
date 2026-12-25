@@ -22,6 +22,7 @@ import check_lesson  # noqa: E402
 SKILL = HERE.parent
 EXAMPLE = SKILL / "assets" / "example"
 MAIN, TEST, RECORD = "l01-with/borrow.py", "l01-with/test_borrow.py", ".course/l01-with.json"
+EXERCISE = "l01-with/exercise_timeout.py"
 passed = failed = 0
 
 
@@ -60,9 +61,9 @@ def digest(at: Path) -> str:
     return hashlib.sha1(b"".join(f.as_posix().encode() + f.read_bytes() for f in sorted(at.rglob("*")) if f.is_file())).hexdigest()
 
 
-# name → (file, what to replace, with what, what the check must say)
+# name → (file, what to replace, with what, what the check must say, more arguments for it)
 PLANTS = {
-    "a run that never ends": (RECORD, "    except ValueError:", "    except ValueError:\\n        while True: pass\\n    finally:", "no end after"),
+    "a run that never ends": (RECORD, "    except ValueError:", "    except ValueError:\\n        while True: pass\\n    finally:", "no end after", "--timeout", "3"),
     "a header with no question": (MAIN, "become a `with` block?", "becomes a `with` block.", "lesson's question"),
     "a header with no picture": (MAIN, re.compile(r"    with borrow\(pool\) as c:.*?throw\(error\)\n", re.S), "", "no picture"),
     "a header with no version": (MAIN, f"Python {VERSION}", "Python", "does not name the version"),
@@ -93,22 +94,26 @@ PLANTS = {
     "an edit whose place is not there": (RECORD, '"find": "    finally:"', '"find": "finaly:"', "it must be there once"),
     "a check no edit makes fail": (TEST, "import borrow, make_pool\n\n\nclass Borrow(unittest.TestCase):\n",
                                    "import borrow, make_pool\n\n\nclass Borrow(unittest.TestCase):\n    def test_holds(self):\n        pass\n\n", "is unknown: test_holds"),
-    "an exercise that is already solved": ("l01-with/exercise_timeout.py", "class Timeout", "@unittest.skip('')\nclass Timeout", "before it is solved"),
+    "an exercise that is already solved": (EXERCISE, "class Timeout", "@unittest.skip('')\nclass Timeout", "before it is solved"),
     "an exercise its solution does not solve": (RECORD, 'connection[\\"timeout\\"] = old', "pass", "when it is solved"),
+    "an exercise that is red for another reason": (EXERCISE, "import unittest\n", "import unittest\nimport nowhere\n", "fail with its own words"),
+    "one wrong answer alone": (RECORD, re.compile(r',\s*\{\s*"why": "no `finally`.*?\n      \}', re.S), "", "two at least"),
+    "a wrong answer that passes": (EXERCISE, "(5, 40)", "(5,)", "a wrong answer passes the exercise, puts back"),
+    "a wrong answer that is a typing slip": (RECORD, 'finally:\\n        connection[\\"timeout\\"] = 5', 'finally:\\n        conection[\\"timeout\\"] = 5', "its failure must print"),
     "a lesson that needs another lesson": (MAIN, "from contextlib import contextmanager\n",
                                            "import sys; sys.path.insert(0, 'l02-other')\nimport other\nfrom contextlib import contextmanager\n", "ended with"),
 }
 
 
 def planted(tmp: Path, number: int, name: str) -> tuple[str, bool, str]:
-    file, old, new, want = PLANTS[name]
+    file, old, new, want, *more = PLANTS[name]
     at = course(tmp / f"plant{number}")
     (at / "l02-other").mkdir()
     (at / "l02-other" / "other.py").write_text("x = 1\n", encoding="utf-8")
     good = (at / file).read_text(encoding="utf-8")
     text = old.sub(new, good, count=1) if isinstance(old, re.Pattern) else good.replace(old, new, 1)
     (at / file).write_text(text, encoding="utf-8")
-    code, out = check(at, "--timeout", "3") if "ends" in name else check(at)
+    code, out = check(at, *more)
     return name, text != good and code == 1 and want in out, out
 
 

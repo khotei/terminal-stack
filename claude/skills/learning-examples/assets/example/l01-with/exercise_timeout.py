@@ -1,6 +1,8 @@
 """Your turn: give a connection another timeout for one block, and put the old one back.
 
-Write `timeout` from memory, then run the last command of the lesson's header."""
+Write `timeout` from memory, then run the last command of the lesson's header.
+
+The test cannot tell a class from a generator: write it with one `yield`."""
 import unittest
 from contextlib import contextmanager
 
@@ -11,9 +13,10 @@ def timeout(connection, seconds):
 
 class Timeout(unittest.TestCase):
     def test_puts_the_old_timeout_back_even_after_a_failure(self):
-        connection = {"timeout": 5}
-        with self.assertRaises(ValueError):
-            with timeout(connection, 30):
-                self.assertEqual(connection["timeout"], 30)
-                raise ValueError("the query failed")
-        self.assertEqual(connection["timeout"], 5)
+        for old in (5, 40):
+            connection = {"timeout": old}
+            with self.assertRaises(ValueError):
+                with timeout(connection, 30):
+                    self.assertEqual(connection["timeout"], 30)
+                    raise ValueError("the query failed")
+            self.assertEqual(connection["timeout"], old)

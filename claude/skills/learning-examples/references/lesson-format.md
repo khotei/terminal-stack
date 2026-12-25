@@ -114,9 +114,13 @@ exception; otherwise "in this box", "here", or the exception and the lesson that
 
 The pilot and the last lesson have one; another gets one when the learner did the pilot's, or asks.
 
-- One file: a stub that fails on purpose and its test, with a command of its own (**checked**: red as it
-  is, green with the recorded solution).
-- A neighbouring case, 3–10 lines, which copying a line from above does not solve.
+- One file: a stub that fails on purpose and its test, with a command of its own (**checked**: red as it is
+  and with each wrong answer of the record, green with the solution).
+- A neighbouring case, 3–10 lines, which copying a line from above does not solve. Its text does not give
+  away the decision it asks for.
+- Try these wrong answers, and record two at least, the likeliest first: the taught thing left out; half of
+  it; too wide a condition; the nearest code of this lesson pasted; the test's own values written in. One
+  that passes gets one more assertion; what no assertion can tell, the exercise says.
 - Optional for the learner. Nothing waits for it.
 
 ## Beside other lessons
@@ -138,7 +142,7 @@ The example's record shows every common field. A few words on each:
 | `commands` | each `cmd` of the header with the text it must print, `sees`. The checks come first. `"source": true` marks the one that prints the source's place; `exit` a code other than 0; `serve`, a pattern of the URL a server prints, and `open`, the path to fetch from it: `sees` is then looked for in the reply, and the server is stopped |
 | `checks` | two patterns over the first command's output, `passes` and `fails`; group 1 is the check's name |
 | `edits` | one edit each: `file`, `find` (there exactly once), `replace`; `fails`, **all** the checks that then fail; `prints`, text that appears and was not there before; `try`, the number of its 🧪; `springs`, words of the ⚠️ it proves; `run`, another command of the list. An edit with neither `try` nor `springs` proves a check |
-| `exercise` | `cmd`, and `solution`: a list of edits |
+| `exercise` | `cmd`; `sees`, texts of the unsolved stub's own failure; `solution`, a list of edits; `wrong`, each with `why`, `edits` and `prints`, texts of its failure that the stub does not print |
 | `pages` | title of a cited specification → its file in `.course/source/` |
 | `words` | `unseen`, `read`, `general`, `page`: more words for the script, in the lesson's language |
 

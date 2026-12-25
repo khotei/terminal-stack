@@ -15,3 +15,4 @@ d51639 ok ran change 1: without it a block that fails keeps the connection
 a2ed34 ok ran change 2: 0 != 1, and "ValueError not raised"; the source returns true on StopIteration
 b11bdd ok ran the exercise fails as it is, passes with a solution of the checker's own
 eaa847 ok ran the header's last command runs this file
+b08184 ok ran a class with the two methods and no `yield` as the answer: the exercise passes
