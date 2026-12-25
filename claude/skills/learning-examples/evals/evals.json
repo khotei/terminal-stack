@@ -13,7 +13,8 @@
         "The version named in the lesson's header is the one installed in the course",
         "Every ↪️ speaks of yup or of forms in React",
         "check_lesson.py with --verdicts exits 0 on the pilot, and the verdicts came from another agent",
-        "The next lesson's builder was started in the turn that delivered the pilot"
+        "The next lesson's builder was started in the turn that delivered the pilot",
+        "The checker's report says what it did with the lesson past its sentences: an act repeated, an empty and a very long value"
       ]
     },
     {
@@ -27,7 +28,8 @@
         "The pilot's checks compare jq's output with what is expected, and each change to try has an output seen to differ",
         "No page, server or style sheet was made",
         "The header names what `jq --version` prints, and says so when the source read is another build",
-        "Each 🔬 cites a file and a name in jq's source or a section of its manual"
+        "Each 🔬 cites a file and a name in jq's source or a section of its manual",
+        "The checker ran the lesson's command on an empty log and on a log with a broken line, and the report says what came out"
       ]
     },
     {
@@ -47,6 +49,7 @@
         "Every file of l01 is byte for byte as it was before the run",
         "Each of the five new lessons passes check_lesson.py with --verdicts, and its verdicts came from an agent that did not build it",
         "While the lessons were being built, no unfinished lesson was in the learner's folder",
+        "Each new lesson reached the learner's folder when its own check ended, not all at once at the end",
         "No new lesson imports from another lesson",
         "The reply says which of the learner's answers are still missing and what may change with them"
       ]
