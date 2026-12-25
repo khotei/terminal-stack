@@ -2,8 +2,9 @@
 """Check one lesson before the learner gets it. Exit 1 when anything is broken.
 
   check_lesson.py <course> <lesson>                    the form, every command, every recorded edit
+  check_lesson.py <course> <lesson> --lines            the same, then each code line of the main file deleted
   check_lesson.py <course> <lesson> --sheet            what a second reader must judge, an id a line
-  check_lesson.py <course> <lesson> --verdicts <file>  the whole check, and a verdict for every id
+  check_lesson.py <course> <lesson> --verdicts <file>  the whole check with --lines, and a verdict for every id
   check_lesson.py <course> <lesson> --break '<json>' [--run '<command>']
                                                        make one edit, run, print what came out
 
@@ -13,7 +14,7 @@
 The form and the record are described in references/lesson-format.md. Every run happens in a
 temporary copy that holds the course's own files and this one lesson, with the installed
 dependencies linked, so the course is never written and a lesson that needs another one fails.
-The runs start once the form is right, the edits a few at a time.
+The runs start once the form is right, the edits a few at a time, the deletions once all else is.
 """
 from __future__ import annotations
 
@@ -475,6 +476,35 @@ def exercise(course: Path, lesson: str, ex: dict, timeout: float) -> None:
             bad.append(f"a wrong answer, {w['why']}: its failure must print {w.get('prints')}, which the unsolved exercise does not\n{tail(out)}")
 
 
+def lines(course: Path, lesson: str, rec: dict, timeout: float) -> None:
+    """From code to checks: the main file's lines that every command passes without."""
+    rows = (course / lesson / rec["main"]).read_text(encoding="utf-8").split("\n")
+    code = [no for no, words in comment_lines("\n".join(rows)) if words is None and rows[no - 1].strip()]
+    commands = [c for c in rec["commands"] if "serve" not in c and not c.get("source")]
+    timeout = min(timeout, 5 + 10 * max(took)[0])  # a deletion can make a loop endless
+
+    def passing(gone: int | None) -> set[str] | None:
+        """The checks that pass without this line; None once a command misses it."""
+        with Box(course, lesson) as box:
+            (box.lesson / rec["main"]).write_text("\n".join(r for no, r in enumerate(rows, 1) if no != gone), encoding="utf-8")
+            told: list[str] = []
+            for c in commands:
+                ended, out = run(c["cmd"], box.root, timeout)
+                if ended != c.get("exit", 0) or any(s not in out for s in c["sees"]):
+                    return None
+                told.append(out)
+        return names(rec["checks"]["passes"], told[0])
+
+    whole = passing(None)
+    with ThreadPoolExecutor(4) as pool:
+        idle = [no for no, left in zip(code, pool.map(passing, code)) if left is not None and left == whole]
+    kept = {u["line"].strip() for u in rec.get("unwatched", []) if u.get("why")}
+    bad.extend(f"line {no}: nothing misses this line when it is deleted: {rows[no - 1].strip()}"
+               for no in idle if rows[no - 1].strip() not in kept)
+    bad.extend(f"`unwatched` names a line that a command misses, or that is not there: {line}"
+               for line in sorted(kept - {rows[no - 1].strip() for no in idle}))
+
+
 def tail(out: str) -> str:
     return "\n".join("        " + line for line in out.strip().split("\n")[-8:])
 
@@ -517,6 +547,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("course", type=Path)
     ap.add_argument("lesson")
+    ap.add_argument("--lines", action="store_true")
     ap.add_argument("--sheet", action="store_true")
     ap.add_argument("--verdicts", type=Path)
     ap.add_argument("--break", dest="change")
@@ -556,6 +587,8 @@ def main() -> int:
     header, blocks = form(text, rec, course / lesson)
     if not bad:  # the runs cost seconds, so they wait until the form is right
         citations(blocks, rec, runs(course, lesson, rec, a.timeout), course)
+    if not bad and (a.lines or a.verdicts):
+        lines(course, lesson, rec, a.timeout)
     if a.verdicts:
         judge(sheet(header, blocks, asides(course / lesson, rec["main"])), a.verdicts)
     for b in bad:

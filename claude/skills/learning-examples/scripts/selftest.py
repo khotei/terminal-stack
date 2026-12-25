@@ -61,6 +61,8 @@ def digest(at: Path) -> str:
     return hashlib.sha1(b"".join(f.as_posix().encode() + f.read_bytes() for f in sorted(at.rglob("*")) if f.is_file())).hexdigest()
 
 
+DEAD = "    connection = pool.pop()\n", "    connection = pool.pop()\n    unused = 1\n"
+
 # name → (file, what to replace, with what, what the check must say, more arguments for it)
 PLANTS = {
     "a run that never ends": (RECORD, "    except ValueError:", "    except ValueError:\\n        while True: pass\\n    finally:", "no end after", "--timeout", "3"),
@@ -100,6 +102,9 @@ PLANTS = {
     "one wrong answer alone": (RECORD, re.compile(r',\s*\{\s*"why": "no `finally`.*?\n      \}', re.S), "", "two at least"),
     "a wrong answer that passes": (EXERCISE, "(5, 40)", "(5,)", "a wrong answer passes the exercise, puts back"),
     "a wrong answer that is a typing slip": (RECORD, 'finally:\\n        connection[\\"timeout\\"] = 5', 'finally:\\n        conection[\\"timeout\\"] = 5', "its failure must print"),
+    "a line that does nothing": (MAIN, DEAD[0], DEAD[1], "nothing misses this line when it is deleted: unused = 1", "--lines"),
+    "a watched line called unwatched": (RECORD, '"edits"', '"unwatched": [{ "line": "pool = make_pool()", "why": "none" }],\n  "edits"',
+                                        "a command misses, or that is not there: pool = make_pool()", "--lines"),
     "a lesson that needs another lesson": (MAIN, "from contextlib import contextmanager\n",
                                            "import sys; sys.path.insert(0, 'l02-other')\nimport other\nfrom contextlib import contextmanager\n", "ended with"),
 }
@@ -122,6 +127,8 @@ def lessons(tmp: Path) -> None:
     before = digest(at)
     code, out = check(at)
     expect("the example passes", code == 0, out)
+    code, out = check(at, "--lines")
+    expect("each code line of the example is missed by a command", code == 0, out)
     code, out = check(at, "--break", json.dumps({"file": "borrow.py", "find": "pool.append(connection)", "replace": "pass"}))
     expect("one edit of a reader's own shows what fails", code == 0 and "FAILED (failures=2)" in out, out)
     code, out = check(at, "--break", json.dumps({"file": "../.course/l01-with.json", "find": "borrow.py", "replace": ""}))
@@ -131,6 +138,12 @@ def lessons(tmp: Path) -> None:
     with ThreadPoolExecutor(8) as pool:
         for name, ok, out in pool.map(lambda p: planted(tmp, *p), enumerate(PLANTS)):
             expect(f"refused: {name}", ok, out)
+
+    told = course(tmp / "told")
+    for name, old, new in ((MAIN, *DEAD), (RECORD, '"edits"', '"unwatched": [{ "line": "unused = 1", "why": "nothing" }],\n  "edits"')):
+        (told / name).write_text((told / name).read_text(encoding="utf-8").replace(old, new, 1), encoding="utf-8")
+    code, out = check(told, "--lines")
+    expect("a line nothing misses passes when the record tells why it stays", code == 0, out)
 
     served = course(tmp / "served")
     cmd = "python3 -m http.server 0 --bind 127.0.0.1"

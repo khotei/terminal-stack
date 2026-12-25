@@ -105,6 +105,11 @@ exception; otherwise "in this box", "here", or the exception and the lesson that
   Names are sentences, since the answers quote them.
 - Each check is seen failing under at least one recorded edit (**checked**): a check that stays green
   whatever is broken claims what it does not cover.
+- Each code line of the main file is missed by some command when it goes: `--lines` deletes them one by one
+  (**checked** at delivery). A line nothing misses is cut, gets an assertion, or stands in the record's
+  `unwatched` with what is lost without it.
+- In a typed language the type check is among the commands, or every type line counts as unmissed. What only
+  it or a linter refuses is an edit with that command as `run` and its words as `prints`.
 - **What stands for the outside world**, the first that can be had: the real engine in the process or a
   file (an embedded database); a local server the lesson starts and stops; a fake. A sentence about
   what the outside system does (the SQL that runs, a constraint, a rollback) needs one of the first two.
@@ -143,6 +148,7 @@ The example's record shows every common field. A few words on each:
 | `checks` | two patterns over the first command's output, `passes` and `fails`; group 1 is the check's name |
 | `edits` | one edit each: `file`, `find` (there exactly once), `replace`; `fails`, **all** the checks that then fail; `prints`, text that appears and was not there before; `try`, the number of its 🧪; `springs`, words of the ⚠️ it proves; `run`, another command of the list. An edit with neither `try` nor `springs` proves a check |
 | `exercise` | `cmd`; `sees`, texts of the unsolved stub's own failure; `solution`, a list of edits; `wrong`, each with `why`, `edits` and `prints`, texts of its failure that the stub does not print |
+| `unwatched` | lines of code that no command misses: `line`, its text, which stands for every equal line, and `why` it stays |
 | `pages` | title of a cited specification → its file in `.course/source/` |
 | `words` | `unseen`, `read`, `general`, `page`: more words for the script, in the lesson's language |
 
@@ -156,7 +162,7 @@ once green and once red, and write the pattern from what it printed.
 | Kind | Main file | Its checks | Ways to touch it |
 |---|---|---|---|
 | UI library | a component | a DOM test or the library's test host; the page itself in a browser | the page, its devtools, a workbench of named states; each lesson its own HTML page |
-| Backend library | a script with a main | tests; what a typed language's compiler says is asked only with the type check among the commands, held by `prints` | a REPL, tests in watch mode, a local server and `curl` |
+| Backend library | a script with a main | tests | a REPL, tests in watch mode, a local server and `curl` |
 | CLI tool | a script or config the tool reads, the steps as its comments | a script that compares output with what is expected | the command itself on other input |
 | Language feature | one program | tests, or the compiler's own output: a type error is a result, held by `prints` | a REPL, a playground |
 | Browser or platform feature | one HTML file | a script in the page writes `ok <name>` into it, and headless Chrome's `--dump-dom` prints it | the page and its inspector |
