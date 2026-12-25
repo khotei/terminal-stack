@@ -16,6 +16,17 @@ And, of the lessons themselves, on the same day:
 
 > build a few lessons so if I finish fast I don't wait to build, build 5 lessons ahead
 
+Then, while the agents wrote the skill, of this branch and of what follows it:
+
+> after finish create pr for learning skill
+
+> After agents finish write examples (lesson 2 and write ahead) look what was changed,improved... and
+> update skill.
+
+Read by the session, not said by him: the PR opens with L1 and L2 as they stand, their Shapes still
+drafts for his review there; what the builds and reviews of the next five lessons change lands on this
+branch as a later round, in the same PR.
+
 Proposed reading, the owner's to rewrite: a global skill, `/learning-examples <library, tool or
 feature>`, that teaches any library the way that session came to teach one: the library's own example
 running in the first reply, then short commented lessons that run, each written from the source of the
