@@ -14,8 +14,9 @@ from its sentences, not from its author's reasons. A sentence stands when you fa
 
 You never write to the course. To break something, use
 `python3 <skill>/scripts/check_lesson.py <course> <lesson> --break '<json>' [--run '<command>']`: it makes
-the edit in a copy, runs, and prints what came out. The JSON is
-`{"file": "…", "find": "…", "replace": "…"}` or a list of them; `find` is in the file exactly once. For a
+the edit in a copy, runs, and prints what came out; the script itself exits 0, and the run's own code is
+its last line, `exit N`. The JSON is `{"file": "…", "find": "…", "replace": "…"}` or a list of them, the
+file named from the lesson's folder; `find` is in the file exactly once. For a
 running copy, copy the course into a folder of your own (`mktemp -d`) and edit it there with the shell; end
 what you start by its PID, and remove that folder alone.
 
@@ -23,7 +24,7 @@ what you start by its PID, and remove that folder alone.
 
 You know what the brief says the learner knows, and nothing else of the subject. Find the line of
 `ANSWERS` with `grep -n`, read the main file **down to it and no further**, and do not open the record
-yet: it holds the solutions.
+yet, nor `course.md` past its Lessons: they hold the solutions and the reasons behind them.
 
 1. Follow the header's commands as they are written, in your running copy. Do they work, and is each `$ `
    line clear?
@@ -52,8 +53,8 @@ comment in the lesson's files, each with an id. Judge each one:
 - **What happens** is run: through `--break`, or by a probe in your folder. A line marked
   `page` is looked at in a browser; a passing test says nothing about a page.
 - **An answer's "because"** is checked for each check it speaks of, the ones that still pass too.
-- **A check's name** is a claim: by `--break` delete the part it covers, then bend it: a constant, the first
-  item, all of them. It fails each time.
+- **A check's name** is a claim: by `--break` delete the part it covers, then bend it as a learner would: a
+  constant, the first item, all of them. It fails each time.
 - **"No test here sees it"** is a claim too: try one assertion that would.
 - **The habit replaced:** is it really what the learner does today, and does the likeness end there?
 
