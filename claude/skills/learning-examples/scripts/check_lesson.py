@@ -42,6 +42,8 @@ GENERAL = ["only", "never", "always", "every", "all", "none", "nothing", "no", "
 PAGE = ["pages?", "browser", "screen", "hot reload", "страниц\\w*", "браузер\\w*", "экран\\w*"]
 LINKED = {"node_modules", ".venv", "venv"}
 SKIPPED = {".git", "__pycache__", "target", "course.md"}
+NO_SLASHES = {".py", ".jq", ".sh", ".bash", ".zsh", ".rb"}  # there `//` is an operator or nothing
+DASHES = {".sql", ".lua", ".hs"}
 MAX_LINES, MAX_BLOCK = 150, 4
 
 bad: list[str] = []
@@ -51,9 +53,13 @@ bad: list[str] = []
 
 def comment_lines(text: str):
     """(number, the comment's words or None for code) of each line, whatever the language."""
-    close = None
+    close = string = None
     for no, line in enumerate(text.split("\n"), 1):
         s = line.strip()
+        if string:  # code: a string of several lines, whatever it holds
+            string = None if string in s else string
+            yield no, None
+            continue
         if close:
             end = close in s
             s = s.split(close)[0]
@@ -68,12 +74,25 @@ def comment_lines(text: str):
             yield no, rest.split(stop)[0].strip()
             continue
         m = re.match(r"(?:#|//+|--|;+|%)(?: (.*))?$", s)
+        string = None if m else next((q for q in ('"""', "'''") if s.count(q) % 2), None)
         yield no, (m[1] or "").rstrip() if m else None
 
 
+def trailing(line: str, suffix: str) -> str | None:
+    """The comment that stands after code on a line."""
+    marks = ["#+", r"/\*+", "<!--"] + ["//+"] * (suffix not in NO_SLASHES) + ["--"] * (suffix in DASHES)
+    bare = re.sub(r"\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'|`[^`]*`", lambda m: "_" * len(m[0]), line)
+    m = re.search(rf"\S\s*\s(?:{'|'.join(marks)})\s+(\S.*)$", bare)
+    return re.sub(r"\s*(\*/|-->)\}?\s*$", "", line[m.start(1):]) if m else None
+
+
 class Block:
-    def __init__(self, kind: str, line: int, text: str):
-        self.kind, self.line, self.lines = kind, line, [text]
+    def __init__(self, kind: str, line: int, *lines: str, file: str = ""):
+        self.kind, self.line, self.lines, self.file = kind, line, list(lines), file
+
+    @property
+    def where(self) -> str:
+        return f"{self.file} line {self.line}".strip()
 
     @property
     def text(self) -> str:
@@ -128,6 +147,32 @@ def parse(text: str) -> tuple[list[tuple[int, str]], list[Block]]:
     return header, blocks
 
 
+def own_files(lesson: Path) -> list[Path]:
+    return [f for f in sorted(lesson.rglob("*")) if f.is_file() and b"\0" not in f.read_bytes()
+            and not (LINKED | SKIPPED) & set(f.relative_to(lesson).parts)]
+
+
+def asides(lesson: Path, main: str) -> list[Block]:
+    """The comments the main file's blocks do not hold: after code, and in the lesson's other files."""
+    found: list[Block] = []
+    for f in own_files(lesson):
+        name, current = f.relative_to(lesson).as_posix(), None
+        text = f.read_text(encoding="utf-8", errors="ignore")
+        for (no, words), line in zip(comment_lines(text), text.split("\n")):
+            if words is None:
+                current, words = None, trailing(line, f.suffix)
+                if words:
+                    found.append(Block("comment", no, words, file=name))
+            elif name == main or not words.strip():
+                current = None
+            elif current:
+                current.lines.append(words)
+            else:
+                current = Block("comment", no, words, file=name)
+                found.append(current)
+    return found
+
+
 def picture(header: list[tuple[int, str]]) -> list[tuple[int, str]]:
     return [(no, w) for no, w in header if w.startswith("  ") and not w.strip().startswith("$ ")]
 
@@ -173,10 +218,9 @@ def form(text: str, rec: dict, lesson: Path) -> tuple[list, list[Block]]:
             bad.append(f"line {no}: a marker beside code; it goes in a comment of its own above the code")
         elif words and re.search(r"(?<![/\w.])[\w/-]+\.[A-Za-z]\w*:\d+\b", re.sub(r"\S+://\S+", "", words)):
             bad.append(f"line {no}: a line number goes stale, cite `file › name`: {words.strip()[:60]}")
-    for f in lesson.rglob("*"):
-        if f.is_file() and f.name != Path(rec["main"]).name and not LINKED & set(f.parts):
-            if SIGN.search(f.read_text(encoding="utf-8", errors="ignore")):
-                bad.append(f"{f.name}: markers live in the main file alone")
+    for f in own_files(lesson):
+        if f != lesson / rec["main"] and SIGN.search(f.read_text(encoding="utf-8", errors="ignore")):
+            bad.append(f"{f.name}: markers live in the main file alone")
 
     tries = [b.number for b in blocks if b.kind == "try"]
     answers = {b.number: b for b in blocks if b.kind == "answer"}
@@ -406,13 +450,12 @@ def tail(out: str) -> str:
 
 # ── The second reader's sheet ────────────────────────────────────────
 
-def sheet(header: list, blocks: list[Block]) -> list[Block]:
-    """Everything the main file tells the learner, as blocks to judge one by one."""
+def sheet(header: list, blocks: list[Block], others: list[Block]) -> list[Block]:
+    """Every comment of the lesson, as blocks to judge one by one; the header's words are one."""
     drawn = picture(header)
-    items = [Block("picture", drawn[0][0], "")] if drawn else []
-    if items:
-        items[0].lines = [w for _, w in drawn]
-    return items + blocks
+    words = [(no, w) for no, w in header if w.strip() and (no, w) not in drawn and not w.strip().startswith("$ ")]
+    top = [Block(kind, part[0][0], *(w for _, w in part)) for kind, part in (("header", words), ("picture", drawn)) if part]
+    return top + blocks + others
 
 
 def judge(items: list[Block], verdicts: Path) -> None:
@@ -422,7 +465,7 @@ def judge(items: list[Block], verdicts: Path) -> None:
         if m:
             given[m[1]] = m
     for b in items:
-        where, v = f"line {b.line}, {b.kind} {b.id}", given.get(b.id)
+        where, v = f"{b.where}, {b.kind} {b.id}", given.get(b.id)
         if not v:
             bad.append(f"{where}: no verdict: {b.text[:60]}")
             continue
@@ -431,10 +474,12 @@ def judge(items: list[Block], verdicts: Path) -> None:
             bad.append(f"{where}: found wrong: {told}")
         elif "page" in b.flags and how != "seen" and not told.lower().startswith("no page:"):
             bad.append(f"{where}: it speaks of a page, and nobody looked at one: {b.text[:60]}")
-        elif how == "read" and b.kind == "inside" and not has(b.text, READ):
-            bad.append(f"{where}: nobody ran it, so it ends with ({READ[0]})")
-        elif how == "read" and (b.kind in ("answer", "fast") or b.kind == "trap" and not has(b.text, UNSEEN)):
+        elif how != "read" or has(b.text, UNSEEN if b.kind == "trap" else READ) and b.kind not in ("answer", "fast"):
+            continue
+        elif b.kind in ("answer", "fast", "trap"):
             bad.append(f"{where}: it says what happens, and it was only read")
+        elif b.kind == "inside" or not told.lower().startswith("no behaviour:"):
+            bad.append(f"{where}: nobody ran it, so it ends with ({READ[0]})")
 
 
 def main() -> int:
@@ -473,15 +518,15 @@ def main() -> int:
 
     text = (course / lesson / rec["main"]).read_text(encoding="utf-8")
     if a.sheet:
-        for b in sheet(*parse(text)):
-            print(f"{b.id}  line {b.line}  {' '.join([b.kind, *b.flags])}: {b.text}")
+        for b in sheet(*parse(text), asides(course / lesson, rec["main"])):
+            print(f"{b.id}  {b.where}  {' '.join([b.kind, *b.flags])}: {b.text}")
         return 0
 
     header, blocks = form(text, rec, course / lesson)
     if not bad:  # the runs cost seconds, so they wait until the form is right
         citations(blocks, rec, runs(course, lesson, rec, a.timeout), course)
     if a.verdicts:
-        judge(sheet(header, blocks), a.verdicts)
+        judge(sheet(header, blocks, asides(course / lesson, rec["main"])), a.verdicts)
     for b in bad:
         print(f"  ✗ {b}")
     code_lines = sum(1 for (_, w), line in zip(comment_lines(text), text.split("\n")) if w is None and line.strip())

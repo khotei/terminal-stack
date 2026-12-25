@@ -157,7 +157,7 @@ def verdicts(tmp: Path) -> None:
 
     def judged(text: str = good, change=lambda line: line, keep: bool = False) -> str:
         """What the check says of the sheet's lines, each judged "ok ran" unless `change` says else."""
-        items = check_lesson.sheet(*check_lesson.parse(text))
+        items = check_lesson.sheet(*check_lesson.parse(text), check_lesson.asides(at / "l01-with", "borrow.py"))
         if not keep:
             lines = (change(f"{b.id} ok ran seen in a run | {b.kind}{' page' if 'page' in b.flags else ''}") for b in items)
             file.write_text("\n".join(filter(None, lines)), encoding="utf-8")
@@ -168,6 +168,10 @@ def verdicts(tmp: Path) -> None:
     def read(kind: str):
         return lambda line: line.replace(" ran ", " read ") if f"| {kind}" in line else line
 
+    check_lesson.bad.clear()
+    check_lesson.judge(check_lesson.sheet(*check_lesson.parse((EXAMPLE / MAIN).read_text(encoding="utf-8")),
+                                          check_lesson.asides(EXAMPLE / "l01-with", "borrow.py")), EXAMPLE / ".course/l01-with.verdicts")
+    expect("the example's own verdicts fit its text", not check_lesson.bad, "\n".join(check_lesson.bad))
     expect("a verdict for every line passes", judged() == "", judged())
     code, out = check(at, "--verdicts", file)
     expect("the whole check passes with its verdicts", code == 0, out)
@@ -182,11 +186,23 @@ def verdicts(tmp: Path) -> None:
         "a trap that was only read": (judged(change=read("trap")), "only read"),
         "a mechanism nobody ran and the lesson does not say so": (judged(change=read("inside")), "ends with (read, not run)"),
         "a sentence about a page nobody looked at": (judged(paged), "nobody looked"),
+        "a step nobody ran and the lesson does not say so": (judged(change=read("step")), "ends with (read, not run)"),
+        "a sentence added to the header": (judged(good.replace("The library: ", "It is thread-safe. The library: "), keep=True), "header"),
     }
+    test = at / TEST
+    kept = test.read_text(encoding="utf-8")
+    judged()
+    test.write_text("# The pool never runs dry.\n" + kept.replace("make_pool()\n", "make_pool()  # it is thread-safe\n", 1), encoding="utf-8")
+    out = judged(keep=True)
+    refused["a comment in another file"] = (out, "never runs dry")
+    refused["a comment after code"] = (out, "it is thread-safe")
+    test.write_text(kept, encoding="utf-8")
     for name, (out, want) in refused.items():
         expect(f"refused: {name}", want in out, out)
     out = judged(said, read("inside"))
     expect("a mechanism that says it was only read passes", out == "", out)
+    out = judged(change=lambda line: line.replace("ran seen in a run", "read no behaviour: a name") if "| habit" in line else line)
+    expect("a line that tells no behaviour may be only read", out == "", out)
     out = judged(paged, lambda line: line.replace(" ran ", " seen "))
     expect("a page that was looked at passes", out == "", out)
 

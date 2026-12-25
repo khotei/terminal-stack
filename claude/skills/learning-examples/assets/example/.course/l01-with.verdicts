@@ -1,0 +1,17 @@
+4f9a6b ok ran each command of the header, from the course's folder; the last fails until it is solved
+ce3f27 ok ran entered and left borrow(pool) by hand: the generator is suspended, then ends; __exit__ reads as next() or throw()
+c9636b ok ran make_pool() gives a list of one connection
+a27039 ok ran `with borrow(pool)` in the script
+dc48d0 ok ran the same pool written as a class with the two methods: 0 left inside, 1 after
+8ac1a5 ok ran borrow(pool) without `with`: 1 left in the pool, its .gen is GEN_CREATED
+3afe5a ok ran __enter__() called by hand: the pool goes from 1 to 0
+0d5222 ok ran after __enter__() the generator is GEN_SUSPENDED; __exit__() puts the connection back
+d51639 ok ran change 1: without it a block that fails keeps the connection
+75ca87 ok ran printed the line of the traceback inside the generator: `yield connection`
+03a1be ok ran change 2: "ValueError not raised" in the caller
+1ca4c5 ok ran change 1: one test fails
+045233 ok ran change 2: two tests fail
+7bd33e ok ran change 1: the one fails, the two others pass; the source's __exit__ throws the error in at the `yield`
+a2ed34 ok ran change 2: 0 != 1, and "ValueError not raised"; the source returns true on StopIteration
+b11bdd ok ran the exercise fails as it is, passes with a solution of the checker's own
+eaa847 ok ran the header's last command runs this file

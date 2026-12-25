@@ -92,8 +92,8 @@ source when the package lacks it.
 ### Delivering a lesson
 
 - In the staging copy save the checker's verdict lines as `.course/<lesson>.verdicts`, and run the check
-  with `--verdicts` until it exits 0: every line the lesson tells has a verdict, and a line changed since
-  needs a new one.
+  with `--verdicts` until it exits 0: every comment in the lesson's files has a verdict, and one changed
+  since needs a new one.
 - Move the lesson's folder, its record and its verdicts into the course, where none of them exists yet,
   and run its first command there.
 - A course outside any repository is a git repository of its own, with `.course/source/` and installed
@@ -109,7 +109,7 @@ lessons that answer them, and one question: "Are the comments too long, too shor
 **In the same turn start the lessons ahead**, in the background, on the draft list. The learner reads
 while you build.
 
-**Done:** the pilot is in their folder with a verdict for each line, and the next lesson is being built.
+**Done:** the pilot is in their folder with a verdict for each comment, and the next lesson is being built.
 
 ## 3. Lessons ahead
 
@@ -146,7 +146,7 @@ Two definitions in `agents/`.
 | Agent | Gets | Returns |
 |---|---|---|
 | `lesson-builder`, one a lesson | the brief below | the lesson and its record in the staging copy, checked by the script; doubts |
-| `lesson-checker`, one a lesson, fresh | the brief below, without the builder's report | findings, worst first; a verdict for each line of the sheet |
+| `lesson-checker`, one a lesson, fresh | the brief below, without the builder's report | findings, worst first; a verdict for each id of the sheet |
 
 - **The brief holds** the request word for word; as absolute paths the skill's folder, the staging copy
   and its `course.md`; the version and the source's place; the lesson's name, question and map rows; what

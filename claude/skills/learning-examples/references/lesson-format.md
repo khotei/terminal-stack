@@ -49,8 +49,9 @@ of the lessons.
 ## The main file
 
 At most 150 lines, comments included (**checked**). Comments go above the code they explain.
+Every comment in the lesson's files goes on the second reader's sheet, the header's words as one block.
 
-**The header**, in this order (**checked**: all but the reading order):
+**The header**, in this order (**checked**: that each but the reading order is there, not where):
 
 1. the question;
 2. a picture of the mechanism: 3–8 indented lines of ASCII;
@@ -82,8 +83,8 @@ line number (**checked**). Open the place: it shows the whole sentence, or the s
 it shows. Where the authority is a specification or a manual, cite `<title>, <version or date> ›
 <section>` and keep the page in `.course/source/`, named in the record's `pages`.
 
-**A 🔬 that nothing ran** ends with "(read, not run)", so the learner knows it. Better, choose a
-mechanism that a 🧪 can show.
+**A comment that nothing ran** ends with "(read, not run)", so the learner knows it (**checked** against its
+verdict); an answer, a ⚡ and a ⚠️ a test sees are run. Better, choose a mechanism that a 🧪 can show.
 
 **General words** (only, never, always, every, no) are written of the library when its source has no
 exception; otherwise "in this box", "here", or the exception and the lesson that shows it.

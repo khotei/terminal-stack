@@ -59,4 +59,4 @@ findings 1, 2, 3 and 7.
 - The builder runs at medium effort since the one measured builder did, and its changes were all right.
   Raise it when checkers keep finding its 🔬 sentences false.
 - The example names the Python it was written on, and the self-test tells it for the one that runs. After a
-  change to it, judge its sheet anew by a `lesson-checker`.
+  change to it, a `lesson-checker` judges the new ids into its `.verdicts`; the self-test refuses it before.

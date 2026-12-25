@@ -32,8 +32,8 @@ yet: it holds the solutions.
 ## Then, for the truth
 
 Read Corrections and wishes in `course.md`, and "What makes a sentence true" in the skill's
-`references/source.md`. Run the check, then again with `--sheet`: it prints every line the lesson tells,
-each with an id. Judge each one:
+`references/source.md`. Run the check, then again with `--sheet`: it prints every comment in the lesson's
+files, each with an id. Judge each one:
 
 - **Open the citation.** Does that place show the whole sentence, or half of it?
 - **A general word** (`general` on the sheet): look for the exception in the source, and among the
@@ -60,5 +60,6 @@ of the sheet, in this form, for the session to save:
 ```
 
 `ran`: you ran it. `read`: you only opened the source. `seen`: you looked at the page. When a line marked
-`page` speaks of no page, start the how with "no page:". On a second round judge the ids that are new, and
+`page` speaks of no page, start the how with "no page:"; when a line you only read tells no behaviour (it
+names a thing, or asks), with "no behaviour:". On a second round judge the ids that are new, and
 all of them when the code changed.

@@ -42,7 +42,7 @@ def borrow(pool):
     #    contextlib.py › _GeneratorContextManager
     # ⚠️ So an `except` here that does not raise again hides the block's error from the caller.
     # 🧪 1. Delete the `try` and the `finally`, keep the two lines inside. Which test fails?
-    # 🧪 2. Write `except ValueError:` in place of `finally:`. Which two tests fail, and why two?
+    # 🧪 2. Write `except ValueError:` in place of `finally:`. Which two tests fail?
     try:
         yield connection
     finally:
