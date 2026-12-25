@@ -82,6 +82,8 @@ PLANTS = {
     "a marker of five lines": (MAIN, "for each resource.\n", "for each resource.\n# a\n# b\n# c\n# d\n", "one thought"),
     "a file over its limit": (MAIN, "\n# ANSWERS", "\npass" * 100 + "\n# ANSWERS", "the limit is 150"),
     "a change that asks nothing": (MAIN, "Which test fails?", "One test fails.", "asks nothing"),
+    "a change alone": (MAIN, re.compile(r"    # 🧪 2\..*\n"), "", "two to five of them: [1]"),
+    "a sixth change": (MAIN, "    # 🧪 1.", "".join(f"    # 🧪 {n}. Which test fails?\n" for n in range(3, 7)) + "    # 🧪 1.", "two to five of them"),
     "a change with no answer": (MAIN, "# 2. \"gives", "# \"gives", "missing under ANSWERS"),
     "an answer that names no failing check": (MAIN, "\"gives it back when the block fails\"", "One", "does not name a check"),
     "a trap nothing springs": (RECORD, '"springs": "hides the block\'s error from the caller",', "", "springs this trap"),
@@ -194,6 +196,8 @@ def verdicts(tmp: Path) -> None:
     expect("a verdict for every line passes", judged() == "", judged())
     code, out = check(at, "--verdicts", file)
     expect("the whole check passes with its verdicts", code == 0, out)
+    flagged = [word for word in ("each", "cannot", "can't", "most", "often", "нельзя", "обычно") if "general" not in check_lesson.Block("text", 1, f"it {word} is").flags]
+    expect("the sheet marks a general word", not flagged and not check_lesson.Block("text", 1, "it is").flags, str(flagged))
     paged = good.replace("that nobody is using.", "that the page shows.")
     said = good.replace("› _GeneratorContextManagerBase", "› _GeneratorContextManagerBase (read, not run)").replace(
         "› _GeneratorContextManager\n", "› _GeneratorContextManager (read, not run)\n")

@@ -80,20 +80,22 @@ for another language the record adds its own under `words`.
 
 **A citation** is `file › name`: the file by its path from the source's root, or by an end of that path that
 no other file shares (`pg/dialect.ts`, where each database has a `dialect.ts`), then an identifier in it,
-never a line number (**checked**). Open the place: it shows the whole sentence, or the sentence is cut to
-what it shows. Where the authority is a specification or a manual, cite `<title>, <version or date> ›
-<section>` and keep the page in `.course/source/`, named in the record's `pages`.
+never a line number (**checked**); a name the file declares more than once is cited as `Owner.member`. Open
+the place: it shows the whole sentence, or the sentence is cut to what it shows. Where the authority is a
+specification or a manual, cite `<title>, <version or date> › <section>` and keep the page in
+`.course/source/`, named in the record's `pages`.
 
 **A comment that nothing ran** ends with "(read, not run)", so the learner knows it (**checked** against its
 verdict); an answer, a ⚡ and a ⚠️ a test sees are run. Better, choose a mechanism that a 🧪 can show.
 
-**General words** (only, never, always, every, no) are written of the library when its source has no
-exception; otherwise "in this box", "here", or the exception and the lesson that shows it.
+**General words** (only, never, always, every, each, no, cannot, most, usually) are written of the library, or
+of this lesson's own code, when it has no exception; otherwise "in this box", "here", or the exception and
+the lesson that shows it.
 
 ## Changes to try, and their answers
 
-- Two to five. The 🧪 line describes one edit exactly and asks one question: "Which test fails?". The
-  result waits at the end of the file under `ANSWERS`, so there is something to guess.
+- Two to five (**checked**). The 🧪 line describes one edit exactly and asks one question: "Which test
+  fails?". The result waits at the end of the file under `ANSWERS`, so there is something to guess.
 - An answer names each check that fails (**checked**) and says why. Where it speaks of the checks that
   still pass, it gives the reason of each one; one reason stretched over two is how an answer turns
   false.

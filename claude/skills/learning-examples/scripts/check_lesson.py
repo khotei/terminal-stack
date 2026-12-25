@@ -41,7 +41,9 @@ STRANGER = re.compile("[\U0001f300-\U0001faff\u2600-\u27bf]")
 UNSEEN = ["no test here sees it", "ни один тест здесь этого не видит"]
 READ = ["read, not run", "прочитано, не запущено"]
 GENERAL = ["only", "never", "always", "every", "all", "none", "nothing", "no", "any",
-           "только", "никогда", "всегда", "кажд\\w+", "все", "всё", "ничего", "никак\\w+", "люб\\w+"]
+           "each", "cannot", "can['’]t", "most", "usually", "often",
+           "только", "никогда", "всегда", "кажд\\w+", "все", "всё", "ничего", "никак\\w+", "люб\\w+",
+           "нельзя", "не мо[жг]\\w+", "большинств\\w+", "обычно", "часто"]
 PAGE = ["pages?", "browser", "screen", "hot reload", "страниц\\w*", "браузер\\w*", "экран\\w*"]
 LINKED = {"node_modules", ".venv", "venv"}
 SKIPPED = {".git", "__pycache__", "target", "course.md"}
@@ -239,8 +241,8 @@ def form(text: str, rec: dict, lesson: Path) -> tuple[list, list[Block]]:
     tries = [b.number for b in blocks if b.kind == "try"]
     answers = {b.number: b for b in blocks if b.kind == "answer"}
     made = {e["try"]: e for e in rec["edits"] if "try" in e}
-    if not tries or len(set(tries)) != len(tries):
-        bad.append(f"changes to try are numbered, each number once, one at least: {tries}")
+    if not 2 <= len(tries) <= 5 or len(set(tries)) != len(tries):
+        bad.append(f"changes to try are numbered, each number once, two to five of them: {tries}")
     for n in sorted(set(tries) | set(answers) | set(made)):
         for where, there in (("in the steps", tries), ("under ANSWERS", answers), ("in the record", made)):
             if n not in there:
