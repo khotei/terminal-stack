@@ -21,7 +21,7 @@ place, `course.md` too; `scripts/check_lesson.py` refuses what breaks a line mar
 <library>-lessons/
   course.md              what the course is about, its list and its state
   <one manifest>         the library pinned exactly, where the ecosystem has a manifest
-  l00-example/           the library's own example, unchanged
+  l00-example/           the library's own example
   l01-<name>/
     <main file>          the lesson
     <its checks>         tests, or a script that compares output
@@ -33,10 +33,10 @@ place, `course.md` too; `scripts/check_lesson.py` refuses what breaks a line mar
 ```
 
 `course.md` is the one place for the course's state. It holds, in this order: the goal in the
-learner's words · version, and where its source is with the command that fetched it · defaults taken ·
-the map · the list, each lesson with `draft`, `built`, `checked` or `delivered` · **Corrections and
-wishes**: each sentence a check corrected, as wrong → right with its source, and what the learner said
-of the lessons.
+learner's words · the versions of the library and of what they know, and where the source is, with the
+command that fetched it · defaults taken · the map · the list, each lesson with `draft`, `built`,
+`checked` or `delivered` · **Corrections and wishes**: each sentence a check corrected, as wrong → right
+with its source, and what the learner said of the lessons.
 
 ## One lesson, one question
 
@@ -92,8 +92,8 @@ exception; otherwise "in this box", "here", or the exception and the lesson that
 
 ## Changes to try, and their answers
 
-- Two to five. The 🧪 line describes one edit exactly and asks: "Which test fails?". The result waits at
-  the end of the file under `ANSWERS`, so there is something to guess.
+- Two to five. The 🧪 line describes one edit exactly and asks one question: "Which test fails?". The
+  result waits at the end of the file under `ANSWERS`, so there is something to guess.
 - An answer names each check that fails (**checked**) and says why. Where it speaks of the checks that
   still pass, it gives the reason of each one; one reason stretched over two is how an answer turns
   false.

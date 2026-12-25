@@ -114,8 +114,12 @@ A draft on the same words, waiting for the owner's.
 
 - [N:ai] What the start needs: what to learn, what is known nearest to it, what will be built and which
   parts matter most, the version, the comments' language, the place. Only the first stops the start.
-- [N:ai] No run of the skill exists: no request, no eval, no agent of the two, and no test of when the
-  description triggers. The Go, Rust and JVM lines of `source.md` say "not run here".
+- [N:ai] No whole run of the skill exists: a reviewer played the start and wrote a pilot from its text, up
+  to a green check. No eval, no agent of the two and no test of when the description triggers has run. The
+  Go, Rust and JVM lines of `source.md` say "not run here".
+- [N:ai] What that play changed: the start names the two files to read first, says what may be replaced in
+  an example that cannot run alone, asks for the version of what the learner knows, and gives two changes
+  to try while the pilot is built, since one check of a lesson took the reviewer 1:47.
 - [D:ai] The skill starts when asked for in words, not only by `/learning-examples`. The cost: a wrong
   start installs a package. The other way is `disable-model-invocation`, as `writing-books` has it.
 - [D:ai] The name `learning-examples`, beside `learning-notes`: notes to remember, examples to run.

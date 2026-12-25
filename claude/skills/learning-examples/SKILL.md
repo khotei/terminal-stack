@@ -1,6 +1,6 @@
 ---
 name: learning-examples
-description: Teaches a library, framework, tool or language feature through short commented lessons that run - each is one file to read top to bottom, test and break on purpose, written from the source of the version in use. Use when the user wants to learn a technology by code, to move to it from one they know, or asks for the next lesson or for lessons built ahead. Not for explaining one piece of code or comparing libraries; for notes to remember, use learning-notes.
+description: Teaches a library, framework, tool or language feature through short commented lessons that run - each is one file to read top to bottom, test and break on purpose, written from the source of the version in use. Use when the user asks to be taught or to learn one ("teach me jq", "I know yup, show me zod"), with or without the word code, or asks for the next lesson or for lessons built ahead. Not for migrating a codebase, explaining one piece of code or comparing libraries; for notes to remember, use learning-notes.
 argument-hint: "<library, tool or feature> [what you know, what you will build] [→ where to keep the lessons]"
 ---
 
@@ -20,25 +20,23 @@ Teach a thing by code the learner runs, not by a text about it. The unit is a *l
    is run; memory is neither.
 5. **Whoever wrote it does not check it.** A second reader tries to refute the lesson by running it.
 
-A finished lesson with its record is in [assets/example/](assets/example/). **Read
-`l01-with/borrow.py` there before the first lesson of a session:** it fixes the tone and the density
-better than any rule.
-
 **A course that exists already** (the learner asks for the next lesson, or the folder has a `course.md`):
 look in this folder, then `./*-lessons/`, then `~/learning/*-lessons/`; of several take the one the request
 names, else ask. Read its `course.md` whole, then go to [step 3](#3-lessons-ahead).
 
 ## 1. Start
 
-The session does this itself: no agents, no list of lessons, no plan.
+The session does this itself: no agents, no list of lessons, no plan. First read `l01-with/borrow.py` in
+[assets/example/](assets/example/), a finished course of one lesson that fixes the tone and the density, and
+"Where the source is" in [source.md](references/source.md).
 
 | What the start needs | When the request does not say |
 |---|---|
 | what to learn | ask; this alone stops the start |
-| what they know nearest to it | guess from the project's dependencies, say the guess |
+| what they know nearest to it, and its version | guess from the project's dependencies, say the guess |
 | what they will build, and which parts matter most | take the thing's most ordinary use, and ask in the first reply |
 | the version | the project's lockfile, else the installed tool, else the newest stable |
-| the comments' language | the request's; terms and code stay in the original |
+| the language, of comments and messages | the user's standing instruction, else the request's; terms and code stay in the original |
 | where the lessons live | the table below |
 
 | The learner | Then the course lives in |
@@ -53,16 +51,20 @@ The session does this itself: no agents, no list of lessons, no plan.
 2. Find the version. When something must be installed, say it in one line, "installing
    `<package>@<version>` into `<folder>`", and go on; ask only when the package's name is not plainly
    the one they meant.
-3. Copy the library's own smallest example, unchanged, into `l00-example/` of the course and run it.
-   With no example, take the README's snippet or a test from its suite. After three failed attempts show
+3. Make the course's folder with its manifest; outside any repository, `git init` it. Copy the library's
+   own smallest example into `l00-example/` and run it. With no example, take the README's snippet or a
+   test from its suite. When it cannot run alone, replace only its harness (connection, setup,
+   assertions), keep its body, and name in the reply what you replaced. After three failed attempts show
    the code, the error and "read, not run", and go on: the cause belongs in the pilot.
 4. Send the first reply, then go on to the pilot **in the same turn**.
 
-**The first reply** fits one screen:
+**The first reply** is short, and each sentence in it was run or says "read, not run":
 
 - the library with its version, and where its source is or that it is being fetched;
-- the example's code, whole up to about 60 lines, else its core; the command, and the output you saw;
-- its first ten lines once more as a lesson shows them, with `STEP 1.`, one ↪️ and one 🧪;
+- the example's code, whole up to about 25 lines, else its core and the file's path; the command, and the
+  output you saw;
+- the five to ten lines that carry the idea once more, as a lesson shows them: `STEP 1.`, one ↪️, and two
+  🧪 to try while the pilot is built, each made by you before you send it;
 - two sentences: the nearest thing they know, and where the likeness ends;
 - the defaults you took, in one line: place, language, guesses;
 - one question at most, left out when the request answers it: "What will you build with it, and which
@@ -75,8 +77,8 @@ There is no menu of forms: a real lesson follows, and they correct a real thing.
 ## 2. The pilot
 
 Write it yourself: you have just read the source and run the example. First read
-[lesson-format.md](references/lesson-format.md) and [source.md](references/source.md), and fetch the full
-source when the package lacks it.
+[lesson-format.md](references/lesson-format.md) and the rest of `source.md`, and fetch the full source when
+the package lacks it.
 
 1. **The map**, in `course.md`, as the example's: what they know → what it is here → `direct`, `different`
    or `none` → `file › name` → where the likeness ends. Only the rows this lesson needs; when they know no
@@ -97,10 +99,10 @@ source when the package lacks it.
   since needs a new one.
 - Move the lesson's folder, its record and its verdicts into the course, where none of them exists yet,
   and run its first command there.
-- A course outside any repository is a git repository of its own, with `.course/source/` and installed
-  dependencies ignored. Commit the lesson by its paths, so an edit of the learner's never enters your
-  commit; they undo their experiments with `git restore`.
-- Add each sentence a check corrected to `course.md` › Corrections and wishes.
+- In a repository of the course's own, ignore `.course/source/` and installed dependencies, and commit the
+  lesson by its paths, so an edit of the learner's never enters your commit; they undo their experiments
+  with `git restore`.
+- Update the list and Corrections and wishes in `course.md`.
 - Tell the learner, in a few lines: the file, the command, the first change to try; that the folder is
   theirs to break; what was run and what was only read.
 
@@ -172,7 +174,7 @@ Two definitions in `agents/`.
 | File | Read or run |
 |---|---|
 | [lesson-format.md](references/lesson-format.md) | before writing: the files, the header, the markers, checks, the record, kinds without a page |
-| [source.md](references/source.md) | before the pilot: where a version's source is, and what makes a sentence true |
+| [source.md](references/source.md) | at the start, where a version's source is; before the pilot, what makes a sentence true |
 | [lessons.md](references/lessons.md) | before changing this skill: past defects and what stops each |
 | `scripts/check_lesson.py` | form, commands, each change repeated in a copy; `--sheet`, `--verdicts`, `--break` for the checker |
 | `agents/*.md` | the two agents; Claude Code sees them once they are linked into `~/.claude/agents/` |

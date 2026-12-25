@@ -1,14 +1,15 @@
 # The source, and what makes a sentence true
 
-Read before the pilot. The first reply needs only the version, the example and its output; the full
-source is fetched while the pilot is written.
+The first reply needs only the version, the example and its output; the full source is fetched while the
+pilot is written.
 
 ## Where the source is
 
 In this order:
 
 1. a copy the project already keeps (`vendor/`, a subtree, a submodule), when it is at the version in
-   use;
+   use. A course outside the project cites the installed package instead when that holds readable code,
+   and reads the copy for tests and guides;
 2. the installed package or the ecosystem's cache;
 3. a shallow clone of the tag, into `.course/source/<name>@<version>` of the course. It stays there: the
    lesson sends the learner to it, and a later session reads it. The clone's command goes into `course.md`.
@@ -20,7 +21,7 @@ git clone --depth 1 --branch <tag> <repository> .course/source/<name>@<version>
 
 | Ecosystem | The version that runs | Its source |
 |---|---|---|
-| npm, Bun | `node -p "require('<pkg>/package.json').version"`, or read that file when the package does not export it; the lockfile | `node_modules/<pkg>`. When it holds only bundled or declaration files: `npm view <pkg>@<version> repository.url gitHead` names the repository and often the exact commit |
+| npm, Bun | `node -p "require('./node_modules/<pkg>/package.json').version"`; the lockfile | `node_modules/<pkg>`. When it holds only bundled or declaration files: `npm view <pkg>@<version> repository.url gitHead` names the repository and often the exact commit |
 | Python | `python3 -c "import importlib.metadata as m; print(m.version('<pkg>'))"` | `python3 -c "import <module>; print(<module>.__file__)"`; the standard library the same way |
 | Ruby | `gem list -e <gem>` | `gem contents <gem>` |
 | Go (not run here) | `go list -m <module>` | `go list -m -f '{{.Dir}}' <module>`; the standard library under `go env GOROOT` |
