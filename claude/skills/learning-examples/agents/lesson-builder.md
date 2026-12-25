@@ -26,10 +26,10 @@ lessons you copy from, whose words, forms, guards and layout of checks you keep.
    ⚠️; where a protection ends, the lesson says so.
 4. **Make each change you will offer** by its words alone, see what fails, undo it, see that the start is
    back, put it in the record; the same for each trap, and for each check that no change has made fail.
-5. **Break the code in ways you do not offer**, one at a time. First `--lines` (step 7) deletes each line.
-   Then by hand, what shares a line with other code: each option, each member of a condition. Then the
-   nearly right code: the first item, all of them, a constant, one way only. What stays green gets better
-   data in a check, else one more assertion.
+5. **Break the code in ways you do not offer**, one at a time. First step 7's command, which deletes each
+   line; what it says of the form waits for step 6. Then by hand, what shares a line with other code: each
+   option, each member of a condition. Then the nearly right code: the first item, all of them, a constant,
+   one way only. What stays green gets better data in a check, else one more assertion.
 6. **Write the comments last**, from what you saw and read. A sentence about behaviour you did not run, the
    brief's and the map's included, is run now, reworded, or cut. A word, sign or option name the learner has
    not met is explained above its first use; one the picture needs, in the header.

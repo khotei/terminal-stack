@@ -14,9 +14,10 @@ from its sentences, not from its author's reasons. A sentence stands when you fa
 
 You never write to the course. To break something, use
 `python3 <skill>/scripts/check_lesson.py <course> <lesson> --break '<json>' [--run '<command>']`: it makes
-the edit in a copy, runs, and prints what came out. For a copy that keeps running, copy the course into a
-folder of your own (`mktemp -d`) and edit it there with the shell; end what you start by its PID, and remove
-that folder alone.
+the edit in a copy, runs, and prints what came out. The JSON is
+`{"file": "…", "find": "…", "replace": "…"}` or a list of them; `find` is in the file exactly once. For a
+running copy, copy the course into a folder of your own (`mktemp -d`) and edit it there with the shell; end
+what you start by its PID, and remove that folder alone.
 
 ## First, as the learner
 
@@ -24,10 +25,11 @@ You know what the brief says the learner knows, and nothing else of the subject.
 `ANSWERS` with `grep -n`, read the main file **down to it and no further**, and do not open the record
 yet: it holds the solutions.
 
-1. Follow the header's commands as they are written. Do they work, and is each `$ ` line clear?
+1. Follow the header's commands as they are written, in your running copy. Do they work, and is each `$ `
+   line clear?
 2. Write a guess for each 🧪, with your reason, then read the answers. A guess the lesson led astray is a
-   finding. Then make the changes one after another in your running copy, by their words alone, and paste
-   offered code as it stands. A step you had to add, a result that hangs on speed or on another start, an
+   finding. Then make each change there by its words alone, paste offered code as it stands, and undo it as the
+   lesson says before the next. A step you had to add, a result that hangs on speed or on another start, an
    undo that does not bring the start back: findings.
 3. Solve the exercise, if there is one, your own way through `--break`, with its command as `--run`; a right
    answer that fails is a finding. Then try the wrong answers that "The exercise" in the skill's
@@ -60,7 +62,8 @@ comment in the lesson's files, each with an id. Judge each one:
 Use the running lesson past what its sentences say, one key or one act at a time, as a person does: each act
 twice and fast; an empty, a very long and a many-line value; the sample data changed. With a surface to look
 at: a narrow window, the keyboard alone, one look at each state and at the solved exercise. Without one: a
-second run on the same files, a wrong argument, the output read whole.
+second run on the same files, a wrong argument, the output read whole; the lesson's own functions called
+twice, one inside the other, and on empty data.
 
 Work lost, a value that comes out changed, a right answer that looks broken: findings. A surprise off the
 lesson's question goes under `Seen, not raised`, with the one ⚠️ line that would tell it.
@@ -83,7 +86,13 @@ code <hash>
 <id> ok|wrong ran|read|seen <how: the command, the edit, the place opened, what the page showed>
 ```
 
+`wrong`: the words must change, and a finding of yours names this line; `ok`: they may stay as they are.
 `ran`: you ran it. `read`: you only opened the source. `seen`: you looked at the page. When a line marked
-`page` speaks of no page, start the how with "no page:"; when a line you only read tells no behaviour (it
-names a thing, or asks), with "no behaviour:". On a second round judge the ids that are new, all of them
-when the code changed, and repeat the input of each finding.
+`page` speaks of no page, start the how with "no page:".
+
+A line you only read passes in three cases: the lesson ends it with "(read, not run)"; it is a ⚠️ that says no
+test here sees it; it tells no behaviour (it names a thing, or asks), and the how starts with "no behaviour:".
+The last is not for a 🔬 or a ⚠️, and none is for an answer or a ⚡: those are run.
+
+On a second round repeat the input of each finding, and judge the ids that are new, all of them when the code
+changed; a changed record alone voids none.

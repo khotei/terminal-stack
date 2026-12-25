@@ -88,13 +88,14 @@ included.
    the request names, else on the library's most ordinary one. A later answer does not rebuild it.
 3. **Build in a staging copy** of the course in your scratch folder, dependencies included. What the
    learner sees in their folder is finished.
-4. `python3 $SKILL/scripts/check_lesson.py <staging> <lesson> --lines` until it exits 0.
-5. Start one `lesson-checker`. Fix what it finds that is true, and let it judge again. After two rounds
+4. Start one `lesson-checker`. Fix what it finds that is true, and let it judge again. After two rounds
    remove a block still in doubt whole; if you cut only part of it, the checker judges that one block.
-6. **Deliver**, as below.
+5. **Deliver**, as below.
 
 ### Delivering a lesson
 
+- Every finding has its end first: `--verdicts` sees only those on a comment, none on a check's name, the
+  exercise or `course.md`.
 - In the staging copy save the checker's `code` line and verdict lines as `.course/<lesson>.verdicts`, and
   run the check with `--verdicts` until it exits 0: every comment in the lesson's files has a verdict. A
   comment changed since needs a new one; a change of code voids them all.
@@ -103,7 +104,7 @@ included.
 - In a repository of the course's own, ignore `.course/source/` and installed dependencies, and commit the
   lesson by its paths, so an edit of the learner's never enters your commit; they undo their experiments
   with `git restore`.
-- Update the list and Corrections and wishes in `course.md`.
+- Update the list in `course.md`.
 - Tell the learner, in a few lines: the file, the command, the first change to try; that the folder is
   theirs to break; what was run and what was only read. When nobody could open the lesson's surface, say so
   in one line; the sentences about it are cut.
@@ -126,7 +127,8 @@ while you build.
   once which answers of theirs are still missing, so what may change.
 - **Before the builders start** settle for each lesson: its question, its name, the map's rows, what it
   copies from and which lessons its words take as read (`lNN` or nothing), the words its subject shares with
-  the library, and an exercise that is no later lesson's subject. Install every dependency.
+  the library, and, where it gets an exercise, one that is no later lesson's subject. Install every
+  dependency.
 - **Lessons that copy only from checked ones are built side by side.** One that copies from an unbuilt
   lesson starts after it.
 - One `lesson-builder` a lesson, in the staging copy; as soon as it is built, one `lesson-checker`; the
@@ -158,7 +160,7 @@ Two definitions in `agents/`.
 | Agent | Gets | Returns |
 |---|---|---|
 | `lesson-builder`, one a lesson | the brief below | the lesson and its record in the staging copy, checked by the script; departures from the brief, doubts; later each finding with its end |
-| `lesson-checker`, one a lesson, fresh | the brief below, without the builder's report | findings, worst first; a verdict for each id of the sheet |
+| `lesson-checker`, one a lesson, never its builder | the brief below, without the builder's report | findings, worst first; a verdict for each id of the sheet |
 
 - **The brief holds** the request word for word; as absolute paths the skill's folder, the staging copy and
   its `course.md`; the versions of the library and of what the learner knows; the source's place; the
@@ -166,6 +168,8 @@ Two definitions in `agents/`.
   learner has accepted its tone; how the lesson's surface is opened here (a browser tool, a headless
   browser's command), or that it cannot be; the limits the user or the project set for agents, word for
   word.
+- **A second round goes to the same agent.** Where it cannot be reached, a new one gets the brief, the
+  findings with their ends, and the path of the saved verdicts.
 - Neither agent sees this conversation. The checker cannot write, so you save its verdicts.
 - If the session does not list these types, start a general agent whose brief opens with "Read
   `$SKILL/agents/<name>.md` and work as it says". With no agents at all, build, then check in that file's

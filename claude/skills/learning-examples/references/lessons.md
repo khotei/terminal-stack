@@ -50,18 +50,18 @@ of the five the kind was seen, one caught in the plan counted too:
 
 | Defect | Stopped by |
 |---|---|
-| (5) The exercise's test passed for an answer that never used what the lesson teaches, was fitted to its one input, or was a line copied from above. This skill's example passed two such answers | the record's `wrong` answers, each run and seen red; the format's list of those to try |
-| (5) A line that carried the mechanism, or did nothing at all, could be deleted with every check green | `--lines` deletes each; what nothing misses is cut, checked, or named in the record |
+| (5) The exercise's test passed for a wrong answer, in this skill's example too | the record's `wrong` answers, each run and seen red; the format's list of those to try |
+| (5) A line that carried the mechanism, or did nothing at all, could be deleted with every check green | `--lines` deletes each; what no command notices is cut, checked, or named in the record |
 | (1) A fix changed what the lesson does, and the sentences it left alone kept their old verdicts | verdicts carry a hash of the code |
-| (4) A double click deleted the learner's data, a long word pushed the buttons away, line breaks were lost, and every check was green | the checker's third duty: the lesson used in a hurry, on the surface the learner uses |
-| (4) A change worked only with a step, an import, a typing speed or a clean start that its words did not name | the format's lines on a 🧪; the checker makes the changes in order, by the words alone, in one running copy |
-| (5) A check stayed green when the wrong item changed, when all did, when a switch worked one way; a lesson broke its own rule two lines below it. This skill's example gave back `None` unseen | what a check's data must differ in; the builder bends the code as well as deleting it, the checker repeats it and looks for exceptions in the lesson's own files |
-| (5) The lesson built by hand what the library ships, left its guide's way without a word, or taught a protection and not where it stops; the mistake that nothing refuses was missing from the traps | the builder looks up the subject too, and makes the learner's mistakes on purpose |
-| (5) Headings stood on words nobody had explained; one word meant two things, one value stood in two places | unknown words above their first use; one word for one thing, settled before the build; a value written once |
-| (5) A departure from the brief went unreported, a known flaw sat in a "later" list, a reader's proposed fix held only in the setting it was tried in | departures and doubts apart; each finding returns with its end and what was seen |
+| (4) Ordinary use broke the lesson, a double click or a long word, with every check green | the checker's third duty: the lesson used in a hurry, on the surface the learner uses |
+| (4) A change worked only with something its words did not name | the format's lines on a 🧪; the checker makes the changes in order, by the words alone, in one running copy |
+| (5) A check stayed green on nearly right code, in this skill's example too; a lesson broke its own rule | what a check's data must differ in; the builder bends the code as well as deleting it, the checker repeats it and looks for exceptions in the lesson's own files |
+| (5) The lesson built by hand what the library ships, or taught a protection and not where it stops | the builder looks up the subject too, and makes the learner's mistakes on purpose |
+| (5) Words nobody had explained; one word for two things, one value in two places | unknown words above their first use; one word for one thing, settled before the build; a value written once |
+| (5) A departure or a known flaw went unreported; a proposed fix held only where it was tried | departures and doubts apart; each finding returns with its end and what was seen |
 | (4) A trap did not say that only the type checker shows it, or said too early that no test sees it | a trap names what shows it and what stays green; an assertion is tried at each level first |
 | (5) Each lesson passed the size planned for it, and each fix added lines | room for fixes; a whole step leaves, not half a comment |
-| (5) The same kinds came back lesson after lesson; three finished lessons lay undelivered because the last one's readers were lost | kinds go into `course.md` before the next build; each lesson is delivered when its own check ends |
+| (5) The same kinds came back lesson after lesson; finished lessons waited for the last one | kinds go into `course.md` before the next build; each lesson is delivered when its own check ends |
 | (2) Agents side by side wrote over each other's probes, and one ended browsers by name | a folder of its own for each agent; processes ended by PID |
 
 ## Left out, and why
