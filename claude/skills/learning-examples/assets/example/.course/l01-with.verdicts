@@ -12,7 +12,7 @@ d51639 ok ran change 1: without it a block that fails keeps the connection
 1ca4c5 ok ran change 1: one test fails
 045233 ok ran change 2: two tests fail
 7bd33e ok ran change 1: the one fails, the two others pass; the source's __exit__ throws the error in at the `yield`
-a2ed34 ok ran change 2: 0 != 1, and "ValueError not raised"; the source returns true on StopIteration
+a2ed34 ok ran change 2: "False is not true" at the lent connection, and "ValueError not raised"; the source returns true on StopIteration
 b11bdd ok ran the exercise fails as it is, passes with a solution of the checker's own
 eaa847 ok ran the header's last command runs this file
 b08184 ok ran a class with the two methods and no `yield` as the answer: the exercise passes

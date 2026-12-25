@@ -6,9 +6,10 @@ from borrow import borrow, make_pool
 class Borrow(unittest.TestCase):
     def test_gives_it_back_after_the_block(self):
         pool = make_pool()
+        lent = pool[0]
         with borrow(pool):
             self.assertEqual(len(pool), 0)
-        self.assertEqual(len(pool), 1)
+        self.assertTrue(any(c is lent for c in pool))
 
     def test_gives_it_back_when_the_block_fails(self):
         pool = make_pool()

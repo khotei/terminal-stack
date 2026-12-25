@@ -110,6 +110,12 @@ exception; otherwise "in this box", "here", or the exception and the lesson that
   `unwatched` with what is lost without it.
 - In a typed language the type check is among the commands, or every type line counts as unmissed. What only
   it or a linter refuses is an edit with that command as `run` and its words as `prints`.
+- Its data tells the right code from nearly right code: the item acted on is not the first, a neighbour that
+  must stay is looked at, values that could be mixed up differ, the start differs from the end, a switch
+  goes both ways, an input to refuse is the nearest one to an input to take. `given back: 1 in the pool` →
+  `given back: the connection that was lent`.
+- Failure is reached through the lesson's own code, by an input the learner can give too, said to be there on
+  purpose; never by a fake of what the lesson teaches.
 - **What stands for the outside world**, the first that can be had: the real engine in the process or a
   file (an embedded database); a local server the lesson starts and stops; a fake. A sentence about
   what the outside system does (the SQL that runs, a constraint, a rollback) needs one of the first two.

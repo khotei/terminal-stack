@@ -22,6 +22,12 @@
       "find": "    finally:",
       "replace": "    except ValueError:",
       "fails": ["test_gives_it_back_after_the_block", "test_lets_the_blocks_error_through"]
+    },
+    {
+      "file": "borrow.py",
+      "find": "pool.append(connection)",
+      "replace": "pool.append(dict(connection))",
+      "fails": ["test_gives_it_back_after_the_block"]
     }
   ],
   "exercise": {
