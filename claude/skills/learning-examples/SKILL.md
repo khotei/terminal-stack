@@ -77,8 +77,9 @@ There is no menu of forms: a real lesson follows, and they correct a real thing.
 ## 2. The pilot
 
 Write it yourself: you have just read the source and run the example. First read
-[lesson-format.md](references/lesson-format.md) and the rest of `source.md`, and fetch the full source when
-the package lacks it.
+[lesson-format.md](references/lesson-format.md) and the rest of `source.md`, fetch the full source when
+the package lacks it, and work by the steps of `agents/lesson-builder.md`, its paragraph on findings
+included.
 
 1. **The map**, in `course.md`, as the example's: what they know → what it is here → `direct`, `different`
    or `none` → `file › name` → where the likeness ends. Only the rows this lesson needs; when they know no
@@ -87,16 +88,16 @@ the package lacks it.
    the request names, else on the library's most ordinary one. A later answer does not rebuild it.
 3. **Build in a staging copy** of the course in your scratch folder, dependencies included. What the
    learner sees in their folder is finished.
-4. `python3 $SKILL/scripts/check_lesson.py <staging> <lesson>` until it exits 0.
+4. `python3 $SKILL/scripts/check_lesson.py <staging> <lesson> --lines` until it exits 0.
 5. Start one `lesson-checker`. Fix what it finds that is true, and let it judge again. After two rounds
    remove a block still in doubt whole; if you cut only part of it, the checker judges that one block.
 6. **Deliver**, as below.
 
 ### Delivering a lesson
 
-- In the staging copy save the checker's verdict lines as `.course/<lesson>.verdicts`, and run the check
-  with `--verdicts` until it exits 0: every comment in the lesson's files has a verdict, and one changed
-  since needs a new one.
+- In the staging copy save the checker's `code` line and verdict lines as `.course/<lesson>.verdicts`, and
+  run the check with `--verdicts` until it exits 0: every comment in the lesson's files has a verdict. A
+  comment changed since needs a new one; a change of code voids them all.
 - Move the lesson's folder, its record and its verdicts into the course, where none of them exists yet,
   and run its first command there.
 - In a repository of the course's own, ignore `.course/source/` and installed dependencies, and commit the
@@ -104,7 +105,8 @@ the package lacks it.
   with `git restore`.
 - Update the list and Corrections and wishes in `course.md`.
 - Tell the learner, in a few lines: the file, the command, the first change to try; that the folder is
-  theirs to break; what was run and what was only read.
+  theirs to break; what was run and what was only read. When nobody could open the lesson's surface, say so
+  in one line; the sentences about it are cut.
 
 With the pilot, add the draft list, 6–10 lines of `question · what proves it`, their own words beside the
 lessons that answer them, and one question: "Are the comments too long, too short, or right?"
@@ -123,11 +125,18 @@ while you build.
 - **How many:** two ahead of the lesson they are reading; as many as they ask for, up to five a run. Say
   once which answers of theirs are still missing, so what may change.
 - **Before the builders start** settle for each lesson: its question, its name, the map's rows, what it
-  copies from (`lNN` or nothing). Install every dependency.
+  copies from and which lessons its words take as read (`lNN` or nothing), the words its subject shares with
+  the library, and an exercise that is no later lesson's subject. Install every dependency.
 - **Lessons that copy only from checked ones are built side by side.** One that copies from an unbuilt
   lesson starts after it.
-- One `lesson-builder` a lesson, in the staging copy; then, as soon as it is built, one `lesson-checker`;
-  then the builder's fixes. No lesson waits for another's check. Deliver in order.
+- One `lesson-builder` a lesson, in the staging copy; as soon as it is built, one `lesson-checker`; the
+  findings go to the builder, who returns each with its end; then the checker judges what changed. A finding
+  without an end goes back.
+- **Each lesson is delivered the moment its own check ends**, with the lines it came to, never all at the
+  end. One that failed holds back only those that copy from it or speak of it.
+- **What a check found, the next builder is told:** write each kind of defect under Corrections and wishes
+  before the next one starts, as an act or a thing to look at, not as an aim. A defect fixed in one lesson
+  is looked for in those that copied the piece; a delivered one waits for the learner's yes.
 
 **Done:** the learner has the next lesson before asking for it, or knows which is coming and why it waits.
 
@@ -148,13 +157,15 @@ Two definitions in `agents/`.
 
 | Agent | Gets | Returns |
 |---|---|---|
-| `lesson-builder`, one a lesson | the brief below | the lesson and its record in the staging copy, checked by the script; doubts |
+| `lesson-builder`, one a lesson | the brief below | the lesson and its record in the staging copy, checked by the script; departures from the brief, doubts; later each finding with its end |
 | `lesson-checker`, one a lesson, fresh | the brief below, without the builder's report | findings, worst first; a verdict for each id of the sheet |
 
-- **The brief holds** the request word for word; as absolute paths the skill's folder, the staging copy
-  and its `course.md`; the versions of the library and of what the learner knows; the source's place; the
-  lesson's name, question and map rows; what it copies from; the pilot, and whether the learner has
-  accepted its tone; the limits the user or the project set for agents, word for word.
+- **The brief holds** the request word for word; as absolute paths the skill's folder, the staging copy and
+  its `course.md`; the versions of the library and of what the learner knows; the source's place; the
+  lesson's name, question and map rows, and the rest that was settled for it; the pilot, and whether the
+  learner has accepted its tone; how the lesson's surface is opened here (a browser tool, a headless
+  browser's command), or that it cannot be; the limits the user or the project set for agents, word for
+  word.
 - Neither agent sees this conversation. The checker cannot write, so you save its verdicts.
 - If the session does not list these types, start a general agent whose brief opens with "Read
   `$SKILL/agents/<name>.md` and work as it says". With no agents at all, build, then check in that file's
@@ -163,8 +174,9 @@ Two definitions in `agents/`.
 
 ## What it costs and leaves out
 
-- The start uses no agents, the pilot one, each later lesson two. Before more than two ahead, say in one
-  line what the last lesson took; the request is the go-ahead.
+- The start uses no agents, the pilot one, each later lesson two, and the checker once more when a fix
+  changed code. Before more than two ahead, say in one line what the last lesson took; the request is the
+  go-ahead.
 - It teaches what they will use, not the whole library: `course.md` names what was skipped. A lesson's
   code is small on purpose and is no advice for production.
 - Nothing here proves that somebody learned. The last lesson, written by them, is the nearest thing to it.
@@ -176,7 +188,7 @@ Two definitions in `agents/`.
 | [lesson-format.md](references/lesson-format.md) | before writing: the files, the header, the markers, checks, the record, kinds without a page |
 | [source.md](references/source.md) | at the start, where a version's source is; before the pilot, what makes a sentence true |
 | [lessons.md](references/lessons.md) | before changing this skill: past defects and what stops each |
-| `scripts/check_lesson.py` | form, commands, each change repeated in a copy; `--sheet`, `--verdicts`, `--break` for the checker |
+| `scripts/check_lesson.py` | form, commands, each change and wrong answer repeated in a copy; `--lines` deletes each line of code, `--sheet` and `--break` are the checker's, `--verdicts` is the whole at delivery |
 | `agents/*.md` | the two agents; Claude Code sees them once they are linked into `~/.claude/agents/` |
 | `scripts/selftest.py` | after any change to the script, the agents or the example |
 
